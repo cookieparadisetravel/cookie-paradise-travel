@@ -52,6 +52,14 @@ export function resolveMetaPixelId(value: string | null | undefined) {
   return /^[0-9]{10,20}$/.test(pixelId) ? pixelId : null;
 }
 
+const PIXEL_STUB = "!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];n.disablePushState=!0;t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');";
+
+/** Loader source. Automatic history tracking and form matching stay off, and PageView is not included. */
+export function metaPixelInstallSource(pixelId: string) {
+  const id = JSON.stringify(pixelId);
+  return `${PIXEL_STUB}fbq('set','autoConfig',false,${id});fbq('init',${id});`;
+}
+
 export function viewContentForPath(pathname: string): MetaEventData | null {
   const tour = tours[pagePath(pathname) as keyof typeof tours];
   if (!tour) return null;

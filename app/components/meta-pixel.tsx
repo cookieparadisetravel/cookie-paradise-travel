@@ -2,11 +2,12 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { pagePath, resolveMetaPixelId, shouldTrackPage, viewContentForPath, type MetaEventData } from "@/lib/meta-pixel";
+import { metaPixelInstallSource, pagePath, resolveMetaPixelId, shouldTrackPage, viewContentForPath, type MetaEventData } from "@/lib/meta-pixel";
 
 type FacebookPixel = {
   (...args: unknown[]): void;
   callMethod?: (...args: unknown[]) => void;
+  disablePushState?: boolean;
   queue: unknown[];
   loaded: boolean;
   version: string;
@@ -17,23 +18,38 @@ declare global {
   interface Window {
     fbq?: FacebookPixel;
     _fbq?: FacebookPixel;
+    __cookieParadiseMetaPixel?: "measuring" | "paused";
   }
 }
-
-// PageView is intentionally not inside this loader. The route effect below is the only caller,
-// so the first load and later client navigations each record one view.
-const PIXEL_LOADER = "!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');";
 
 function installMetaPixel(pixelId: string) {
   if (typeof document === "undefined" || window.fbq) return;
   const script = document.createElement("script");
   script.dataset.cookieParadiseMetaPixel = "true";
-  script.text = `${PIXEL_LOADER}fbq('init',${JSON.stringify(pixelId)});`;
+  script.text = metaPixelInstallSource(pixelId);
   document.head.appendChild(script);
 }
 
+function pauseMetaPixel() {
+  // An already loaded pixel must not send a private address or keep reading the page.
+  if (typeof window === "undefined") return;
+  window.__cookieParadiseMetaPixel = "paused";
+  const fbq = window.fbq;
+  if (!fbq) return;
+  fbq.disablePushState = true;
+  fbq("consent", "revoke");
+}
+
+function resumeMetaPixel() {
+  const fbq = window.fbq;
+  if (!fbq) return;
+  fbq.disablePushState = true;
+  window.__cookieParadiseMetaPixel = "measuring";
+  fbq("consent", "grant");
+}
+
 export function trackMetaLead(eventId: string, params: MetaEventData) {
-  if (typeof window === "undefined" || !window.fbq) return;
+  if (typeof window === "undefined" || window.__cookieParadiseMetaPixel !== "measuring" || !window.fbq) return;
   window.fbq("track", "Lead", params, { eventID: eventId });
 }
 
@@ -46,9 +62,11 @@ export function MetaPixel({ pixelId }: { pixelId: string | null }) {
     const path = pagePath(pathname || "/");
     if (!shouldTrackPage(path)) {
       lastView.current = null;
+      pauseMetaPixel();
       return;
     }
     installMetaPixel(id);
+    resumeMetaPixel();
     const timer = window.setTimeout(() => {
       if (lastView.current === path) return;
       lastView.current = path;

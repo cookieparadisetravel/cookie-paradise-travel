@@ -2,9 +2,18 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { guideRequestSchema } from "./lead-request.ts";
 import { deliverTripGuideLead, metaEventSourceUrl, metaLeadDelivery, metaLeadUserData, metaNameParts, metaPhone } from "./meta-conversions.ts";
-import { isMeasuredLeadStatus, leadCustomData, metaLeadEventId, resolveMetaPixelId, shouldTrackPage, viewContentForPath } from "./meta-pixel.ts";
+import { isMeasuredLeadStatus, leadCustomData, metaLeadEventId, metaPixelInstallSource, resolveMetaPixelId, shouldTrackPage, viewContentForPath } from "./meta-pixel.ts";
 
 const pixelId = "1189563496258304";
+
+test("the pixel loader disables automatic history and form collection before init", () => {
+  const source = metaPixelInstallSource(pixelId);
+  assert.ok(source.indexOf("disablePushState=!0") < source.indexOf("fbevents.js"));
+  assert.ok(source.indexOf("fbq('set','autoConfig',false,") < source.indexOf("fbq('init',"));
+  assert.equal(source.includes("PageView"), false);
+  assert.equal(source.includes(pixelId), true);
+  assert.equal(source.includes("fbq('track'"), false);
+});
 
 test("pixel tracking is off unless the public id is a numeric pixel", () => {
   assert.equal(resolveMetaPixelId(undefined), null);
