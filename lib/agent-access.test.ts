@@ -62,6 +62,11 @@ test('unknown tools and injected fields cannot reach invoice, visa, SQL or owner
  for(const args of [{id:'b_1',stage:'reserved'},{id:'b_1',stage:'booking_in_progress'},{id:'b_1',stage:'considering',automatedBookingStatus:'ready'}]) assert.throws(()=>f.tools.parseAgentTool('set_inquiry_stage',args));
  assert.throws(()=>f.tools.parseAgentTool('update_contact',{id:'b_1',name:'A',phone:'8125551234',passportNumber:'A1234'}));
  assert.throws(()=>f.tools.parseAgentTool('add_note',{id:'b_1',submissionId:crypto.randomUUID(),body:'Passport number A1234567'}));
+ assert.throws(()=>f.tools.parseAgentTool('set_follow_up',{id:'b_1',nextAction:'Collect visa information',dueDate:null}));
+ const prospect={sourceUrl:'https://reddit.com/r/travel/comments/abc123',title:'Vietnam e-visa question',excerpt:'Asking about visa information, nationality and citizenship',personName:'Alex',targetYear:2027};
+ for(const [name,args] of [['list_inquiries',{query:'visa information nationality'}],['list_prospects',{query:'passport and citizenship'}],['list_welcome_credits',{query:'e-visa'}],['create_prospect',prospect],['update_prospect',{id:crypto.randomUUID(),version:0,personName:'Alex',travelTiming:'June 2027',partySize:'2',contactChannel:'reddit',fit:'review',status:'new',notes:'Public post about visa information',nextAction:'Read the post',followUpDate:null}]] as const) assert.doesNotThrow(()=>f.tools.parseAgentTool(name,args),name);
+ assert.throws(()=>f.tools.parseAgentTool('list_prospects',{query:'https://example.com/start-booking/secret'}));
+ assert.throws(()=>f.tools.parseAgentTool('create_prospect',{...prospect,excerpt:'https://example.com/traveler-agreement/secret'}));
  const source=readFileSync(new URL('./agent-tools.ts',import.meta.url),'utf8');
  assert.doesNotMatch(source,/from ["'][^"']*(?:visa-information|booking-automation|booking-invoice|square|payment-preference|autopay|owner-auth)/);
  assert.doesNotMatch(source,/SELECT\s+\*/i);
@@ -93,10 +98,17 @@ test('permitted writes update shared records, attribute notes to Grok and never 
  const sale=await f.sales.getSalesProcess('b_1');assert.equal(sale!.name,'Alex New');assert.equal(sale!.nextAction,'Discuss flights');assert.equal(sale!.stage,'considering');
  const note=f.sqlite.prepare('SELECT created_by FROM inquiry_sales_notes').get();assert.equal(note!.created_by,'agent:Grok:'+f.credential.id);
  assert.deepEqual(f.sqlite.prepare('SELECT automated_booking_status,square_deposit_invoice_status,booking_intent,installment_autopay_authorized FROM booking_requests WHERE id=1').get(),before);
- assert.equal(f.sqlite.prepare("SELECT count(*) n FROM agent_activity WHERE outcome='succeeded'").get()!.n,4);
+ const booked:any=await (await f.call('record_consultation',{id:'b_1',status:'booked',startsAt:'2027-01-15T15:00:00Z'})).json();assert.equal(booked.result.isError,false,JSON.stringify(booked));
+ const bookedAt=f.sqlite.prepare('SELECT consultation_booked_at bookedAt FROM inquiry_sales WHERE id=?').get('b_1')!.bookedAt;assert.ok(bookedAt);
+ assert.equal(f.sqlite.prepare("SELECT count(*) n FROM agent_activity WHERE outcome='succeeded'").get()!.n,5);
  const audit=JSON.stringify(f.sqlite.prepare('SELECT * FROM agent_activity').all());assert.ok(!audit.includes(f.credential.token));assert.ok(!audit.includes('Prefers a morning call'));
  f.sqlite.prepare("UPDATE booking_requests SET status='closed' WHERE id=1").run();
  assert.equal((await (await f.call('set_inquiry_stage',{id:'b_1',stage:'new'})).json() as any).result.isError,true);
+ for(const status of ['closed','waitlist']) {
+  f.sqlite.prepare('UPDATE booking_requests SET status=? WHERE id=1').run(status);
+  const rejected:any=await (await f.call('record_consultation',{id:'b_1',status:'booked',startsAt:'2027-02-01T15:00:00Z'})).json();
+  assert.equal(rejected.result.isError,true,status);assert.equal(f.sqlite.prepare('SELECT consultation_booked_at bookedAt FROM inquiry_sales WHERE id=?').get('b_1')!.bookedAt,bookedAt);
+ }
  f.sqlite.close();
 });
 

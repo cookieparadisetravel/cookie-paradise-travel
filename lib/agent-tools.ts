@@ -10,7 +10,9 @@ import type { AgentIdentity } from "./agent-access";
 // Explicit field allowlists: new database columns never become agent-readable automatically.
 const saleFields = ["id","guideId","bookingId","name","email","phone","stage","source","referralCode","timing","nextAction","followUpDate","consultationBookedAt","consultationStartsAt","consultationCompletedAt","createdAt","updatedAt"];
 const prospectFields = ["id","source_url","source_host","title","excerpt","source_date","discovered_at","origin","target_year","person_name","travel_timing","party_size","contact_channel","fit","status","notes","next_action","follow_up_date","updated_at","version"];
-const sensitiveText = /passport|e[- ]?visa|visa[- /]information|date of birth|\bdob\b|nationality|citizenship|cpt_agent_|Bearer\s|\/(?:start-booking|traveler-agreement|traveler-list|payment-preference|autopay-authorization)\//i;
+const travelTerms = /passport|e[- ]?visa|visa[- /]information|date of birth|\bdob\b|nationality|citizenship/i;
+const privatePayload = /cpt_agent_|Bearer\s|\/(?:start-booking|traveler-agreement|traveler-list|payment-preference|autopay-authorization)\//i;
+const sensitiveText = new RegExp(`${travelTerms.source}|${privatePayload.source}`, "i");
 export function safeAgentText(value: unknown) {
   return typeof value === "string" && sensitiveText.test(value) ? "[Private information withheld]" : value;
 }
@@ -59,11 +61,14 @@ const definitions: Record<AgentTool, { description: string; inputSchema: unknown
 };
 export const agentToolDefinitions = agentToolNames.map(name => ({ name, description: definitions[name].description, inputSchema: definitions[name].inputSchema,
   annotations: { readOnlyHint: definitions[name].readOnly, destructiveHint: !definitions[name].readOnly, openWorldHint: false } }));
+const allowsTravelTerms = new Set<AgentTool>(["list_inquiries","list_prospects","list_welcome_credits","create_prospect","update_prospect"]);
 export function parseAgentTool(name: string, input: unknown) {
   if (!Object.hasOwn(schemas, name)) throw new Error("Unknown or forbidden tool.");
   const parsed = schemas[name as AgentTool].safeParse(input);
   if (!parsed.success) throw new Error("Invalid tool arguments. Check the tool schema.");
-  if (JSON.stringify(parsed.data).match(sensitiveText)) throw new Error("Do not submit passport/visa information or private links through this connection.");
+  const payload = JSON.stringify(parsed.data);
+  // Searches and public prospect text often mention visas. Still reject credentials and private document links.
+  if (privatePayload.test(payload) || (!allowsTravelTerms.has(name as AgentTool) && travelTerms.test(payload))) throw new Error("Do not submit passport/visa information or private links through this connection.");
   return parsed.data;
 }
 async function saleFor(id: string) {
@@ -103,7 +108,11 @@ export async function runAgentTool(name: AgentTool, input: unknown, agent: Agent
     await setSalesStage(sale,p.stage);
   }
   if (name === "record_consultation") {
-    if (p.status === "booked") await markSalesConsultation(sale,p.startsAt); else await completeSalesConsultation(sale);
+    if (p.status === "booked") {
+      // Closed and waitlisted inquiries are left unchanged by consultation tracking.
+      if (["closed","waitlist"].includes(sale.stage)) throw new Error("Consultation tracking is unavailable for a closed or waitlisted inquiry.");
+      await markSalesConsultation(sale,p.startsAt);
+    } else await completeSalesConsultation(sale);
   }
   if (name === "update_contact") {
     const statements = [];
