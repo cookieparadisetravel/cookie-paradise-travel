@@ -16,7 +16,7 @@ test("direct landing requests retain the angle without inventing paid traffic", 
 test("December inquiries accept the new cities and keep marketing optional", () => {
   for (const city of ["Indianapolis", "Carmel", "Westfield"]) {
     const parsed = guideRequestSchema.parse({
-      fullName: "Example Traveler", email: "traveler@example.test", city,
+      fullName: "Example Traveler", email: "traveler@example.test", phone: "(812) 555-0123", city,
       timing: "december_2027", contactConsent: true, marketingConsent: false,
       submissionId: crypto.randomUUID(), turnstileToken: "test-only",
     });

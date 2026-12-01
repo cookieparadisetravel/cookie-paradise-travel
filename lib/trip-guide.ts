@@ -1,5 +1,8 @@
 import { vietnamDepartures, departureForTiming } from "./trip-availability.ts";
 
+export const leadPhonePattern = String.raw`\+?(?:[\s.\(\)\-]*[0-9]){10,15}[\s.\(\)\-]*`;
+export const leadPhoneMessage = "Enter a phone number with 10–15 digits, including your country code if outside the US.";
+
 export const tripGuideUrl = "https://cookieparadisetravel.com/vietnam-trip-guide.pdf";
 export const retireeGuideUrl = "https://cookieparadisetravel.com/vietnam-retiree-trip-guide.pdf";
 export const retireeOfferId = "retiree_december_2027";

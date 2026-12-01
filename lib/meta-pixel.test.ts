@@ -55,7 +55,7 @@ test("only a saved guide request counts as a Lead and the event id is the raw su
 });
 
 test("guide requests may name a December campaign without requiring older forms to send it", () => {
-  const base = { fullName: "Example Traveler", email: "traveler@example.test", timing: "december_2027", contactConsent: true, marketingConsent: false, submissionId: crypto.randomUUID(), turnstileToken: "test-only", offer: "retiree_december_2027" };
+  const base = { fullName: "Example Traveler", email: "traveler@example.test", phone: "(812) 555-0123", timing: "december_2027", contactConsent: true, marketingConsent: false, submissionId: crypto.randomUUID(), turnstileToken: "test-only", offer: "retiree_december_2027" };
   assert.equal(guideRequestSchema.parse({ ...base, campaign: "gift_for_parents" }).campaign, "gift_for_parents");
   assert.equal(guideRequestSchema.parse(base).campaign, undefined);
   assert.equal(guideRequestSchema.safeParse({ ...base, campaign: "other" }).success, false);

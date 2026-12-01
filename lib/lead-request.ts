@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { leadCities, leadTimings } from "./trip-guide.ts";
+import { leadCities, leadTimings, leadPhonePattern, leadPhoneMessage } from "./trip-guide.ts";
 
 export function sameOrigin(request: Request) {
   const origin = request.headers.get("origin");
@@ -28,7 +28,7 @@ export async function boundedBody(request: Request, limit: number) {
 const safeText = (length: number) => z.string().trim().min(1).max(length).refine(value => !/[\u0000-\u001f\u007f]/.test(value));
 export const guideRequestSchema = z.object({
   fullName: safeText(121).optional(), firstName: safeText(60).optional(), email: z.string().trim().toLowerCase().email().max(180),
-  phone: z.string().trim().max(40).default(""), city: z.enum(leadCities).optional().transform(city => city ?? "Not provided"), timing: z.enum(leadTimings),
+  phone: z.string({ required_error: leadPhoneMessage }).trim().max(40).regex(new RegExp(`^(?:${leadPhonePattern})$`), leadPhoneMessage), city: z.enum(leadCities).optional().transform(city => city ?? "Not provided"), timing: z.enum(leadTimings),
   offer: z.literal("retiree_december_2027").optional(),
   campaign: z.enum(["winter_escape", "gift_for_parents"]).optional(),
   contactConsent: z.literal(true), marketingConsent: z.boolean().default(false),
