@@ -97,7 +97,6 @@ export function DecemberLandingPage({ campaign }: { campaign: DecemberCampaign }
       </div>
       <figure className="december-hero-image">
         <img src={`/campaigns/${hero}-1536.webp`} srcSet={`/campaigns/${hero}-640.webp 640w, /campaigns/${hero}-1280.webp 1280w, /campaigns/${hero}-1536.webp 1536w`} sizes="(min-width: 1000px) 54vw, 100vw" width={1536} height={1024} fetchPriority="high" alt={gift ? "Illustrative scene of a couple sharing a joyful evening beside the lanterns of Hoi An" : "Illustrative scene of travelers enjoying iced coffee and conversation at a Vietnamese café"} />
-        <figcaption>Illustrative travel imagery</figcaption>
       </figure>
     </section>
 
@@ -228,6 +227,6 @@ export function DecemberLandingPage({ campaign }: { campaign: DecemberCampaign }
       </div>
     </section>
 
-    <footer className="december-footer"><BrandLogo homeHref="/" /><p>Cookie Paradise Travel Company LLC<br />Columbus, Indiana</p><nav aria-label="Footer navigation"><a href="/">Full website</a><a href="/privacy">Privacy</a><a href="/travel-disclosures">Travel disclosures</a><a href={emailHref}>Email Trung</a></nav><p className="december-note">Hero imagery is AI-generated to illustrate the travel experience.</p></footer>
+    <footer className="december-footer"><BrandLogo homeHref="/" /><p>Cookie Paradise Travel Company LLC<br />Columbus, Indiana</p><nav aria-label="Footer navigation"><a href="/">Full website</a><a href="/privacy">Privacy</a><a href="/travel-disclosures">Travel disclosures</a><a href={emailHref}>Email Trung</a></nav></footer>
   </main>;
 }
