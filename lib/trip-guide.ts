@@ -3,8 +3,8 @@ import { vietnamDepartures, departureForTiming } from "./trip-availability.ts";
 export const leadPhonePattern = String.raw`\+?(?:[\s.\(\)\-]*[0-9]){10,15}[\s.\(\)\-]*`;
 export const leadPhoneMessage = "Enter a phone number with 10–15 digits, including your country code if outside the US.";
 
-export const tripGuideUrl = "https://cookieparadisetravel.com/vietnam-trip-guide.pdf";
-export const retireeGuideUrl = "https://cookieparadisetravel.com/vietnam-retiree-trip-guide.pdf";
+export const tripGuideUrl = "https://cookieparadisetravel.com/vietnam-trip-guide.pdf?v=20261201";
+export const retireeGuideUrl = "https://cookieparadisetravel.com/vietnam-retiree-trip-guide.pdf?v=20261201";
 export const retireeOfferId = "retiree_december_2027";
 export const retireeOfferSummary = "Retiree package: US$3,000 per traveler sharing a room, with all meals included during the eight-day Vietnam tour. December 27, 2027-January 3, 2028. International airfare is not included.";
 export const tripGuideLandingUrl = "https://cookieparadisetravel.com/vietnam";
