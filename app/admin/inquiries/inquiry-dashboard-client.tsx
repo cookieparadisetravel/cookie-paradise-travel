@@ -112,9 +112,10 @@ const noSalesProcesses: SalesProcess[] = [];
 export function InquiryDashboardClient({ inquiries, bookingsOnly = false, initialSearch, acceptanceDate, initialDetailSection, initialInquiryId, ownerEmail, squareMode, guideRequests = noGuideRequests, salesProcesses = noSalesProcesses }: Props) {
   const router = useRouter();
   const listPath = bookingsOnly ? "/admin/bookings" : "/admin/inquiries";
-  const [mainTab, setMainTab] = useState<MainTab>(bookingsOnly || initialSearch !== undefined ? "all" : "active");
+  const linkedSearch = initialSearch?.trim() ? initialSearch : undefined;
+  const [mainTab, setMainTab] = useState<MainTab>(bookingsOnly || linkedSearch !== undefined ? "all" : "active");
   const [attentionFilter, setAttentionFilter] = useState<AttentionFilter>(null);
-  const [search, setSearch] = useState(initialSearch ?? "");
+  const [search, setSearch] = useState(linkedSearch ?? "");
   const [stage, setStage] = useState("all");
   const [departure, setDeparture] = useState("all");
   const [sort, setSort] = useState<SortOption>(bookingsOnly ? "name" : "attention");
@@ -156,7 +157,7 @@ export function InquiryDashboardClient({ inquiries, bookingsOnly = false, initia
     if (selectedInquiryId !== null || loadedListState.current) return;
     loadedListState.current = true;
     const savedState = readDashboardListState();
-    if (!savedState || initialSearch !== undefined || (savedState.listPath ?? "/admin/inquiries") !== listPath) return;
+    if (!savedState || linkedSearch !== undefined || (savedState.listPath ?? "/admin/inquiries") !== listPath) return;
     const frame = window.requestAnimationFrame(() => {
       setMainTab(savedState.mainTab);
       setAttentionFilter(savedState.attentionFilter);
@@ -167,7 +168,7 @@ export function InquiryDashboardClient({ inquiries, bookingsOnly = false, initia
       setListStateToRestore(savedState);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [selectedInquiryId, initialSearch, listPath]);
+  }, [selectedInquiryId, linkedSearch, listPath]);
 
   useEffect(() => {
     if (selectedInquiryId !== null || restoredListPosition.current || !listStateToRestore) return;

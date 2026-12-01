@@ -20,7 +20,8 @@ export default async function InquiryDashboard({ searchParams }: { searchParams:
     loadInquiryDashboardData(), loadLeadInbox(null), loadSalesProcesses(),
   ]);
   const { q } = await searchParams;
-  const initialSearch = typeof q === "string" ? q.slice(0, 200) : undefined;
+  const submittedSearch = typeof q === "string" ? q.slice(0, 200) : "";
+  const initialSearch = submittedSearch.trim() ? submittedSearch : undefined;
 
   return (
     <InquiryDashboardClient
