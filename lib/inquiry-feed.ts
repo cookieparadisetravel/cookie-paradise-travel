@@ -33,9 +33,23 @@ export const feedDeparture = (entry: InquiryFeedEntry) => entry.kind === "bookin
 export const feedStage = (entry: InquiryFeedEntry) => normalizeInquiryStage(entry.kind === "booking" ? entry.inquiry.status : entry.guide.status);
 export const feedIsActive = (entry: InquiryFeedEntry) => entry.kind === "booking" ? isActiveInquiryStage(entry.inquiry.status) : isActiveInquiryStage(entry.guide.status);
 export const feedIsNew = (entry: InquiryFeedEntry) => feedStage(entry) === "new";
+export const feedIsProductionBooking = (entry: InquiryFeedEntry) => entry.kind === "booking" && entry.inquiry.squareEnvironment === "production";
+
+function searchText(value: string) {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim().replace(/\s+/g, " ");
+}
+
 export function feedMatchesSearch(entry: InquiryFeedEntry, search: string) {
   const contact = entry.kind === "booking"
-    ? [entry.inquiry.fullName, entry.inquiry.email, entry.inquiry.phone, String(entry.inquiry.id)] : [];
+    ? [entry.inquiry.fullName, entry.inquiry.email, entry.inquiry.phone, String(entry.inquiry.id), `#${entry.inquiry.id}`,
+      ...(entry.inquiry.travelers ?? []).flatMap(traveler => [`${traveler.firstName} ${traveler.lastName}`, traveler.email])] : [];
   const guide = entry.guide ? [entry.guide.first_name, entry.guide.email, entry.guide.phone, entry.guide.id, entry.guide.city, entry.guide.sources ?? "", entry.guide.campaign ?? "", entry.guide.referral_code ?? ""] : [];
-  return [...contact, ...guide].some(value => value.toLowerCase().includes(search.trim().toLowerCase()));
+  const terms = searchText(search).split(" ").filter(Boolean);
+  const values = [...contact, ...guide].map(searchText);
+  return terms.every(term => values.some(value => value.includes(term)));
+}
+
+export function filterInquiryFeed(entries: InquiryFeedEntry[], search: string, matchesFilters: (entry: InquiryFeedEntry) => boolean) {
+  // Name lookup spans the whole list even when an old attention/stage filter was restored.
+  return entries.filter(entry => search.trim() ? feedMatchesSearch(entry, search) : matchesFilters(entry));
 }
