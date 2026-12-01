@@ -165,7 +165,7 @@ export function DecemberLandingPage({ campaign }: { campaign: DecemberCampaign }
           <p>You can pay the $500 deposit as the gift, help with the monthly payments, or cover the whole trip. Trung will walk your family through it on a free call, together or just with you first.</p>
           <ChristmasGiftCall />
         </>}
-        <p className="december-note">Private room: +$399, subject to availability. There is no credit card surcharge. Pay by ACH or card at the same price.</p>
+        <p className="december-note">Private room: +$399, subject to availability.</p>
         <div className="december-actions december-price-actions">
           <a className="december-button" href="#get-guide">Get the itinerary and pricing</a>
           <BookingDialog triggerLabel="Request a seat" includedMealsPackage initialTrip={{ departure: "2027-12-27", room: "shared", partySize: 1, allMealsIncluded: true }} />
