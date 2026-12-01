@@ -14,7 +14,7 @@ Use the landing page with campaign labels. Example for Columbus:
 
 `https://cookieparadisetravel.com/vietnam?utm_source=facebook&utm_medium=paid_social&utm_campaign=vietnam_june_2027&audience=columbus&utm_content={{ad.name}}&campaign_id={{campaign.id}}&adset_id={{adset.id}}&ad_id={{ad.id}}`
 
-Use `audience=franklin` or `audience=bloomington` for the other audiences. These are targeting labels, not proof of residence. Only the listed campaign parameters are stored; no full URL or Facebook click identifier is retained. Verify Meta resolves its dynamic placeholders in the final ad URL. No Pixel or Conversions API is installed by this change: website campaign attribution in the inbox is available, but it is not a Meta website-conversion optimization signal.
+Use `audience=franklin` or `audience=bloomington` for the other audiences. These are targeting labels, not proof of residence. Only the listed campaign parameters are stored; no full URL or Facebook click identifier is retained. Verify Meta resolves its dynamic placeholders in the final ad URL. Inbox attribution is separate from website events. Public pages send Meta Pixel PageView and, on the December tour pages, ViewContent when `NEXT_PUBLIC_META_PIXEL_ID` is set. A saved trip-guide request also sends Lead. A server-side copy of that Lead is sent only when `META_CAPI_ACCESS_TOKEN` is set.
 
 The website uses the existing Turnstile site key/secret, MailerSend settings, owner Access settings and consultation calendar connection. Guide intake accepts only the production runtime. Its customer email links to the approved, unbranded PDF at `/vietnam-trip-guide.pdf`. A successful save never promises delivery unless MailerSend accepted it. The guide remains immediately available on the thank-you screen if email delivery is not confirmed.
 
@@ -85,4 +85,4 @@ Apply the reviewed 0024 migration only. If unexpected older migrations appear, s
 
 Use the real form on a phone, confirm the PDF opens, and book a test consultation using the same email. Check the calendar event includes the booking email and the exact existing consultation title/duration. Keep the test lead closed afterward. Guide details use the existing `/admin/inquiries/` path and owner verification. Keep the existing Cloudflare Access owner policy protecting that path and its subpages. Server-side owner verification remains required either way.
 
-Website conversion tracking through Meta Pixel/CAPI, SMS, ad creation, budgets and campaign publishing are separate follow-up work; they are not activated here.
+SMS, ad creation, budgets and campaign publishing remain separate follow-up work and are not activated here. Website Lead measurement uses the Meta Pixel, plus the Conversions API when its token is configured. A Purchase event for a paid Square deposit is not sent yet.

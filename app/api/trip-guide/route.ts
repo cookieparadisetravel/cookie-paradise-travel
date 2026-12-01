@@ -1,5 +1,6 @@
-import { env } from "cloudflare:workers";
+import { env, waitUntil } from "cloudflare:workers";
 import { boundedBody, guideRequestSchema, sameOrigin } from "@/lib/lead-request";
+import { deliverTripGuideLead, metaLeadDelivery } from "@/lib/meta-conversions";
 import { campaignAttribution } from "@/lib/trip-guide";
 import { saveTripGuideLead } from "@/lib/trip-guide-service";
 import { referralFromCookie } from "@/lib/salon-referrals";
@@ -10,6 +11,7 @@ export async function POST(request: Request) {
   let raw: unknown;
   try { raw = JSON.parse(await boundedBody(request, 16_384)); }
   catch { return Response.json({ error: "Please review your request and try again." }, { status: 400 }); }
+  // A filled honeypot is spam. This 200 looks successful and must not be saved or counted as a Lead.
   if (raw && typeof raw === "object" && "website" in raw && raw.website) return Response.json({ ok: true, emailStatus: "not_sent" });
   const parsed = guideRequestSchema.safeParse(raw);
   if (!parsed.success) return Response.json({ error: "Please complete your full name, email and travel interest, and review your request." }, { status: 400 });
@@ -25,11 +27,23 @@ export async function POST(request: Request) {
     if (!verification?.success || verification.action !== "trip_guide" || verification.hostname !== new URL(request.url).hostname) {
       return Response.json({ error: "Human verification expired. Please try again." }, { status: 400 });
     }
-    const { firstName, email, phone, city, timing, marketingConsent, submissionId, attribution, offer } = parsed.data;
+    const { firstName, email, phone, city, timing, marketingConsent, submissionId, attribution, offer, campaign } = parsed.data;
     const result = await saveTripGuideLead({ firstName, email, phone, city, timing, marketingConsent,
       formId: offer, contactConsent: parsed.data.contactConsent,
       submissionId: `website:${submissionId}`, attribution: campaignAttribution(attribution), source: "website",
       referralCode: referralFromCookie(request.headers.get("cookie"))?.code ?? null });
+    const delivery = metaLeadDelivery(env);
+    if (delivery) {
+      // Same submission UUID the browser sends as eventID. Missing token skips this entirely.
+      const job = deliverTripGuideLead(delivery, { eventId: submissionId, request, email, phone, fullName: firstName, campaign }).catch(() => {
+        console.error("Meta website lead event was not recorded.");
+      });
+      let scheduled = false;
+      try {
+        if (typeof waitUntil === "function") { waitUntil(job); scheduled = true; }
+      } catch { scheduled = false; }
+      if (!scheduled) await job;
+    }
     return Response.json({ ok: true, ...result }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch {
     console.error("Trip guide request could not be completed; review lead delivery status.");

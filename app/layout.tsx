@@ -1,7 +1,20 @@
 import type { Metadata } from "next";
+import { env } from "cloudflare:workers";
 import "./globals.css";
 import { WelcomeCreditPopup } from "./components/welcome-credit-popup";
 import { SiteRegistration } from "./components/site-registration";
+import { MetaPixel } from "./components/meta-pixel";
+import { resolveMetaPixelId } from "@/lib/meta-pixel";
+
+function configuredMetaPixelId() {
+  try {
+    const runtime = resolveMetaPixelId((env as { NEXT_PUBLIC_META_PIXEL_ID?: string }).NEXT_PUBLIC_META_PIXEL_ID);
+    if (runtime) return runtime;
+  } catch {
+    // Prerender has no Worker binding. The client can still use the build-time public variable.
+  }
+  return resolveMetaPixelId(process.env.NEXT_PUBLIC_META_PIXEL_ID);
+}
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://cookieparadisetravel.com"),
@@ -50,7 +63,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="antialiased">{children}<SiteRegistration /><WelcomeCreditPopup /></body>
+      <body className="antialiased"><MetaPixel pixelId={configuredMetaPixelId()} />{children}<SiteRegistration /><WelcomeCreditPopup /></body>
     </html>
   );
 }

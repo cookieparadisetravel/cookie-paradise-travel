@@ -10,6 +10,7 @@ import * as referrals from "./salon-referrals.ts";
 import { loadSalesModules } from "../test-support/sales-fixture.ts";
 import * as stages from "./inquiry-stage.ts";
 import { databaseFixture, loadModule } from "../test-support/lead-fixture.ts";
+import * as conversions from "./meta-conversions.ts";
 
 const uuid = () => crypto.randomUUID();
 const leadInput = () => ({ firstName: "Traveler", email: "Traveler@Example.test ", phone: "", city: "Columbus", timing: "june_2027" as guide.LeadTiming,
@@ -209,6 +210,7 @@ test("public intake enforces origin, bounded bodies, explicit contact consent an
   const runtime = { TURNSTILE_SECRET_KEY: "test", SQUARE_ENV: "production" };
   const route = await loadModule<{ POST(request: Request): Promise<Response> }>("app/api/trip-guide/route.ts", {
     "cloudflare:workers": { env: runtime }, "@/lib/lead-request": requests, "@/lib/trip-guide": guide, "@/lib/salon-referrals": referrals,
+    "@/lib/meta-conversions": conversions,
     "@/lib/trip-guide-service": { saveTripGuideLead: async (input: unknown) => { saved.push(input); return { created: true, emailStatus: "sent" }; } },
   });
   const body = { firstName: "Traveler", email: "test@example.test", city: "Columbus", timing: "not_sure", contactConsent: true, marketingConsent: true, submissionId: uuid(), turnstileToken: "test" };
@@ -233,7 +235,65 @@ test("public intake enforces origin, bounded bodies, explicit contact consent an
     assert.equal((saved[2] as { formId: string }).formId, guide.retireeOfferId);
     assert.equal((saved[2] as { marketingConsent: boolean }).marketingConsent, false);
     assert.equal((await route.POST(request({ ...body, timing: "june_2027", offer: guide.retireeOfferId }))).status, 400);
+    const spam = await route.POST(request({ ...body, website: "https://spam.example" }));
+    assert.equal(spam.status, 200);
+    assert.equal(saved.length, 3);
+    assert.deepEqual(await spam.json(), { ok: true, emailStatus: "not_sent" });
 
+  } finally { globalThis.fetch = original; }
+});
+
+test("a saved guide request can report one server Lead and a honeypot never does", async () => {
+  const saved: unknown[] = [];
+  const runtime: Record<string, string> = { TURNSTILE_SECRET_KEY: "test", SQUARE_ENV: "production", NEXT_PUBLIC_META_PIXEL_ID: "1189563496258304", META_CAPI_ACCESS_TOKEN: "test-token", META_GRAPH_API_VERSION: "v23.0" };
+  const route = await loadModule<{ POST(request: Request): Promise<Response> }>("app/api/trip-guide/route.ts", {
+    "cloudflare:workers": { env: runtime }, "@/lib/lead-request": requests, "@/lib/trip-guide": guide, "@/lib/salon-referrals": referrals,
+    "@/lib/meta-conversions": conversions,
+    "@/lib/trip-guide-service": { saveTripGuideLead: async (input: unknown) => { saved.push(input); return { created: true, emailStatus: "sent" }; } },
+  });
+  const submissionId = "AAAAAAAA-BBBB-4CCC-8DDD-EEEEEEEEEEEE";
+  const body = { fullName: "Alex Morgan", email: "test@example.test", city: "Columbus", timing: "december_2027", offer: guide.retireeOfferId, campaign: "winter_escape", contactConsent: true, marketingConsent: false, submissionId, turnstileToken: "test" };
+  const request = (payload: unknown) => new Request("https://example.test/api/trip-guide", { method: "POST", headers: { Origin: "https://example.test", "Content-Type": "application/json", Referer: "https://example.test/winter-vietnam?fbclid=click", cookie: "_fbp=fb.1.1700000000.42" }, body: JSON.stringify(payload) });
+  const calls: string[] = [];
+  const original = globalThis.fetch;
+  try {
+    globalThis.fetch = async (input) => { calls.push(String(input)); return Response.json({ success: true, action: "trip_guide", hostname: "example.test" }); };
+    const spam = await route.POST(request({ ...body, website: "filled-by-a-bot" }));
+    assert.equal(spam.status, 200);
+    assert.equal(saved.length, 0);
+    assert.equal(calls.length, 0);
+    globalThis.fetch = async (input, init) => {
+      const url = String(input);
+      calls.push(url);
+      if (url.includes("graph.facebook.com")) {
+        const params = new URLSearchParams(String(init?.body ?? ""));
+        const event = JSON.parse(params.get("data") ?? "[]")[0];
+        assert.equal(params.get("access_token"), "test-token");
+        assert.equal(url.includes("test-token"), false);
+        assert.equal(event.event_id, submissionId.toLowerCase());
+        assert.equal(event.event_name, "Lead");
+        assert.equal(event.custom_data.campaign, "winter_escape");
+        assert.equal(event.event_source_url.includes("/winter-vietnam"), true);
+        assert.equal(JSON.stringify(event).includes("test@example.test"), false);
+        return Response.json({ events_received: 1 });
+      }
+      return Response.json({ success: true, action: "trip_guide", hostname: "example.test" });
+    };
+    assert.equal((await route.POST(request(body))).status, 201);
+    assert.equal(saved.length, 1);
+    assert.equal(calls.filter(url => url.includes("graph.facebook.com")).length, 1);
+    calls.length = 0;
+    delete runtime.META_CAPI_ACCESS_TOKEN;
+    globalThis.fetch = async (input) => { calls.push(String(input)); return Response.json({ success: true, action: "trip_guide", hostname: "example.test" }); };
+    assert.equal((await route.POST(request({ ...body, submissionId: uuid() }))).status, 201);
+    assert.equal(calls.some(url => url.includes("graph.facebook.com")), false);
+    runtime.META_CAPI_ACCESS_TOKEN = "test-token";
+    globalThis.fetch = async (input) => {
+      if (String(input).includes("graph.facebook.com")) return new Response("no", { status: 500 });
+      return Response.json({ success: true, action: "trip_guide", hostname: "example.test" });
+    };
+    assert.equal((await route.POST(request({ ...body, submissionId: uuid() }))).status, 201);
+    assert.equal(saved.length, 3);
   } finally { globalThis.fetch = original; }
 });
 

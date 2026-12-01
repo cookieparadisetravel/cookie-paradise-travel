@@ -7,11 +7,14 @@ import { loadTurnstileScript } from "./booking-dialog";
 import { attributionFromSearch, leadCities, tripGuideUrl, retireeGuideUrl, retireeOfferId } from "@/lib/trip-guide";
 import { decemberCampaignAttribution, type DecemberCampaign } from "@/lib/december-campaign";
 import { consultationBookingUrl } from "@/lib/consultation";
+import { isMeasuredLeadStatus, leadCustomData, metaLeadEventId } from "@/lib/meta-pixel";
+import { trackMetaLead } from "./meta-pixel";
 
 export function TripGuideForm({ showCity = false, campaign }: { showCity?: boolean; campaign?: DecemberCampaign }) {
   const widget = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | null>(null);
   const submissionId = useRef<string | null>(null);
+  const leadTracked = useRef(false);
   const [token, setToken] = useState("");
   const [verificationError, setVerificationError] = useState("");
   const [status, setStatus] = useState<"idle" | "saving" | "success">("idle");
@@ -41,12 +44,18 @@ export function TripGuideForm({ showCity = false, campaign }: { showCity?: boole
     try {
       const response = await fetch("/api/trip-guide", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
         fullName: data.get("fullName"), email: data.get("email"), phone: data.get("phone") || "", ...(showCity && data.get("city") ? { city: data.get("city") } : {}), timing: data.get("timing"),
-        ...(campaign ? { offer: retireeOfferId } : {}),
+        ...(campaign ? { offer: retireeOfferId, campaign } : {}),
         contactConsent: true, marketingConsent: campaign ? data.get("marketingConsent") === "on" : true, website: data.get("website") || "",
         turnstileToken: token, submissionId: submissionId.current, attribution: campaign ? decemberCampaignAttribution(window.location.search, campaign) : attributionFromSearch(window.location.search),
       }) });
       const result = await response.json() as { error?: string; emailStatus?: string };
       if (!response.ok) throw new Error(result.error || "We could not save your request. Please try again.");
+      // 200 is the honeypot's quiet success. Only a saved guide request is 201, and that is the Lead.
+      const eventId = metaLeadEventId(submissionId.current);
+      if (isMeasuredLeadStatus(response.status) && eventId && !leadTracked.current) {
+        leadTracked.current = true;
+        try { trackMetaLead(eventId, leadCustomData(campaign)); } catch { /* The confirmation does not depend on the pixel. */ }
+      }
       setEmailStatus(result.emailStatus ?? ""); setStatus("success");
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "We could not save your request. Please try again.");
