@@ -13,10 +13,10 @@ export const metadata = {
   },
 };
 
-type DetailSection = "overview" | "travelers" | "visa" | "payments" | "activity";
+type DetailSection = "overview" | "travelers" | "visa" | "flights" | "preparation" | "payments" | "activity";
 
 function isDetailSection(value: unknown): value is DetailSection {
-  return value === "visa" || value === "overview" || value === "travelers" || value === "payments" || value === "activity";
+  return value === "flights" || value === "preparation" || value === "visa" || value === "overview" || value === "travelers" || value === "payments" || value === "activity";
 }
 
 export default async function InquiryDetailPage({

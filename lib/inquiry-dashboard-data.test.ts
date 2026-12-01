@@ -8,6 +8,7 @@ import * as sqlBuilders from "drizzle-orm";
 import * as schema from "../db/schema.ts";
 import { todayInIndiana } from "./payment-schedule.ts";
 import { getSquareBookingEnvironmentError } from "./square-config.ts";
+import { preparationProgress } from "./booking-preparation.ts";
 import type { AgreementReadiness } from "./agreement-readiness";
 import type { DashboardInquiry } from "../app/admin/inquiries/dashboard-types";
 
@@ -111,6 +112,8 @@ async function fixture() {
     "drizzle-orm": sqlBuilders,
     "@/db": { getDb: () => db },
     "@/db/schema": schema,
+    "@/lib/booking-preparation": { preparationProgress },
+    "@/lib/booking-preparation-storage": { loadPreparationStatuses: async () => [] },
     "@/lib/booking-meals": { ensureBookingMealsStorage: async () => {} },
     "@/lib/payment-schedule": { todayInIndiana },
     "@/lib/traveler-agreement": { currentTravelerAgreement: { version: "test-version" } },

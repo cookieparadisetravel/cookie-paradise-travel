@@ -1,10 +1,12 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { visaSections, type VisaAnswers } from "@/lib/visa-information";
 import { visaEmailCopy } from "@/lib/visa-information-email";
 type Traveler={email:string;traveler_type:string|null;guardian_legal_name:string|null;email_status:string|null;email_created_at:string|null;id:number;first_name:string;last_name:string;received_at:string|null;status:string|null;request_expires_at:string|null};
 const button="min-h-11 rounded-full border border-[var(--line)] bg-white px-4 py-2 font-semibold hover:bg-[var(--cream)] disabled:opacity-50";
 export function VisaInformationPanel({inquiryId}:{inquiryId:number}){
+  const router=useRouter();
   const endpoint=`/api/admin/inquiries/${inquiryId}/visa-information`;
   const [travelers,setTravelers]=useState<Traveler[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState(""),[busy,setBusy]=useState<number|null>(null),[links,setLinks]=useState<Record<number,string>>({}),[details,setDetails]=useState<Record<number,VisaAnswers>>({});
   const [emailPreview,setEmailPreview]=useState<{travelerId:number;operationId:string}|null>(null);
@@ -18,6 +20,7 @@ export function VisaInformationPanel({inquiryId}:{inquiryId:number}){
       if(action==="revoke"||action==="delete"){setLinks(v=>{const next={...v};delete next[travelerId];return next;});setDetails(v=>{const next={...v};delete next[travelerId];return next;});setNotice(action==="delete"?"Visa information deleted from active storage. Existing backups expire under the storage provider’s retention policy.":"Request link disabled.");}
       if(action==="status")setNotice("Visa status updated.");
       await refresh();
+      if(action==="status"||action==="delete")router.refresh();
     }catch(e){setError(e instanceof Error?e.message:"Unable to complete request.");}finally{setBusy(null);}
   }
   async function sendEmail(t:Traveler){

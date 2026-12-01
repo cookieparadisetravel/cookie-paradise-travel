@@ -30,6 +30,7 @@ import { AutopayStopAction } from "./autopay-stop-action";
 import { PaymentPreferenceInvitationAction } from "./payment-preference-invitation-action";
 import { StatusSelect } from "./status-select";
 import { InquiryNotes } from "./inquiry-notes";
+import { PreparationPanel } from "./preparation-panel";
 import { VisaInformationPanel } from "./visa-information-panel";
 import { TravelerAgreementManager } from "./traveler-agreement-manager";
 import { TravelerListInvitationAction } from "./traveler-list-invitation-action";
@@ -66,7 +67,7 @@ type Props = {
 
 type MainTab = "active" | "all" | "waitlist" | "closed";
 type AttentionFilter = GuideEmailBucket | "new" | "missing_travelers" | "agreements" | "invoice_issues" | null;
-type DetailSection = "overview" | "travelers" | "visa" | "payments" | "activity";
+type DetailSection = "overview" | "travelers" | "visa" | "flights" | "preparation" | "payments" | "activity";
 type SortOption = "attention" | "newest" | "oldest" | "departure" | "name";
 type ChecklistState = "complete" | "pending" | "error";
 
@@ -459,7 +460,7 @@ function InquiryDetail({ acceptanceDate, backButtonRef, inquiry, guideRequest, s
           <InquiryProgressChecklist inquiry={inquiry} onSectionChange={onSectionChange} />
 
           <nav aria-label="Inquiry detail sections" className="mt-4 flex overflow-x-auto border-t border-[var(--line)]" role="tablist">
-            {(["overview", "travelers", "visa", "payments", "activity"] as const).map((value) => (
+            {(["overview", "travelers", "visa", "flights", "preparation", "payments", "activity"] as const).map((value) => (
               <button aria-controls={`inquiry-panel-${value}`} aria-selected={section === value} id={`inquiry-tab-${value}`} key={value} className={`min-h-12 whitespace-nowrap border-b-2 px-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--gold)]/30 sm:px-5 ${section === value ? "border-[var(--gold)] text-[var(--ink)]" : "border-transparent text-[var(--muted-ink)]"}`} onClick={() => onSectionChange(value)} role="tab" type="button">{detailSectionLabel(value)}</button>
             ))}
           </nav>
@@ -482,6 +483,7 @@ function InquiryDetail({ acceptanceDate, backButtonRef, inquiry, guideRequest, s
             </div>
           )}
           {section === "visa" && <VisaInformationPanel key={inquiry.id} inquiryId={inquiry.id} />}
+          {(section === "flights" || section === "preparation") && <PreparationPanel key={`${inquiry.id}-${section}`} inquiryId={inquiry.id} mode={section} />}
           {section === "payments" && (
             <div className="space-y-4">
               <SectionHeading description={`This inquiry belongs to Square ${inquiry.squareEnvironment === "sandbox" ? "Sandbox testing" : "Production"}. Site payment mode: ${squareMode === "sandbox" ? "Sandbox" : "Production"}. A saved preference is not a payment.`} title="Payments" />
@@ -763,6 +765,8 @@ function progressChecklistFor(inquiry: DashboardInquiry): ChecklistItem[] {
       : { label: "Payment schedule", detail: "No submitted customer choice is recorded.", state: "pending", section: "payments" },
     invoiceItem,
     paymentItem,
+    { label: "E-visa", section: "visa", ...(inquiry.preparation?.visa ?? { state: "pending", detail: "Request or review traveler information in the secure visa section." }) },
+    { label: "Flights", section: "flights", ...(inquiry.preparation?.flights ?? { state: "pending", detail: "Arrange flights and review arrival and return details." }) },
   ];
 }
 
@@ -786,6 +790,10 @@ function workflowFor(inquiry: DashboardInquiry): { label: string; detail: string
     const invoiceStatus = getSquareInvoiceStatusPresentation(inquiry.squareDepositInvoiceStatus);
     return { label: "Review invoice issue", detail: invoiceStatus.description, actionLabel: "Review payment", section: "payments", blocked: invoiceStatus.tone === "danger" };
   }
+  if (["paid", "partially_paid"].includes(inquiry.squareDepositInvoiceStatus.toLowerCase())) {
+    if (inquiry.preparation?.visa.state !== "complete") return { label: "Plan e-visa assistance", detail: inquiry.preparation?.visa.detail ?? "Review the secure visa section.", actionLabel: "Open e-visa", section: "visa", blocked: false };
+    if (inquiry.preparation?.flights.state !== "complete") return { label: "Review flight plans", detail: inquiry.preparation?.flights.detail ?? "Check arrival and return details.", actionLabel: "Open flights", section: "flights", blocked: false };
+  }
   if (getSquareInvoiceStatusPresentation(inquiry.squareDepositInvoiceStatus).invoiceExists) return { label: inquiry.squareDepositInvoiceStatus === "paid" ? "Review completed payment" : "Open Square invoice", detail: "Square's persisted invoice status is shown. Paid amounts and balances are omitted because they are not stored in D1.", actionLabel: "Open payments", section: "payments", blocked: false };
   return { label: "Review payment setup", detail: "The payment setup is recorded, but a published Square invoice is not available.", actionLabel: "Open payments", section: "payments", blocked: false };
 }
@@ -802,7 +810,7 @@ function departureSortValue(value: string) { if (value === "flexible") return Nu
 function readableValue(value: string) { return value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase()); }
 function formatCurrency(cents: number) { return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(cents / 100); }
 function formatTimestamp(value: string | null) { if (!value) return "Not recorded"; const date = new Date(value); if (Number.isNaN(date.getTime())) return "Not recorded"; return date.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Indiana/Indianapolis" }); }
-function detailSectionLabel(section: DetailSection) { return section === "visa" ? "Visa information" : section[0].toUpperCase() + section.slice(1); }
+function detailSectionLabel(section: DetailSection) { return section === "visa" ? "E-visa" : section === "preparation" ? "Preparation checklist" : section[0].toUpperCase() + section.slice(1); }
 function attentionFilterLabel(filter: Exclude<AttentionFilter, null>) {
   const guideLabels: Record<string,string> = { needs_guide: 'Needs guide · no send recorded', guide_sent: 'Guide sent', guide_review: 'Check email status or permission', guide_inactive: 'No email action' };
   if (guideLabels[filter]) return guideLabels[filter];

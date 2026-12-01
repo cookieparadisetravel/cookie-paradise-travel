@@ -1,3 +1,5 @@
+import { loadPreparationStatuses } from "@/lib/booking-preparation-storage";
+import { preparationProgress, type PreparationStatusRow } from "@/lib/booking-preparation";
 import { ensureBookingMealsStorage } from "@/lib/booking-meals";
 import { bookingMealPreferences } from "@/db/schema";
 import { env } from "cloudflare:workers";
@@ -53,6 +55,14 @@ export async function loadInquiryDashboardData(inquiryId?: number) {
       .where(inquiryId === undefined ? undefined : eq(paymentPreferenceInvitations.bookingRequestId, inquiryId))
       .orderBy(desc(paymentPreferenceInvitations.createdAt)),
   ]);
+
+  const preparationRows = await loadPreparationStatuses(inquiryId);
+  const preparationByInquiry = new Map<number, PreparationStatusRow[]>();
+  for (const row of preparationRows) {
+    const rows = preparationByInquiry.get(row.booking_id) ?? [];
+    rows.push(row);
+    preparationByInquiry.set(row.booking_id, rows);
+  }
 
   const travelersByInquiry = new Map<number, DashboardTraveler[]>();
   for (const traveler of travelerRows) {
@@ -126,6 +136,7 @@ export async function loadInquiryDashboardData(inquiryId?: number) {
         ? todayInIndiana(new Date(inquiry.companyAcceptedAt))
         : todayInIndiana(),
       travelers: inquiryTravelers,
+      preparation: preparationProgress(preparationByInquiry.get(inquiry.id) ?? [], inquiry.partySize),
       agreementActive: agreementReadiness.agreementActive,
       agreementReady: agreementReadiness.readyForInvoice,
       agreementReadinessMessage: agreementReadiness.message,
