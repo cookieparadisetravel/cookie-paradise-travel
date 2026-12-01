@@ -143,7 +143,7 @@ test("provider failure preserves the lead and is never automatically resent; San
 });
 test("full names without a city are saved intact and news opt-ins target Interest List", async () => {
   const f = await fixture();
-  const parsed = requests.guideRequestSchema.parse({ fullName: "  Alex Morgan Lee  ", email: "Alex@Example.test", timing: "not_sure", contactConsent: true,
+  const parsed = requests.guideRequestSchema.parse({ fullName: "  Alex Morgan Lee  ", email: "Alex@Example.test", phone: "(812) 555-0123", timing: "not_sure", contactConsent: true,
     marketingConsent: true, submissionId: uuid(), turnstileToken: "test" });
   assert.equal(parsed.firstName, "Alex Morgan Lee");
   assert.equal(parsed.city, "Not provided");
@@ -152,7 +152,7 @@ test("full names without a city are saved intact and news opt-ins target Interes
   assert.equal(row.first_name, "Alex Morgan Lee"); assert.equal(row.city, "Not provided");
   assert.ok(row.contact_consented_at); assert.equal(row.marketing_consent, 1); assert.equal(row.mailerlite_status, "synced");
   assert.deepEqual(f.subscriptions, [{ input: { firstName: "Alex", lastName: "Morgan Lee", email: "alex@example.test" }, options: { groupName: "Interest List" } }]);
-  assert.equal(requests.guideRequestSchema.safeParse({ fullName: "", email: "alex@example.test", timing: "not_sure", contactConsent: true, submissionId: uuid(), turnstileToken: "test" }).success, false);
+  assert.equal(requests.guideRequestSchema.safeParse({ fullName: "", email: "alex@example.test", phone: "(812) 555-0123", timing: "not_sure", contactConsent: true, submissionId: uuid(), turnstileToken: "test" }).success, false);
 });
 test("runtime storage and migration are additive and idempotent in either order", async () => {
   const f = await fixture();
@@ -213,7 +213,7 @@ test("public intake enforces origin, bounded bodies, explicit contact consent an
     "@/lib/meta-conversions": conversions,
     "@/lib/trip-guide-service": { saveTripGuideLead: async (input: unknown) => { saved.push(input); return { created: true, emailStatus: "sent" }; } },
   });
-  const body = { firstName: "Traveler", email: "test@example.test", city: "Columbus", timing: "not_sure", contactConsent: true, marketingConsent: true, submissionId: uuid(), turnstileToken: "test" };
+  const body = { firstName: "Traveler", email: "test@example.test", phone: "(812) 555-0123", city: "Columbus", timing: "not_sure", contactConsent: true, marketingConsent: true, submissionId: uuid(), turnstileToken: "test" };
   const request = (payload: unknown, origin = "https://example.test") => new Request("https://example.test/api/trip-guide", { method: "POST", headers: { Origin: origin, "Content-Type": "application/json", cookie: "cp_travel_referral=columbus-uppercuts" }, body: JSON.stringify(payload) });
   assert.equal((await route.POST(request(body,"https://other.test"))).status, 403);
   assert.equal((await route.POST(request({ ...body, contactConsent: false }))).status, 400);
@@ -226,7 +226,14 @@ test("public intake enforces origin, bounded bodies, explicit contact consent an
     globalThis.fetch = async () => Response.json({ success: true, action: "trip_guide", hostname: "wrong.test" });
     assert.equal((await route.POST(request(body))).status, 400);
     globalThis.fetch = async () => Response.json({ success: true, action: "trip_guide", hostname: "example.test" });
+    for (const phone of [undefined, "", "   ", "555", "call me", "1234567890123456"]) {
+      const rejected = await route.POST(request({ ...body, phone }));
+      assert.equal(rejected.status, 400);
+      assert.match((await rejected.json()).error, /phone number/);
+      assert.equal(saved.length, 0);
+    }
     assert.equal((await route.POST(request(body))).status, 201);
+    assert.equal((saved[0] as { phone: string }).phone, "(812) 555-0123");
     assert.equal((saved[0] as { referralCode: string }).referralCode, "columbus-uppercuts");
     assert.equal((await route.POST(request({ ...body, firstName: undefined, fullName: "Alex Morgan Lee", city: undefined }))).status, 201);
     assert.equal((saved[1] as { firstName: string }).firstName, "Alex Morgan Lee");
@@ -252,7 +259,7 @@ test("a saved guide request can report one server Lead and a honeypot never does
     "@/lib/trip-guide-service": { saveTripGuideLead: async (input: unknown) => { saved.push(input); return { created: true, emailStatus: "sent" }; } },
   });
   const submissionId = "AAAAAAAA-BBBB-4CCC-8DDD-EEEEEEEEEEEE";
-  const body = { fullName: "Alex Morgan", email: "test@example.test", city: "Columbus", timing: "december_2027", offer: guide.retireeOfferId, campaign: "winter_escape", contactConsent: true, marketingConsent: false, submissionId, turnstileToken: "test" };
+  const body = { fullName: "Alex Morgan", email: "test@example.test", phone: "(812) 555-0123", city: "Columbus", timing: "december_2027", offer: guide.retireeOfferId, campaign: "winter_escape", contactConsent: true, marketingConsent: false, submissionId, turnstileToken: "test" };
   const request = (payload: unknown) => new Request("https://example.test/api/trip-guide", { method: "POST", headers: { Origin: "https://example.test", "Content-Type": "application/json", Referer: "https://example.test/winter-vietnam?fbclid=click", cookie: "_fbp=fb.1.1700000000.42" }, body: JSON.stringify(payload) });
   const calls: string[] = [];
   const original = globalThis.fetch;
@@ -600,4 +607,15 @@ test("retiree inquiry records its offer and fulfills the guide without newslette
   assert.equal(f.sqlite.prepare("SELECT form_id FROM trip_guide_submissions").get()!.form_id, guide.retireeOfferId);
   assert.equal(f.subscriptions.length, 0);
   f.sqlite.close();
+});
+
+// The same pattern is used by the browser input and the server schema.
+test("lead phone validation accepts formatted US and international numbers", () => {
+  const browserPattern = new RegExp(`^(?:${guide.leadPhonePattern})$`, "v");
+  for (const phone of ["8125550123", "(812) 555-0123", "+1 812 555 0123", "+44 20 7946 0123", "+84 90 123 4567"]) {
+    assert.ok(browserPattern.test(phone));
+    const result = requests.guideRequestSchema.safeParse({ fullName: "Alex Morgan", email: "alex@example.test", phone,
+      timing: "not_sure", contactConsent: true, submissionId: uuid(), turnstileToken: "test" });
+    assert.ok(result.success);
+  }
 });

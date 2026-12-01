@@ -14,7 +14,7 @@ export async function POST(request: Request) {
   // A filled honeypot is spam. This 200 looks successful and must not be saved or counted as a Lead.
   if (raw && typeof raw === "object" && "website" in raw && raw.website) return Response.json({ ok: true, emailStatus: "not_sent" });
   const parsed = guideRequestSchema.safeParse(raw);
-  if (!parsed.success) return Response.json({ error: "Please complete your full name, email and travel interest, and review your request." }, { status: 400 });
+  if (!parsed.success) return Response.json({ error: parsed.error.issues.find(issue => issue.path[0] === "phone")?.message ?? "Please complete your full name, phone number, email and travel interest, and review your request." }, { status: 400 });
   if (!parsed.data.marketingConsent && !parsed.data.offer) return Response.json({ error: "Please refresh the page and submit the guide signup form after reviewing the email signup notice." }, { status: 400 });
   const secret = env.TURNSTILE_SECRET_KEY?.trim();
   if (!secret || env.SQUARE_ENV !== "production") return Response.json({ error: "The request form is temporarily unavailable. Please book a consultation or try again later." }, { status: 503 });
