@@ -70,7 +70,7 @@ const worker = {
       return heroVideoResponse(request, env.ASSETS);
     }
     const response=await handler.fetch(request, env, ctx);
-    if ((path === "/visa-information" || path.startsWith("/visa-information/")) || path === "/api/visa-information" || path.startsWith("/start-booking/") || (path === "/admin" || path.startsWith("/admin/")) || path.startsWith("/api/admin/")) {
+    if ((path === "/visa-information" || path.startsWith("/visa-information/")) || path === "/api/visa-information" || path.startsWith("/start-booking/") || (path === "/admin" || path.startsWith("/admin/")) || path.startsWith("/api/admin/") || path.startsWith("/api/agent/")) {
       const headers=new Headers(response.headers);
       headers.set("Cache-Control","private, no-store");
       headers.set("Referrer-Policy","no-referrer");
