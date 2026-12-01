@@ -5,6 +5,7 @@ export const travelDisclosures = {
   address: "3346 Cox Ln., Columbus, IN 47203",
   phone: "+1 (812) 508-9675",
   email: "trung@cookieparadise.co",
+  registrationLabel: "California Seller of Travel Registration number",
   registration: "CST 2176084-40",
   validity: "Registration valid November 23, 2026–November 22, 2027.",
   approval: "Registration as a seller of travel does not constitute approval by the State of California.",
@@ -17,10 +18,10 @@ export const travelDisclosures = {
 
 export function travelDisclosureText({ includeRefund = false }: { includeRefund?: boolean } = {}) {
   const d = travelDisclosures;
-  return [d.company, `${d.address} | ${d.phone} | ${d.email}`, `${d.registration} · ${d.validity}`, d.approval, d.trust, d.restitution, ...(includeRefund ? [d.refund] : []), `Travel disclosures: ${d.url}`].join("\n\n");
+  return [d.company, `${d.address} | ${d.phone} | ${d.email}`, `${d.registrationLabel} ${d.registration} · ${d.validity}`, d.approval, d.trust, d.restitution, ...(includeRefund ? [d.refund] : []), `Travel disclosures: ${d.url}`].join("\n\n");
 }
 
 export function travelDisclosureEmailHtml() {
   const d = travelDisclosures;
-  return `<div data-travel-disclosures="2026-11" style="margin-top:28px;border-top:1px solid #cccccc;padding-top:16px;font-family:Arial,sans-serif;font-size:14px;line-height:1.6;color:#000000"><p style="margin:0 0 10px;color:#000000"><strong>${d.company}</strong><br>${d.address}<br>${d.phone} · <a style="color:#000000;text-decoration:underline" href="mailto:${d.email}">${d.email}</a></p><p style="margin:0 0 10px;color:#000000"><strong>${d.registration}</strong><br>${d.validity}<br>${d.approval}</p><p style="margin:0 0 10px;color:#000000">${d.trust}</p><p style="margin:0 0 10px;color:#000000">${d.restitution}</p><a style="color:#000000;text-decoration:underline" href="${d.url}">Travel disclosures and booking information</a></div>`;
+  return `<div data-travel-disclosures="2026-11" style="margin-top:28px;border-top:1px solid #cccccc;padding-top:16px;font-family:Arial,sans-serif;font-size:14px;line-height:1.6;color:#000000"><p style="margin:0 0 10px;color:#000000"><strong>${d.company}</strong><br>${d.address}<br>${d.phone} · <a style="color:#000000;text-decoration:underline" href="mailto:${d.email}">${d.email}</a></p><p style="margin:0 0 10px;color:#000000">${d.registrationLabel} <strong>${d.registration}</strong><br>${d.validity}<br>${d.approval}</p><p style="margin:0 0 10px;color:#000000">${d.trust}</p><p style="margin:0 0 10px;color:#000000">${d.restitution}</p><a style="color:#000000;text-decoration:underline" href="${d.url}">Travel disclosures and booking information</a></div>`;
 }
