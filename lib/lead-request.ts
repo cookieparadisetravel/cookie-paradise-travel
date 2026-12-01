@@ -30,6 +30,7 @@ export const guideRequestSchema = z.object({
   fullName: safeText(121).optional(), firstName: safeText(60).optional(), email: z.string().trim().toLowerCase().email().max(180),
   phone: z.string().trim().max(40).default(""), city: z.enum(leadCities).optional().transform(city => city ?? "Not provided"), timing: z.enum(leadTimings),
   offer: z.literal("retiree_december_2027").optional(),
+  campaign: z.enum(["winter_escape", "gift_for_parents"]).optional(),
   contactConsent: z.literal(true), marketingConsent: z.boolean().default(false),
   submissionId: z.string().uuid(), turnstileToken: z.string().min(1).max(2048),
   website: z.string().max(500).default(""), attribution: z.unknown().optional(),

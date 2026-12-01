@@ -38,6 +38,8 @@
     "SQUARE_WEBHOOK_NOTIFICATION_URL": "https://cookieparadisetravel.com/api/square/webhook",
     "SQUARE_PRODUCTION_WEBHOOK_NOTIFICATION_URL": "https://cookieparadisetravel.com/api/square/webhook?environment=production",
     "MAILERSEND_FROM_EMAIL": "trung@cookieparadisetravel.com",
-    "MAILERSEND_FROM_NAME": "Cookie Paradise Travel Company"
+    "MAILERSEND_FROM_NAME": "Cookie Paradise Travel Company",
+    // Public Meta Pixel for Cookie Paradise Website. Not a secret. Remove it to turn tracking off.
+    "NEXT_PUBLIC_META_PIXEL_ID": "1189563496258304"
   }
 }

@@ -59,6 +59,16 @@ npx wrangler secret put SQUARE_PRODUCTION_LOCATION_ID
 npx wrangler secret put SQUARE_PRODUCTION_WEBHOOK_SIGNATURE_KEY
 ```
 
+Website lead measurement does not require a secret. To also send a server-side Lead after a saved trip-guide request, open Meta Events Manager, select the Cookie Paradise Website pixel (`1189563496258304`), create a Conversions API access token, and store it as a Worker secret:
+
+```bash
+npx wrangler secret put META_CAPI_ACCESS_TOKEN
+```
+
+Leave that secret unset to skip server events. The browser pixel still runs from the public pixel ID. Never commit the token or put it in `wrangler.jsonc`.
+
+`META_TEST_EVENT_CODE` is optional and only for a short Test Events check. While it is set, server Lead events are marked as tests and are not used to optimize ads. Remove it when the check is finished. Browser events do not use this code. Server events use the existing `META_GRAPH_API_VERSION` Worker variable when it is set for Facebook lead intake; otherwise they use Graph API `v23.0`.
+
 Do not change `SQUARE_ENV` to `production` until the production webhook is configured and the complete production-readiness checklist has been approved. The application deliberately does not fall back to Sandbox credentials in Production mode.
 
 Use separate, randomly generated values for `ACCEPTANCE_IP_HASH_KEY`, `ACCEPTANCE_RECORD_SIGNING_KEY` and `AGREEMENT_OTP_HASH_KEY`. Square's sandbox settings and the verified MailerSend sender identity are non-secret values configured in `wrangler.jsonc`.
@@ -80,6 +90,9 @@ In the Worker dashboard, open **Settings → Build → Build Variables and Secre
 
 - `NODE_VERSION` = `22`
 - `NEXT_PUBLIC_TURNSTILE_SITE_KEY` = the public Turnstile site key
+- `NEXT_PUBLIC_META_PIXEL_ID` = `1189563496258304`
+
+The same public pixel ID is declared in `wrangler.jsonc`, so a deploy can read it at runtime. Set the build variable as well so the client bundle can load the pixel when a page is prerendered. Tracking stays off when the variable is empty.
 
 The repository also contains `.node-version` as a second Node 22 pin.
 
