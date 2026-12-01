@@ -26,6 +26,9 @@
 .december-hero-image{position:relative;margin:0;min-width:0;overflow:hidden;background:#e8d7bd}
 .december-hero-image img{height:100%;width:100%;object-fit:cover;object-position:48% center;display:block}
 .december-gift .december-hero-image img{object-position:42% center}
+/* Keep the full café scene visible, including the server at the right edge. */
+.december-winter .december-hero-image{align-self:center;aspect-ratio:auto;max-height:none}
+.december-winter .december-hero-image img{height:auto;object-fit:contain}
 .december-hero-image figcaption{position:absolute;bottom:.7rem;right:.8rem;padding:.2rem .6rem;background:#fffdf8ed;font-size:.875rem;color:#46372b;border-radius:3px}
 .december-facts{padding:1.8rem max(1.5rem,calc((100% - 1240px)/2));background:#f4ebde;display:grid;grid-template-columns:1.25fr 1fr 1.1fr;gap:2rem;border-bottom:1px solid #dfd4c6}
 .december-facts>div{display:flex;gap:1rem;align-items:center}
