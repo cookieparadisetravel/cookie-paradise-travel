@@ -37,6 +37,10 @@ export function transactionalEmailConfigured() {
   const runtime = env as unknown as Record<string, string | undefined>;
   return Boolean(runtime.MAILERSEND_API_TOKEN?.trim() && runtime.MAILERSEND_FROM_EMAIL?.trim());
 }
+
+export async function sendPreparationEmail(input: SendEmailInput) {
+  return sendEmail(input);
+}
 export async function sendVisaInformationEmail(input: SendEmailInput) {
   return sendEmail({ ...input, privateLink: true });
 }

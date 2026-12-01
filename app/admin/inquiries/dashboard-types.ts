@@ -1,3 +1,5 @@
+import type { PreparationProgress } from "@/lib/booking-preparation";
+
 export type DashboardTraveler = {
   id: number;
   firstName: string;
@@ -88,6 +90,7 @@ export type DashboardInquiry = {
   companyAcceptedBy: string | null;
   companyAcceptanceDate: string;
   travelers: DashboardTraveler[];
+  preparation?: { visa: PreparationProgress; flights: PreparationProgress };
   agreementActive: boolean;
   agreementReady: boolean;
   agreementReadinessMessage: string;
