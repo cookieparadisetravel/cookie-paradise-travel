@@ -131,3 +131,8 @@
 .ws-flight-monitor p{margin-top:12px}
 .ws-flight-monitor .ws-button{max-width:100%;flex-shrink:0}
 @media(max-width:760px){.ws-flight-facts{grid-template-columns:1fr}.ws-flight-card,.ws-flight-panel{padding:20px}.ws-flight-card>.ws-button{width:100%}}
+
+/* Keep traveler lookup visible throughout the workspace. */
+.ws-traveler-search{display:flex;align-items:center;min-width:0;border:1px solid var(--line);border-radius:7px;background:white;overflow:hidden}.ws-traveler-search input{width:240px;min-width:0;min-height:42px;padding:9px 12px;border:0;background:transparent;font-size:1rem}.ws-traveler-search button{display:grid;place-items:center;min-width:42px;min-height:42px;border:0;background:transparent;color:var(--ink)}.ws-traveler-search:focus-within{outline:2px solid #5f8362;outline-offset:2px}.ws-sidebar{overflow-y:auto}
+@media(max-width:1100px){.ws-topbar{height:auto;min-height:70px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}.ws-top-actions{flex-wrap:wrap;gap:8px}.ws-traveler-search input{width:210px}}
+@media(max-width:600px){.ws-top-actions{width:100%}.ws-traveler-search{flex:1}.ws-traveler-search input{width:100%}.ws-focus-button{flex-shrink:0}}

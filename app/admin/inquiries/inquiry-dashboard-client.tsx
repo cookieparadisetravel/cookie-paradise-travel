@@ -43,7 +43,7 @@ import { SalesOverview } from "./sales-overview";
 import { InquirySalesPanel } from "./inquiry-sales-panel";
 import type { SalesProcess } from "@/lib/inquiry-sales-types";
 import { GuideRequestSummary } from "./guide-request-summary";
-import { buildInquiryFeed, feedCreatedAt, feedDeparture, feedIsActive, feedIsNew, feedMatchesSearch, feedName, feedStage, type InquiryFeedEntry } from "@/lib/inquiry-feed";
+import { buildInquiryFeed, feedCreatedAt, feedDeparture, feedIsActive, feedIsNew, feedIsProductionBooking, filterInquiryFeed, feedName, feedStage, type InquiryFeedEntry } from "@/lib/inquiry-feed";
 import {
   inquiryStageLabel,
   inquiryStageOptions,
@@ -53,6 +53,8 @@ import {
 
 type Props = {
   inquiries: DashboardInquiry[];
+  bookingsOnly?: boolean;
+  initialSearch?: string;
   acceptanceDate: string;
   initialDetailSection?: DetailSection;
   initialInquiryId?: number;
@@ -79,6 +81,7 @@ const generatedLinkCacheKey = "cookie-paradise-admin-generated-links-v1";
 const dashboardListStateKey = "cookie-paradise-admin-inquiry-list-state-v1";
 
 type DashboardListState = {
+  listPath?: "/admin/inquiries" | "/admin/bookings";
   mainTab: MainTab;
   attentionFilter: AttentionFilter;
   search: string;
@@ -106,14 +109,15 @@ const stateLabels: Record<string, string> = {
 
 const noGuideRequests: GuideLeadRow[] = [];
 const noSalesProcesses: SalesProcess[] = [];
-export function InquiryDashboardClient({ inquiries, acceptanceDate, initialDetailSection, initialInquiryId, ownerEmail, squareMode, guideRequests = noGuideRequests, salesProcesses = noSalesProcesses }: Props) {
+export function InquiryDashboardClient({ inquiries, bookingsOnly = false, initialSearch, acceptanceDate, initialDetailSection, initialInquiryId, ownerEmail, squareMode, guideRequests = noGuideRequests, salesProcesses = noSalesProcesses }: Props) {
   const router = useRouter();
-  const [mainTab, setMainTab] = useState<MainTab>("active");
+  const listPath = bookingsOnly ? "/admin/bookings" : "/admin/inquiries";
+  const [mainTab, setMainTab] = useState<MainTab>(bookingsOnly || initialSearch !== undefined ? "all" : "active");
   const [attentionFilter, setAttentionFilter] = useState<AttentionFilter>(null);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialSearch ?? "");
   const [stage, setStage] = useState("all");
   const [departure, setDeparture] = useState("all");
-  const [sort, setSort] = useState<SortOption>("attention");
+  const [sort, setSort] = useState<SortOption>(bookingsOnly ? "name" : "attention");
   const [listStateToRestore, setListStateToRestore] = useState<DashboardListState | null>(null);
   const selectedInquiryId = initialInquiryId ?? null;
   const [detailSection, setDetailSection] = useState<DetailSection>(() => initialDetailSection
@@ -123,7 +127,10 @@ export function InquiryDashboardClient({ inquiries, acceptanceDate, initialDetai
   const detailBackButton = useRef<HTMLButtonElement>(null);
   const loadedListState = useRef(false);
   const restoredListPosition = useRef(false);
-  const feed = useMemo(() => buildInquiryFeed(inquiries, guideRequests), [inquiries, guideRequests]);
+  const feed = useMemo(() => {
+    const entries = buildInquiryFeed(inquiries, guideRequests);
+    return bookingsOnly ? entries.filter(feedIsProductionBooking) : entries;
+  }, [bookingsOnly, inquiries, guideRequests]);
 
   const selectedInquiry = inquiries.find((inquiry) => inquiry.id === selectedInquiryId) ?? null;
   const validatedGeneratedLinks = useMemo<GeneratedLinkCache>(() => ({
@@ -149,7 +156,7 @@ export function InquiryDashboardClient({ inquiries, acceptanceDate, initialDetai
     if (selectedInquiryId !== null || loadedListState.current) return;
     loadedListState.current = true;
     const savedState = readDashboardListState();
-    if (!savedState) return;
+    if (!savedState || initialSearch !== undefined || (savedState.listPath ?? "/admin/inquiries") !== listPath) return;
     const frame = window.requestAnimationFrame(() => {
       setMainTab(savedState.mainTab);
       setAttentionFilter(savedState.attentionFilter);
@@ -160,7 +167,7 @@ export function InquiryDashboardClient({ inquiries, acceptanceDate, initialDetai
       setListStateToRestore(savedState);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [selectedInquiryId]);
+  }, [selectedInquiryId, initialSearch, listPath]);
 
   useEffect(() => {
     if (selectedInquiryId !== null || restoredListPosition.current || !listStateToRestore) return;
@@ -172,7 +179,7 @@ export function InquiryDashboardClient({ inquiries, acceptanceDate, initialDetai
       });
     });
   }, [listStateToRestore, selectedInquiryId]);
-  const activeInquiries = inquiries.filter((inquiry) => isActiveInquiryStage(inquiry.status));
+  const activeInquiries = inquiries.filter((inquiry) => isActiveInquiryStage(inquiry.status) && (!bookingsOnly || inquiry.squareEnvironment === "production"));
   const attentionCounts = {
     new: feed.filter(entry => feedIsActive(entry) && feedIsNew(entry)).length,
     missing_travelers: activeInquiries.filter(hasMissingTravelerDetails).length,
@@ -191,8 +198,7 @@ export function InquiryDashboardClient({ inquiries, acceptanceDate, initialDetai
     .sort((a, b) => departureSortValue(a) - departureSortValue(b));
 
   const visibleEntries = useMemo(() => {
-    const normalizedSearch = search.trim().toLowerCase();
-    const filtered = feed.filter((entry) => {
+    const filtered = filterInquiryFeed(feed, search, (entry) => {
       if (mainTab === "active" && !feedIsActive(entry)) return false;
       if (mainTab === "waitlist" && feedStage(entry) !== "waitlist") return false;
       if (mainTab === "closed" && feedStage(entry) !== "closed") return false;
@@ -205,12 +211,16 @@ export function InquiryDashboardClient({ inquiries, acceptanceDate, initialDetai
       if (attentionFilter === "missing_travelers" && (entry.kind !== "booking" || !hasMissingTravelerDetails(entry.inquiry))) return false;
       if (attentionFilter === "agreements" && (entry.kind !== "booking" || !hasIncompleteAgreements(entry.inquiry))) return false;
       if (attentionFilter === "invoice_issues" && (entry.kind !== "booking" || !hasInvoiceIssue(entry.inquiry))) return false;
-      if (!normalizedSearch) return true;
-      return feedMatchesSearch(entry, normalizedSearch);
+      return true;
     });
 
     return [...filtered].sort((a, b) => compareFeedEntries(a, b, sort));
   }, [attentionFilter, departure, feed, mainTab, search, sort, stage]);
+
+  function changeSearch(value: string) {
+    setSearch(value);
+    if (value.trim()) { setMainTab("all"); setAttentionFilter(null); setStage("all"); setDeparture("all"); }
+  }
 
   function selectAttention(next: Exclude<AttentionFilter, null>) {
     setMainTab(next.startsWith("guide_") || next === "needs_guide" ? "all" : "active");
@@ -222,6 +232,7 @@ export function InquiryDashboardClient({ inquiries, acceptanceDate, initialDetai
   function openInquiry(inquiry: DashboardInquiry, section?: DetailSection) {
     const nextSection = section ?? workflowFor(inquiry).section;
     const listState: DashboardListState = {
+      listPath,
       mainTab,
       attentionFilter,
       search,
@@ -241,11 +252,11 @@ export function InquiryDashboardClient({ inquiries, acceptanceDate, initialDetai
       router.back();
       return;
     }
-    router.push("/admin/inquiries");
+    router.push(listState?.listPath ?? listPath);
   }
 
   function rememberGuideRequest(lead: GuideLeadRow) {
-    const listState: DashboardListState = { mainTab, attentionFilter, search, stage, departure, sort, scrollY: window.scrollY, focusedInquiryId: `guide-${lead.id}` };
+    const listState: DashboardListState = { listPath, mainTab, attentionFilter, search, stage, departure, sort, scrollY: window.scrollY, focusedInquiryId: `guide-${lead.id}` };
     window.sessionStorage.setItem(dashboardListStateKey, JSON.stringify(listState));
   }
 
@@ -264,7 +275,7 @@ export function InquiryDashboardClient({ inquiries, acceptanceDate, initialDetai
 
   return (
     <main className="ws-workflow-page">
-      <div className="ws-workflow-heading"><div><p className="ws-eyebrow">YOUR CONVERSATIONS</p><h1>{selectedInquiry ? "Inquiry details" : "Inquiries"}</h1><p>{selectedInquiry ? "Everything you need for the next step." : "Follow each conversation from first interest to departure."}</p></div><div><small title={`Signed in as ${ownerEmail}`}>Square {squareMode === "sandbox" ? "Sandbox" : "Production"}</small><button aria-label="Refresh inquiries" className="ws-button" onClick={refresh} type="button"><RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} /><span>Refresh</span></button></div></div>
+      <div className="ws-workflow-heading"><div><p className="ws-eyebrow">{bookingsOnly ? "YOUR TRAVELERS" : "YOUR CONVERSATIONS"}</p><h1>{selectedInquiry ? "Booking details" : bookingsOnly ? "Bookings" : "Inquiries"}</h1><p>{selectedInquiry ? "Everything you need for the next step." : bookingsOnly ? "Find a booking by contact or traveler name, then open its agreements, payments and trip details." : "Follow each conversation from first interest to departure."}</p></div><div><small title={`Signed in as ${ownerEmail}`}>Square {squareMode === "sandbox" ? "Sandbox" : "Production"}</small><button aria-label="Refresh inquiries" className="ws-button" onClick={refresh} type="button"><RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} /><span>Refresh</span></button></div></div>
 
       {selectedInquiry ? (
         <InquiryDetail
@@ -287,23 +298,23 @@ export function InquiryDashboardClient({ inquiries, acceptanceDate, initialDetai
         <div className="ws-inquiry-filters" aria-label="Attention filters">
           {([['new','New inquiries'],['missing_travelers','Missing traveler details'],['agreements','Agreements incomplete'],['invoice_issues','Invoice issues']] as const).map(([key,label])=><button type="button" className="ws-filter-pill" key={key} aria-pressed={attentionFilter===key} onClick={()=>selectAttention(key)}>{label} <span>{attentionCounts[key]}</span></button>)}
         </div>
-        <details className="ws-guide-queue"><summary>Trip guide emails · {feed.filter(entry=>entry.guide && ['needs_guide','guide_review'].includes(guideEmailState(entry.guide).bucket)).length} to review</summary><p className="ws-muted" style={{marginTop:10}}>Review requested guides and record emails sent outside the dashboard.</p><div className="ws-inquiry-filters">{([['needs_guide','Needs guide'],['guide_sent','Sent'],['guide_review','Check status'],['guide_inactive','No email action']] as const).map(([key,label])=><button type="button" className="ws-filter-pill" key={key} aria-pressed={attentionFilter===key} onClick={()=>selectAttention(key)}>{label} <span>{feed.filter(entry=>entry.guide && guideEmailState(entry.guide).bucket===key).length}</span></button>)}</div></details>
-        <details className="ws-reports"><summary>Sales overview & source conversions</summary><SalesOverview processes={salesProcesses}/></details>
+        {!bookingsOnly && <details className="ws-guide-queue"><summary>Trip guide emails · {feed.filter(entry=>entry.guide && ['needs_guide','guide_review'].includes(guideEmailState(entry.guide).bucket)).length} to review</summary><p className="ws-muted" style={{marginTop:10}}>Review requested guides and record emails sent outside the dashboard.</p><div className="ws-inquiry-filters">{([['needs_guide','Needs guide'],['guide_sent','Sent'],['guide_review','Check status'],['guide_inactive','No email action']] as const).map(([key,label])=><button type="button" className="ws-filter-pill" key={key} aria-pressed={attentionFilter===key} onClick={()=>selectAttention(key)}>{label} <span>{feed.filter(entry=>entry.guide && guideEmailState(entry.guide).bucket===key).length}</span></button>)}</div></details>}
+        {!bookingsOnly && <details className="ws-reports"><summary>Sales overview & source conversions</summary><SalesOverview processes={salesProcesses}/></details>}
 
         <section className="mt-6 overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-sm">
           <div className="border-b border-[var(--line)] p-4 sm:p-5">
             <div className="grid gap-3 lg:grid-cols-[minmax(240px,1fr)_180px_190px_180px]">
               <label className="relative block">
-                <span className="sr-only">Search inquiries</span>
+                <span className="sr-only">{bookingsOnly ? "Search all bookings" : "Search all inquiries and bookings"}</span>
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted-ink)]" />
-                <input id="inquiry-search" className="min-h-11 w-full rounded-xl border border-[var(--input)] bg-white pl-10 pr-3 text-sm outline-none focus:border-[var(--orange)] focus:ring-4 focus:ring-[var(--gold)]/25" onChange={(event) => setSearch(event.target.value)} placeholder="Search name, email, phone or ID" type="search" value={search} />
+                <input id="inquiry-search" className="min-h-11 w-full rounded-xl border border-[var(--input)] bg-white pl-10 pr-3 text-sm outline-none focus:border-[var(--orange)] focus:ring-4 focus:ring-[var(--gold)]/25" onChange={(event) => changeSearch(event.target.value)} placeholder="Contact or traveler name, email, phone, ID" type="search" value={search} />
               </label>
-              <FilterSelect icon={ListFilter} label="Stage" onChange={setStage} value={stage}>
+              <FilterSelect disabled={Boolean(search.trim())} icon={ListFilter} label="Stage" onChange={setStage} value={stage}>
                 <option value="all">All sales stages</option>
                 {inquiryStageOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
 
               </FilterSelect>
-              <FilterSelect icon={CalendarDays} label="Departure" onChange={setDeparture} value={departure}>
+              <FilterSelect disabled={Boolean(search.trim())} icon={CalendarDays} label="Departure" onChange={setDeparture} value={departure}>
                 <option value="all">All departures</option>
                 {departures.map((value) => <option key={value} value={value}>{departureLabel(value)}</option>)}
               </FilterSelect>
@@ -317,9 +328,10 @@ export function InquiryDashboardClient({ inquiries, acceptanceDate, initialDetai
             </div>
           </div>
 
-          <nav aria-label="Inquiry groups" className="flex overflow-x-auto border-b border-[var(--line)] px-3 sm:px-5">
+          {search.trim() && <p className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] px-5 py-3 text-sm" role="status"><span>{visibleEntries.length} match{visibleEntries.length === 1 ? "" : "es"} across all {bookingsOnly ? "bookings" : "inquiries and bookings"}, including closed records.</span><button type="button" className="ws-text-button" onClick={() => changeSearch("")}>Clear search</button></p>}
+          <nav aria-label={bookingsOnly ? "Booking groups" : "Inquiry groups"} className="flex overflow-x-auto border-b border-[var(--line)] px-3 sm:px-5">
             {(["active", "all", "waitlist", "closed"] as const).map((tab) => (
-              <button key={tab} className={`min-h-12 whitespace-nowrap border-b-2 px-4 text-sm font-bold capitalize focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--gold)]/30 ${mainTab === tab ? "border-[var(--gold)] text-[var(--ink)]" : "border-transparent text-[var(--muted-ink)] hover:text-[var(--ink)]"}`} onClick={() => { setMainTab(tab); setAttentionFilter(null); setStage("all"); }} type="button">
+              <button disabled={Boolean(search.trim())} key={tab} className={`min-h-12 whitespace-nowrap border-b-2 px-4 text-sm font-bold capitalize focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--gold)]/30 ${mainTab === tab ? "border-[var(--gold)] text-[var(--ink)]" : "border-transparent text-[var(--muted-ink)] hover:text-[var(--ink)]"}`} onClick={() => { setMainTab(tab); setAttentionFilter(null); setStage("all"); }} type="button">
                 {tab} ({tabCounts[tab]})
               </button>
             ))}
@@ -332,7 +344,7 @@ export function InquiryDashboardClient({ inquiries, acceptanceDate, initialDetai
             </div>
           )}
 
-          <InquiryList entries={visibleEntries} onOpen={openInquiry} onOpenGuide={rememberGuideRequest} />
+          <InquiryList bookingsOnly={bookingsOnly} entries={visibleEntries} onOpen={openInquiry} onOpenGuide={rememberGuideRequest} />
         </section>
       </div>
       )}
@@ -349,26 +361,26 @@ function AttentionCard({ active, count, icon: Icon, label, onClick }: { active: 
   );
 }
 
-function FilterSelect({ children, icon: Icon, label, onChange, value }: { children: React.ReactNode; icon: typeof ListFilter; label: string; onChange: (value: string) => void; value: string }) {
+function FilterSelect({ children, disabled, icon: Icon, label, onChange, value }: { disabled?: boolean; children: React.ReactNode; icon: typeof ListFilter; label: string; onChange: (value: string) => void; value: string }) {
   return (
     <label className="relative block">
       <span className="sr-only">{label}</span>
       <Icon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted-ink)]" />
-      <select className="min-h-11 w-full appearance-none rounded-xl border border-[var(--input)] bg-white pl-10 pr-8 text-sm font-semibold outline-none focus:border-[var(--orange)] focus:ring-4 focus:ring-[var(--gold)]/25" onChange={(event) => onChange(event.target.value)} value={value}>{children}</select>
+      <select disabled={disabled} className="min-h-11 w-full appearance-none rounded-xl border border-[var(--input)] bg-white pl-10 pr-8 text-sm font-semibold outline-none focus:border-[var(--orange)] focus:ring-4 focus:ring-[var(--gold)]/25" onChange={(event) => onChange(event.target.value)} value={value}>{children}</select>
       <ChevronRight className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 rotate-90 text-[var(--muted-ink)]" />
     </label>
   );
 }
 
-function InquiryList({ entries, onOpen, onOpenGuide }: { entries: InquiryFeedEntry[]; onOpen: (inquiry: DashboardInquiry, section?: DetailSection) => void; onOpenGuide: (lead: GuideLeadRow) => void }) {
+function InquiryList({ bookingsOnly, entries, onOpen, onOpenGuide }: { bookingsOnly: boolean; entries: InquiryFeedEntry[]; onOpen: (inquiry: DashboardInquiry, section?: DetailSection) => void; onOpenGuide: (lead: GuideLeadRow) => void }) {
   if (entries.length === 0) {
-    return <div className="p-10 text-center"><ClipboardList className="mx-auto h-9 w-9 text-[var(--muted-ink)]" /><h3 className="mt-3 font-serif text-2xl font-bold">No matching inquiries</h3><p className="mt-1 text-sm text-[var(--muted-ink)]">Try a different tab or clear a filter.</p></div>;
+    return <div className="p-10 text-center"><ClipboardList className="mx-auto h-9 w-9 text-[var(--muted-ink)]" /><h3 className="mt-3 font-serif text-2xl font-bold">No matching {bookingsOnly ? "bookings" : "inquiries"}</h3><p className="mt-1 text-sm text-[var(--muted-ink)]">Try a different tab or clear a filter.</p></div>;
   }
 
   return (
     <div>
       <div className="hidden grid-cols-[minmax(210px,1.35fr)_minmax(145px,.8fr)_130px_minmax(175px,1fr)_155px_minmax(190px,1fr)] gap-4 border-b border-[var(--line)] bg-[var(--cream)]/55 px-5 py-3 text-xs font-extrabold uppercase tracking-[0.09em] text-[var(--muted-ink)] xl:grid">
-        <span>Contact</span><span>Departure / party</span><span>Stage</span><span>Progress</span><span>Payment</span><span>Next step</span>
+        <span>Contact / travelers</span><span>Departure / party</span><span>Stage</span><span>Progress</span><span>Payment</span><span>Next step</span>
       </div>
       <div className="divide-y divide-[var(--line)]">
         {entries.map((entry) => {
@@ -381,6 +393,7 @@ function InquiryList({ entries, onOpen, onOpenGuide }: { entries: InquiryFeedEnt
               <div className="min-w-0">
                 <div className="flex items-center gap-2"><span className="truncate font-bold text-[var(--ink)]">{inquiry.fullName}</span><span className="text-xs font-semibold text-[var(--muted-ink)]">#{inquiry.id}</span></div>
                 <p className="truncate text-sm text-[var(--muted-ink)]">{inquiry.email}</p>
+                {inquiry.travelers.some(traveler => `${traveler.firstName} ${traveler.lastName}`.trim().toLowerCase() !== inquiry.fullName.trim().toLowerCase()) && <p className="mt-1 text-sm text-[var(--muted-ink)]">Travelers: {inquiry.travelers.map(traveler => `${traveler.firstName} ${traveler.lastName}`.trim()).join(", ")}</p>}
                 {entry.guide && <p className="mt-1 text-xs font-bold text-[var(--orange)]">Guide requested · {guideEmailState(entry.guide).label}</p>}
                 {inquiry.referralCode && <p className="mt-1 text-xs font-bold text-[var(--orange)]">Referred by {getSalonPartner(inquiry.referralCode)?.name ?? inquiry.referralCode}</p>}
                 {requiresResidencyReview(inquiry) && <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[0.68rem] font-extrabold text-red-800"><ShieldAlert className="h-3 w-3" /> Review {inquiry.residenceState ?? "state"} residency</p>}
@@ -416,7 +429,7 @@ function InquiryDetail({ acceptanceDate, backButtonRef, inquiry, guideRequest, s
   return (
     <div className="mx-auto w-full max-w-[1500px] px-4 py-5 sm:px-7 sm:py-7">
       <button ref={backButtonRef} aria-describedby={stageBusy ? "stage-navigation-status" : undefined} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] bg-white px-4 text-sm font-extrabold shadow-sm hover:bg-[var(--cream)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--gold)]/40 disabled:cursor-wait disabled:opacity-60" disabled={stageBusy} onClick={onClose} type="button">
-        <ArrowLeft className="h-4 w-4" /> {stageBusy ? "Saving stage…" : "Back to inquiries"}
+        <ArrowLeft className="h-4 w-4" /> {stageBusy ? "Saving stage…" : "Back to list"}
       </button>
       <p aria-live="polite" className="sr-only" id="stage-navigation-status">{stageBusy ? "Please wait while the inquiry stage is saved before returning to the inquiry list." : ""}</p>
 
@@ -424,7 +437,7 @@ function InquiryDetail({ acceptanceDate, backButtonRef, inquiry, guideRequest, s
         <header className="px-4 pt-4 sm:px-6 sm:pt-5">
           <div className="grid gap-4 lg:grid-cols-[minmax(220px,1fr)_auto_minmax(300px,1.2fr)] lg:items-center">
             <div className="min-w-0">
-              <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--orange)]">Inquiry #{inquiry.id}</p>
+              <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--orange)]">Booking #{inquiry.id}</p>
               <div className="mt-1 flex flex-wrap items-center gap-x-6 gap-y-3 sm:gap-x-8">
                 <h2 className="min-w-0 truncate font-serif text-3xl font-bold leading-tight">{inquiry.fullName}</h2>
                 <StatusSelect compact key={`${inquiry.id}-${inquiry.status}`} id={inquiry.id} initialStatus={inquiry.status} onBusyChange={setStageBusy} />
@@ -882,7 +895,8 @@ function isDashboardListState(value: unknown): value is DashboardListState {
   const validMainTabs: MainTab[] = ["active", "all", "waitlist", "closed"];
   const validAttentionFilters: AttentionFilter[] = [null, "new", "missing_travelers", "agreements", "invoice_issues", "needs_guide", "guide_sent", "guide_review", "guide_inactive"];
   const validSortOptions: SortOption[] = ["attention", "newest", "oldest", "departure", "name"];
-  return validMainTabs.includes(state.mainTab as MainTab)
+  return (state.listPath === undefined || state.listPath === "/admin/inquiries" || state.listPath === "/admin/bookings")
+    && validMainTabs.includes(state.mainTab as MainTab)
     && validAttentionFilters.includes(state.attentionFilter as AttentionFilter)
     && typeof state.search === "string"
     && typeof state.stage === "string"

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { DashboardInquiry } from "../app/admin/inquiries/dashboard-types";
 import type { GuideLeadRow } from "./lead-inbox";
-import { buildInquiryFeed, feedCreatedAt, feedDeparture, feedIsActive, feedIsNew, feedMatchesSearch, feedStage } from "./inquiry-feed.ts";
+import { buildInquiryFeed, feedCreatedAt, feedDeparture, feedIsActive, feedIsNew, feedIsProductionBooking, feedMatchesSearch, feedStage, filterInquiryFeed } from "./inquiry-feed.ts";
 
 const booking = (changes: Partial<DashboardInquiry> = {}) => ({ id: 1, email: "traveler@example.test", fullName: "Traveler Example", phone: "123", status: "considering", createdAt: "2026-11-01T12:00:00Z", departure: "2027-06-01", squareEnvironment: "production", ...changes }) as DashboardInquiry;
 const guide = (changes: Partial<GuideLeadRow> = {}) => ({ id: crypto.randomUUID(), first_name: "Traveler Example", email: "traveler@example.test", phone: "123", city: "Not provided", source: "website", sources: "website", status: "new", travel_timing: "not_sure", booking_id: null, campaign: "Vietnam June", referral_code: null, ...changes }) as GuideLeadRow;
@@ -62,4 +62,35 @@ test("renewed guide requests resurface using their latest activity while retaini
 test("guide leads map every new summer interest to its exact departure", () => {
   const dates = [["june_15_2027", "2027-06-15"], ["june_29_2027", "2027-06-29"], ["july_13_2027", "2027-07-13"], ["july_27_2027", "2027-07-27"], ["august_10_2027", "2027-08-10"]] as const;
   for (const [timing, departure] of dates) assert.equal(feedDeparture(buildInquiryFeed([], [guide({ travel_timing: timing })])[0]), departure);
+});
+
+test("a traveler can find their booking even when someone else is the primary contact", () => {
+  const entry = buildInquiryFeed([booking({ id: 27, fullName: "Gift Buyer", travelers: [
+    { id: 3, firstName: "Jém", lastName: "Busse", email: "jem@example.test", dateOfBirth: "1960-09-09" } as DashboardInquiry["travelers"][number],
+  ] })], [])[0];
+  for (const query of ["Jem", "busse", "  JEM   BUSSE  ", "Busse Jem", "jem@example.test", "#27"]) {
+    assert.equal(feedMatchesSearch(entry, query), true, query);
+  }
+  assert.equal(feedMatchesSearch(entry, "1960-09-09"), false);
+  assert.equal(feedMatchesSearch(entry, "Jem missing"), false);
+});
+
+test("bookings view includes production records at every stage without guide-only or Sandbox records", () => {
+  const entries = buildInquiryFeed([
+    booking({ id: 1, status: "reserved" }), booking({ id: 2, status: "closed" }),
+    booking({ id: 3, status: "new" }), booking({ id: 4, squareEnvironment: "sandbox" }),
+  ], [guide()]);
+  assert.deepEqual(entries.filter(feedIsProductionBooking).map(entry => entry.key), ["booking-1", "booking-2", "booking-3"]);
+});
+
+test("name searches find reserved and closed bookings despite saved filters; clearing search restores filtering", () => {
+  const entries = buildInquiryFeed([
+    booking({ id: 1, fullName: "Jem Busse", status: "reserved" }),
+    booking({ id: 2, fullName: "Jem Busse", status: "closed", departure: "2027-07-13" }),
+    booking({ id: 3, fullName: "Another Traveler", status: "new" }),
+  ], []);
+  const onlyNew = (entry: typeof entries[number]) => feedStage(entry) === "new";
+  assert.deepEqual(filterInquiryFeed(entries, "Jem Busse", onlyNew).map(entry => entry.key), ["booking-1", "booking-2"]);
+  assert.deepEqual(filterInquiryFeed(entries, " ", onlyNew).map(entry => entry.key), ["booking-3"]);
+  assert.equal(filterInquiryFeed(entries, "nobody", onlyNew).length, 0);
 });

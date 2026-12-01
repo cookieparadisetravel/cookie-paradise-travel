@@ -13,15 +13,19 @@ export const metadata = {
   },
 };
 
-export default async function InquiryDashboard() {
+export default async function InquiryDashboard({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const owner = await requireOwner("/admin/inquiries");
   if (!owner) notFound();
   const [{ acceptanceDate, inquiries, squareMode }, { leads }, salesProcesses] = await Promise.all([
     loadInquiryDashboardData(), loadLeadInbox(null), loadSalesProcesses(),
   ]);
+  const { q } = await searchParams;
+  const initialSearch = typeof q === "string" ? q.slice(0, 200) : undefined;
 
   return (
     <InquiryDashboardClient
+      key={initialSearch ?? "inquiries"}
+      initialSearch={initialSearch}
       acceptanceDate={acceptanceDate}
       inquiries={inquiries}
       ownerEmail={owner.email}
