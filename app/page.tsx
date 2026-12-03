@@ -184,8 +184,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
         <div className="mx-auto max-w-4xl px-5 py-12 text-center sm:px-8 sm:py-16">
           <div className="hero-trip-details">
             <p className="mt-6 max-w-2xl text-base leading-7 text-[var(--ink)] sm:text-xl sm:leading-8">Taste Ho Chi Minh City (Saigon), drift through the Mekong Delta, explore imperial Hue and wander lantern-lit Hoi An—with your hotels, local guides and daily experiences arranged.</p>
-            <p className="mt-7 flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className="text-4xl font-bold text-[#805018]">{formatUsd(summerDeparture.sharedRoomUsd)}</span><span className="text-base text-[var(--ink)]">per traveler · summer 2027</span></p>
-            <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className="text-4xl font-bold text-[#805018]">{formatUsd(decemberDeparture.sharedRoomUsd)}</span><span className="text-base text-[var(--ink)]">per traveler · December 27, 2027, every meal included</span></p>
+            <p className="mt-7 flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className="text-4xl font-bold text-[#805018]">{formatUsd(summerDeparture.sharedRoomUsd)}</span><span className="text-base text-[var(--ink)]">per traveler</span></p>
             <p className="mt-2 text-sm leading-6 text-[var(--ink)]">Shared room · International airfare extra</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <ConsultationLink />
