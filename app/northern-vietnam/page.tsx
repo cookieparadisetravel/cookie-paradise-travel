@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- Local responsive WebP photographs. */
 import { cookies } from "next/headers";
 import { BrandLogo } from "../components/brand-logo";
+import { NorthernRouteMap } from "../components/northern-route-map";
 import { ReferralBrand, ReferralProvider } from "../components/referral-brand";
 import { getSalonPartner, REFERRAL_COOKIE } from "@/lib/salon-referrals";
 import { publicPageMetadata } from "@/lib/public-page-metadata";
@@ -163,6 +164,7 @@ export default async function NorthernVietnamPage() {
 
     <section id="journey" className="north-wrap north-section" aria-labelledby="journey-title">
       <div className="north-section-heading"><div><p className="north-kicker">Your daily itinerary</p><h2 id="journey-title">Eight days,<br /><em>with room to look closer.</em></h2></div><p>Open each day for the activities, base-package meals and overnight stop. The optional $125 all-meals upgrade adds dinner on Days 2–6. Walking distances and driving times help you picture the pace.</p></div>
+      <NorthernRouteMap />
       <div className="north-days">{days.map(day => <details key={day.number} className="north-day" open={day.number === 1}>
         <summary><span className="north-day-date"><strong>Day {day.number}</strong><span>{day.date}</span></span><span className="north-day-heading"><span>{day.place}</span><strong>{day.title}</strong></span><span className="north-expand" aria-hidden="true">+</span></summary>
         <div className="north-day-content"><p className="north-lead">{day.intro}</p><ul>{day.activities.map(activity => <li key={activity}>{activity}</li>)}</ul><dl className="north-day-facts"><div><dt>Base-package meals</dt><dd>{day.meals}</dd></div><div><dt>Overnight</dt><dd>{day.stay}</dd></div><div><dt>Activity &amp; travel</dt><dd>{day.pace}</dd></div></dl><p className="north-note">{day.note}</p></div>
