@@ -196,6 +196,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
         </div>
       </section>
 
+      <aside aria-label="Northern Vietnam departure" className="border-y border-black/10 bg-[#e9ede3] px-5 py-7 text-[var(--ink)] sm:px-8">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5">
+          <div><p className="font-serif text-2xl">Discover Northern Vietnam</p><p className="mt-1 text-base leading-7">Hanoi, rice terraces &amp; Lan Ha Bay · September 15–22, 2027 · $2,925 per person</p></div>
+          <a href="/northern-vietnam" className="inline-flex min-h-12 items-center justify-center rounded-full border border-black/30 px-6 py-3 font-semibold hover:bg-white/50">Explore the Northern trip</a>
+        </div>
+      </aside>
+
       <section id="pricing" className="bg-[#f4f0e8] py-14 text-[var(--ink)] sm:py-20">
         <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[1fr_1.2fr] lg:items-center">
           <div>
