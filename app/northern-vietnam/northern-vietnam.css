@@ -1,5 +1,6 @@
 .north-page{--north-green:#233d31;--north-gold:#f7b658;--north-paper:#faf8f3;background:var(--north-paper);color:#20281f;font-family:"Valley Sans",Arial,sans-serif;font-size:1rem;line-height:1.75}
 .north-page *{box-sizing:border-box}
+.north-page .north-route-map{max-width:900px;margin:0 auto 48px}.north-map-image{display:block;overflow:hidden;border:1px solid #bcc7b6;border-radius:24px}.north-page .north-route-map img{height:auto}.north-page .north-route-map figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 28px;margin-top:16px;text-align:left;font-size:.9375rem;line-height:1.6;color:#4c564b}.north-page .north-route-map figcaption p{max-width:590px;margin:0}.north-route-map figcaption a{font-weight:700;color:#805018;min-height:44px;display:inline-flex;align-items:center}
 .north-wrap{width:min(1200px,calc(100% - 64px));margin-inline:auto}
 .north-page a{color:inherit}.north-page a:focus-visible,.north-page summary:focus-visible{outline:3px solid #bb741a;outline-offset:5px}
 .north-page h1,.north-page h2,.north-page h3{font-family:"Playfair Display",Georgia,serif;font-weight:400;line-height:1.14;letter-spacing:-.025em}
