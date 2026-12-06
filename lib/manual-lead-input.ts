@@ -8,6 +8,7 @@ export const manualLeadSchema = z.object({
   email: z.union([z.literal(""), z.string().trim().toLowerCase().email().max(180)]).default(""),
   phone: z.union([z.literal(""), z.string().trim().regex(new RegExp(`^(?:${leadPhonePattern})$`), "Enter a phone number with 10–15 digits.").max(40)]).default(""),
   source: z.enum(["manual_facebook", "manual"]),
+  leadSource: line(120).pipe(z.string().min(1,"Enter a lead source, or use Unknown.")).optional(),
   timing: z.enum(leadTimings).default("not_sure"),
   note: z.string().trim().max(5000).default(""),
   nextAction: line(500).default("Call lead"),

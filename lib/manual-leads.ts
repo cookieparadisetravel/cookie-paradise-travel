@@ -38,6 +38,8 @@ export async function createManualLead(input: ManualLeadInput, owner: string) {
     db.prepare(`INSERT INTO trip_guide_submission_preferences (submission_id,contact_consent,followup_mode) VALUES (?,0,'manual')`).bind(input.id),
     db.prepare(`INSERT INTO inquiry_sales (id,guide_lead_id,next_action,follow_up_date,created_at,updated_at) VALUES (?,?,?,?,?,?)`)
       .bind(salesId,input.id,input.nextAction,input.followUpDate,now,now),
+    db.prepare(`INSERT INTO inquiry_lead_sources (sales_id,source,updated_by,updated_at) VALUES (?,?,?,?)`)
+      .bind(salesId,input.leadSource || (input.source === "manual_facebook" ? "Facebook" : "Unknown"),owner,now),
     db.prepare(`INSERT INTO inquiry_followup_history (id,guide_lead_id,cycle_id,event,status,created_at,details_json)
       VALUES (?,?,'sales','manual_lead_created','recorded',?,?)`).bind(`manual_${input.id}`,input.id,now,fingerprint),
     db.prepare(`INSERT INTO inquiry_sales_notes (id,sales_id,body,created_by,created_at) VALUES (?,?,?,?,?)`)

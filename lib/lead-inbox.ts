@@ -6,6 +6,10 @@ import { ensureInquirySalesStorage } from "./inquiry-sales-storage";
 export type GuideLeadRow = {
   id: string; first_name: string; email: string; phone: string; city: string; travel_timing: string; status: string;
   source: string; sources: string; referral_code: string | null; guide_email_status: string; guide_email_sent_at: string | null;
+  lead_source?: string | null;
+  couple_primary_id?: string | null;
+  partner_id?: string | null; partner_name?: string | null; partner_email?: string | null; partner_phone?: string | null;
+
   manual_guide_sent_at?: string | null;
   contacted_at: string | null; consultation_booked_at: string | null; created_at: string; marketing_consent: number;
   campaign: string | null; audience: string | null; ad_id: string | null; submission_count: number; booking_id: number | null;
@@ -27,6 +31,9 @@ export async function loadLeadInbox(page: number | null = 1, filter?: { id?: str
   const bindings: (string | number)[] = filter?.id ? [filter.id] : filter?.email ? [filter.email.trim().toLowerCase()] : [];
   if (page !== null) bindings.push((page-1)*100);
   const { results } = await db.prepare(`SELECT l.id,l.email,coalesce(b.status,l.status) AS status,
+    couple.primary_guide_id AS couple_primary_id, partner.id AS partner_id,
+    partner.first_name AS partner_name, partner.email AS partner_email, partner.phone AS partner_phone,
+    (SELECT source FROM inquiry_lead_sources WHERE sales_id=p.id) AS lead_source,
     coalesce(json_extract(h.details_json,'$.firstName'),l.first_name) AS first_name,
     coalesce(json_extract(h.details_json,'$.phone'),l.phone) AS phone,
     coalesce(json_extract(h.details_json,'$.city'),l.city) AS city,
@@ -54,7 +61,10 @@ export async function loadLeadInbox(page: number | null = 1, filter?: { id?: str
     p.booking_request_id AS booking_id,
     (SELECT group_concat(reminder_day) FROM trip_guide_reminders WHERE lead_id=l.id AND status='sent') AS reminder_days_sent,
     (SELECT count(*) FROM trip_guide_reminders WHERE lead_id=l.id AND status IN ('failed','sending')) AS reminder_failures
-    FROM trip_guide_leads l LEFT JOIN inquiry_sales p ON p.id=(SELECT id FROM inquiry_sales WHERE guide_lead_id=l.id AND archived_at IS NULL ORDER BY julianday(created_at) DESC LIMIT 1)
+    FROM trip_guide_leads l
+    LEFT JOIN inquiry_couples couple ON l.id IN (couple.primary_guide_id,couple.partner_guide_id)
+    LEFT JOIN trip_guide_leads partner ON partner.id=CASE WHEN l.id=couple.primary_guide_id THEN couple.partner_guide_id ELSE couple.primary_guide_id END
+    LEFT JOIN inquiry_sales p ON p.id=(SELECT id FROM inquiry_sales WHERE guide_lead_id=l.id AND archived_at IS NULL ORDER BY julianday(created_at) DESC LIMIT 1)
     LEFT JOIN booking_requests b ON b.id=p.booking_request_id LEFT JOIN inquiry_followup_history h ON h.id=(
       SELECT id FROM inquiry_followup_history WHERE guide_lead_id=l.id AND event='reopened'
       ORDER BY julianday(created_at) DESC,rowid DESC LIMIT 1)

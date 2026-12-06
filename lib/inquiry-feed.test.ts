@@ -94,3 +94,12 @@ test("name searches find reserved and closed bookings despite saved filters; cle
   assert.deepEqual(filterInquiryFeed(entries, " ", onlyNew).map(entry => entry.key), ["booking-3"]);
   assert.equal(filterInquiryFeed(entries, "nobody", onlyNew).length, 0);
 });
+
+test("couple appears once and can be found using either contact including formatted phone numbers",()=>{
+  const primary=guide({id:"first",first_name:"Rachel Example",email:"rachel@example.test",phone:"",couple_primary_id:"first",partner_id:"second",partner_name:"Jay Example",partner_email:"jay@example.test",partner_phone:"+19374239720"});
+  const partner=guide({id:"second",first_name:"Jay Example",email:"jay@example.test",phone:"+19374239720",couple_primary_id:"first",partner_id:"first",partner_name:"Rachel Example",partner_email:"rachel@example.test"});
+  const entries=buildInquiryFeed([],[partner,primary]);assert.equal(entries.length,1);assert.equal(entries[0].guide?.id,"first");
+  for(const query of ["Rachel","Jay","rachel@example.test","jay@example.test","9374239720","(937) 423-9720","+1 937 423 9720"]){assert.equal(feedMatchesSearch(entries[0],query),true,query);}
+  assert.equal(feedMatchesSearch(entries[0],"missing@example.test"),false);
+  assert.equal(buildInquiryFeed([],[partner]).length,1,"partial lists never hide the only available member");
+});

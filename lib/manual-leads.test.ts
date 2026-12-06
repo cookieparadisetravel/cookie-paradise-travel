@@ -29,6 +29,7 @@ test("manual entry saves contact, private note and call task atomically without 
   assert.equal(lead.guide_email_status,"not_requested");assert.equal(lead.mailerlite_status,"not_requested");
   assert.equal(f.sqlite.prepare("SELECT followup_mode FROM trip_guide_submission_preferences").get()!.followup_mode,"manual");
   assert.equal(f.sqlite.prepare("SELECT next_action FROM inquiry_sales").get()!.next_action,"Call lead");
+  assert.equal(f.sqlite.prepare("SELECT source FROM inquiry_lead_sources").get()!.source,"Facebook");
   assert.equal(f.sqlite.prepare("SELECT follow_up_date FROM inquiry_sales").get()!.follow_up_date,"2026-12-06");
   assert.match(String(f.sqlite.prepare("SELECT body FROM inquiry_sales_notes").get()!.body),/food experiences/);
   assert.equal(f.sqlite.prepare("SELECT created_by FROM inquiry_sales_notes").get()!.created_by,"owner@example.test");
@@ -36,6 +37,13 @@ test("manual entry saves contact, private note and call task atomically without 
   assert.equal(f.sqlite.prepare("SELECT count(*) n FROM trip_guide_reminders").get()!.n,0);
   assert.equal(guideEmailState(lead as never).bucket,"guide_inactive");
   assert.deepEqual(f.sqlite.prepare("PRAGMA foreign_key_check").all(),[]);
+});
+test("manual lead attribution can record a named referrer separately from entry method",async()=>{
+  const f=await fixture();
+  assert.equal((await f.route.POST(f.request({...f.input,source:"manual",leadSource:"Trung"}))).status,201);
+  assert.equal(f.sqlite.prepare("SELECT source FROM inquiry_lead_sources").get()!.source,"Trung");
+  assert.equal(f.sqlite.prepare("SELECT source FROM trip_guide_leads").get()!.source,"manual");
+  assert.equal(f.sqlite.prepare("SELECT contact_consent FROM trip_guide_submission_preferences").get()!.contact_consent,0);
 });
 
 test("retries are idempotent and duplicate email/US phone formats preserve existing history",async()=>{

@@ -2,6 +2,12 @@ import { env } from "cloudflare:workers";
 import { ensureFollowupHistoryStorage } from "./followup-history";
 
 export const inquirySalesStorageStatements = [
+  `CREATE TABLE IF NOT EXISTS inquiry_couples (
+    primary_guide_id text PRIMARY KEY NOT NULL REFERENCES trip_guide_leads(id) ON DELETE cascade,
+    partner_guide_id text NOT NULL UNIQUE REFERENCES trip_guide_leads(id) ON DELETE cascade,
+    created_by text NOT NULL, created_at text NOT NULL,
+    CHECK (primary_guide_id != partner_guide_id)
+  )`,
   `CREATE TABLE IF NOT EXISTS inquiry_sales (
     id text PRIMARY KEY NOT NULL,
     guide_lead_id text REFERENCES trip_guide_leads(id) ON DELETE cascade,
@@ -14,6 +20,10 @@ export const inquirySalesStorageStatements = [
   `CREATE UNIQUE INDEX IF NOT EXISTS inquiry_sales_guide_cycle_unique ON inquiry_sales(guide_lead_id,cycle_id)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS inquiry_sales_booking_unique ON inquiry_sales(booking_request_id)`,
   `CREATE INDEX IF NOT EXISTS inquiry_sales_follow_up_idx ON inquiry_sales(follow_up_date)`,
+  `CREATE TABLE IF NOT EXISTS inquiry_lead_sources (
+    sales_id text PRIMARY KEY NOT NULL REFERENCES inquiry_sales(id) ON DELETE cascade,
+    source text NOT NULL, updated_by text NOT NULL, updated_at text NOT NULL
+  )`,
   `CREATE TABLE IF NOT EXISTS inquiry_sales_notes (
     id text PRIMARY KEY NOT NULL, sales_id text NOT NULL REFERENCES inquiry_sales(id) ON DELETE cascade,
     body text NOT NULL, created_by text NOT NULL, created_at text NOT NULL

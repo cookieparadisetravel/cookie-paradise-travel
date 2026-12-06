@@ -6,6 +6,7 @@ import { salesStage, type SalesProcess } from "./inquiry-sales-types";
 import { MAX_INQUIRY_NOTE_LENGTH, type InquiryNote } from "./inquiry-notes";
 
 export const salesSelect = `SELECT p.id,p.guide_lead_id AS guideId,p.booking_request_id AS bookingId,
+  (SELECT source FROM inquiry_lead_sources WHERE sales_id=p.id) AS leadSource,
   coalesce(b.full_name,json_extract(h.details_json,'$.firstName'),l.first_name) AS name,
   coalesce(lower(trim(b.email)),l.email) AS email,
   coalesce(b.phone,json_extract(h.details_json,'$.phone'),l.phone,'') AS phone,
@@ -46,6 +47,36 @@ export async function recordSalesEvent(sale: SalesProcess, event: string, detail
     (id,guide_lead_id,booking_request_id,cycle_id,event,status,created_at,details_json)
     VALUES (?,?,?,'sales',?,'recorded',?,?)`)
     .bind(crypto.randomUUID(),sale.guideId,sale.bookingId,event,at,JSON.stringify(details)).run();
+}
+
+export async function linkCouple(sale: SalesProcess, partnerId: string, owner: string) {
+  if (!sale.guideId || sale.guideId===partnerId) throw new Error("Choose a different lead.");
+  const now=new Date().toISOString();
+  const result=await env.DB!.prepare(`INSERT INTO inquiry_couples (primary_guide_id,partner_guide_id,created_by,created_at)
+    SELECT ?,?,?,? WHERE EXISTS (SELECT 1 FROM trip_guide_leads WHERE id=?)
+    AND NOT EXISTS (SELECT 1 FROM inquiry_couples WHERE primary_guide_id IN (?,?) OR partner_guide_id IN (?,?))
+    RETURNING primary_guide_id`).bind(sale.guideId,partnerId,owner,now,partnerId,sale.guideId,partnerId,sale.guideId,partnerId).first();
+  if (!result) throw new Error("One of these leads is already grouped, or the other lead no longer exists.");
+  await recordSalesEvent(sale,"couple_linked",{partnerId,updatedBy:owner},now);
+}
+export async function unlinkCouple(sale: SalesProcess, owner: string) {
+  if (!sale.guideId) throw new Error("Lead not found.");
+  const removed=await env.DB!.prepare("DELETE FROM inquiry_couples WHERE primary_guide_id=? OR partner_guide_id=? RETURNING primary_guide_id,partner_guide_id")
+    .bind(sale.guideId,sale.guideId).first();
+  if (removed) await recordSalesEvent(sale,"couple_unlinked",{...removed,updatedBy:owner});
+}
+
+export async function saveLeadSource(sale: SalesProcess, source: string, owner: string) {
+  const now = new Date().toISOString();
+  await env.DB!.batch([
+    env.DB!.prepare(`INSERT INTO inquiry_lead_sources (sales_id,source,updated_by,updated_at) VALUES (?,?,?,?)
+      ON CONFLICT(sales_id) DO UPDATE SET source=excluded.source,updated_by=excluded.updated_by,updated_at=excluded.updated_at`)
+      .bind(sale.id,source,owner,now),
+    env.DB!.prepare("UPDATE inquiry_sales SET updated_at=? WHERE id=?").bind(now,sale.id),
+    env.DB!.prepare(`INSERT INTO inquiry_followup_history (id,guide_lead_id,booking_request_id,cycle_id,event,status,created_at,details_json)
+      VALUES (?,?,?,'sales','lead_source_updated','recorded',?,?)`)
+      .bind(crypto.randomUUID(),sale.guideId,sale.bookingId,now,JSON.stringify({from:sale.leadSource || null,to:source,updatedBy:owner})),
+  ]);
 }
 
 export async function setSalesStage(sale: SalesProcess, stage: string) {

@@ -21,7 +21,9 @@ export function buildInquiryFeed(inquiries: DashboardInquiry[], guides: GuideLea
       unmatched.push({ kind: "guide", key: `guide-${guide.id}`, guide });
     }
   }
-  return [...bookings, ...unmatched];
+  // Keep one shared row for a couple when both are lead-only records. Bookings remain distinct.
+  const guideIds=new Set(unmatched.map(entry=>entry.guide!.id));
+  return [...bookings, ...unmatched.filter(entry=>!entry.guide?.couple_primary_id || entry.guide.couple_primary_id===entry.guide.id || !guideIds.has(entry.guide.couple_primary_id))];
 }
 
 export const feedName = (entry: InquiryFeedEntry) => entry.kind === "booking" ? entry.inquiry.fullName : entry.guide.first_name;
@@ -43,9 +45,12 @@ export function feedMatchesSearch(entry: InquiryFeedEntry, search: string) {
   const contact = entry.kind === "booking"
     ? [entry.inquiry.fullName, entry.inquiry.email, entry.inquiry.phone, String(entry.inquiry.id), `#${entry.inquiry.id}`,
       ...(entry.inquiry.travelers ?? []).flatMap(traveler => [`${traveler.firstName} ${traveler.lastName}`, traveler.email])] : [];
-  const guide = entry.guide ? [entry.guide.first_name, entry.guide.email, entry.guide.phone, entry.guide.id, entry.guide.city, entry.guide.sources ?? "", entry.guide.campaign ?? "", entry.guide.referral_code ?? ""] : [];
+  const guide = entry.guide ? [entry.guide.partner_name ?? "", entry.guide.partner_email ?? "", entry.guide.partner_phone ?? "", entry.guide.lead_source ?? "", entry.guide.first_name, entry.guide.email, entry.guide.phone, entry.guide.id, entry.guide.city, entry.guide.sources ?? "", entry.guide.campaign ?? "", entry.guide.referral_code ?? ""] : [];
   const terms = searchText(search).split(" ").filter(Boolean);
   const values = [...contact, ...guide].map(searchText);
+  const phoneQuery=search.replace(/\D/g, "");
+  const phones=[entry.kind==="booking" ? entry.inquiry.phone : "",entry.guide?.phone,entry.guide?.partner_phone].filter(Boolean);
+  if (/^[+()\d\s.-]+$/.test(search.trim()) && phoneQuery.length>=7 && phones.some(phone=>phone!.replace(/\D/g, "").includes(phoneQuery))) return true;
   return terms.every(term => values.some(value => value.includes(term)));
 }
 

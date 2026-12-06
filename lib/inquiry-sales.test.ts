@@ -37,6 +37,22 @@ async function fixture() {
 }
 const input={firstName:"Alex",lastName:"Traveler",fullName:"Alex Traveler",email:"traveler@example.test",phone:"5551234",departure:"2027-06-01",room:"shared",partySize:1,notes:"Room questions",marketingConsent:false,sellerOfTravelStateResident:false,residenceState:"",bookingPaused:false};
 
+test("source attribution edits retain captured origin and appear in conversion reporting",async()=>{
+  const f=await fixture(),id=f.guide();
+  const sale=await f.sales.getSalesForGuide(id);assert.ok(sale);
+  await f.sales.saveLeadSource(sale,"Trung","owner@example.test");
+  const updated=await f.sales.getSalesProcess(sale.id);assert.ok(updated);
+  assert.equal(updated.leadSource,"Trung");assert.equal(updated.source,"website");
+  assert.equal(updated.stage,sale.stage);assert.equal(updated.nextAction,sale.nextAction);
+  assert.equal(f.sqlite.prepare("SELECT source FROM trip_guide_leads WHERE id=?").get(id)!.source,"website");
+  assert.equal(salesFunnel([updated]).sources[0].source,"Trung");
+  const history=f.sqlite.prepare("SELECT details_json FROM inquiry_followup_history WHERE event='lead_source_updated'").get()!;
+  assert.deepEqual(JSON.parse(String(history.details_json)),{from:null,to:"Trung",updatedBy:"owner@example.test"});
+  await f.sales.saveLeadSource(updated,"Facebook","owner@example.test");
+  assert.equal(f.sqlite.prepare("SELECT count(*) n FROM inquiry_lead_sources").get()!.n,1);
+  assert.equal((await f.sales.getSalesProcess(sale.id))!.leadSource,"Facebook");
+});
+
 test("guide interest is a real sales process with shared stages, follow-up and private dated notes",async()=>{
   const f=await fixture(),id=f.guide();
   let sale=await f.sales.getSalesForGuide(id);assert.ok(sale);
@@ -355,4 +371,28 @@ test("later guide submissions do not change an issued booking link's meal offer"
   const future=new Date(Date.now()+60_000).toISOString();
   f.sqlite.prepare("INSERT INTO trip_guide_submissions (id,lead_id,source,form_id,created_at) VALUES (?,?,'website','',?)").run(crypto.randomUUID(),guideId,future);
   assert.equal((await f.invitations.getSalesBookingInvitation(token))!.offerId,context.offerId);
+});
+
+test("couples share searchable contact information without merging sources, notes or consultation history",async()=>{
+  const f=await fixture(),primary=f.guide("rachel@example.test"),partner=f.guide("jay@example.test"),third=f.guide("other@example.test");
+  f.sqlite.prepare("UPDATE trip_guide_leads SET first_name='Rachel Example',phone='' WHERE id=?").run(primary);
+  f.sqlite.prepare("UPDATE trip_guide_leads SET first_name='Jay Example',phone='+19374239720' WHERE id=?").run(partner);
+  const first=await f.sales.getSalesForGuide(primary),second=await f.sales.getSalesForGuide(partner);assert.ok(first);assert.ok(second);
+  await f.sales.saveLeadSource(first,"Unknown","owner@example.test");await f.sales.saveLeadSource(second,"Trung","owner@example.test");
+  await f.sales.markSalesConsultation(first,"2026-12-10T21:30:00Z");
+  await f.sales.saveSalesNote(second,{id:crypto.randomUUID(),body:"Partner's note"},"owner@example.test");
+  await assert.rejects(f.sales.linkCouple(first,primary,"owner@example.test"),/different/);
+  await f.sales.linkCouple(first,partner,"owner@example.test");
+  await assert.rejects(f.sales.linkCouple(second,third,"owner@example.test"),/already grouped/);
+  const inbox=await loadModule<typeof import('./lead-inbox')>('lib/lead-inbox.ts',{'cloudflare:workers':{env:f.runtime},'./trip-guide-storage':f.guideStorage,'./followup-history':f.history,'./inquiry-sales-storage':f.salesStorage});
+  const leads=(await inbox.loadLeadInbox(null)).leads;
+  const row=leads.find(l=>l.id===primary)!;assert.equal(row.partner_name,"Jay Example");assert.equal(row.partner_phone,"+19374239720");assert.equal(row.lead_source,"Unknown");
+  assert.equal(leads.find(l=>l.id===partner)!.couple_primary_id,primary);
+  assert.equal((await f.sales.getSalesProcess(second.id))!.leadSource,"Trung");
+  assert.equal((await f.sales.getSalesProcess(first.id))!.consultationStartsAt,"2026-12-10T21:30:00Z");
+  assert.equal((await f.sales.loadSalesNotes(second))[0].body,"Partner's note");
+  await f.sales.unlinkCouple(second,"owner@example.test");
+  assert.equal(f.sqlite.prepare("SELECT count(*) n FROM inquiry_couples").get()!.n,0);
+  assert.equal((await inbox.loadLeadInbox(null)).leads.find(l=>l.id===primary)!.partner_id,null);
+  assert.equal(f.sqlite.prepare("SELECT count(*) n FROM trip_guide_leads").get()!.n,3);
 });

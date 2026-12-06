@@ -1,9 +1,11 @@
 import { normalizeInquiryStage } from "./inquiry-stage.ts";
+import { salesLeadSource } from "./lead-source.ts";
 
 export type SalesProcess = {
   id: string; guideId: string | null; bookingId: number | null;
   name: string; email: string; phone: string; stage: string;
   bookingIntent: string | null; squareEnvironment: string; source: string;
+  leadSource?: string | null;
   tripSlug?: string; campaign?: string | null; acquisitionSource?: string | null; activityJson?: string;
   referralCode: string | null; timing: string; nextAction: string; followUpDate: string | null;
   consultationBookedAt: string | null; consultationStartsAt: string | null; consultationCompletedAt: string | null;
@@ -35,8 +37,8 @@ export function salesFunnel(processes: SalesProcess[]) {
     reserved: rows.filter(sale => salesStage(sale.stage) === "reserved").length });
   const sources = new Map<string, SalesProcess[]>();
   for (const sale of guides) {
-    const label = sale.referralCode ? `Referral: ${sale.referralCode}` : sale.source === "manual_facebook" ? "Facebook · manual entry" : sale.source === "manual" ? "Manual entry" : sale.source === "meta" ? "Facebook lead form" : ["facebook","fb","meta"].includes((sale.acquisitionSource || "").toLowerCase()) ? "Facebook landing page" : "Website";
-    const campaignLabel=sale.campaign ? `${label} · ${sale.campaign}` : label;
+    const label = salesLeadSource(sale);
+    const campaignLabel=!sale.leadSource && sale.campaign ? `${label} · ${sale.campaign}` : label;
     sources.set(campaignLabel,[...(sources.get(campaignLabel) ?? []),sale]);
   }
   return { ...count(guides), sources: [...sources].map(([source,rows])=>({ source,...count(rows) })) };

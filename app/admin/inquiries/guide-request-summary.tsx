@@ -16,7 +16,7 @@ export function GuideRequestSummary({ lead, showContact = true, manageStage = tr
   const manual = isManualLead(lead.source);
   const [confirmSent, setConfirmSent] = useState(false);
   const history: { event: string; status: string; createdAt: string; sentAt: string | null }[] = JSON.parse(lead.followup_history || "[]");
-  const historyLabel: Record<string,string> = { manual_lead_created: "Lead added manually", manual_guide_sent: "Guide sent externally (owner recorded)", reopened: "New request reopened this inquiry", closed: "Request closed", guide_email: "Guide email", owner_notification: "Owner notification", reminder_3: "Day 3 consultation reminder", reminder_7: "Day 7 consultation reminder", stage_changed:"Inquiry stage updated", follow_up_saved:"Follow-up action saved", consultation_booked:"Consultation booked", consultation_completed:"Consultation completed", booking_invitation:"Booking invitation email", booking_started:"Booking started" };
+  const historyLabel: Record<string,string> = { lead_source_updated:"Lead source updated", manual_lead_created: "Lead added manually", manual_guide_sent: "Guide sent externally (owner recorded)", reopened: "New request reopened this inquiry", closed: "Request closed", guide_email: "Guide email", owner_notification: "Owner notification", reminder_3: "Day 3 consultation reminder", reminder_7: "Day 7 consultation reminder", stage_changed:"Inquiry stage updated", follow_up_saved:"Follow-up action saved", consultation_booked:"Consultation booked", consultation_completed:"Consultation completed", booking_invitation:"Booking invitation email", booking_started:"Booking started" };
   const [status, setStatus] = useState(normalizeInquiryStage(lead.status));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -58,7 +58,7 @@ export function GuideRequestSummary({ lead, showContact = true, manageStage = tr
       <div><dt>Travel interest</dt><dd>{guideTimingLabel(lead.travel_timing)}</dd></div>
       <div><dt>{manual ? "Added" : "First requested"}</dt><dd>{date(lead.created_at)} · Indiana time</dd></div>
       {lead.renewed_at && <div><dt>Renewed request</dt><dd>{date(lead.renewed_at)} · Indiana time</dd></div>}
-      <div><dt>Source</dt><dd>{(lead.sources || lead.source).split(",").map(leadSourceLabel).join(", ")} · {lead.submission_count} request(s)</dd></div>
+      <div><dt>Lead source</dt><dd>{lead.lead_source || (lead.sources || lead.source).split(",").map(source=>leadSourceLabel(source)).join(", ")}</dd></div>
       <div><dt>Permission for follow-up contact</dt><dd>{manual ? "Not recorded — confirm with contact" : lead.contact_permission === 0 ? "No — requested guide only; no follow-up emails" : lead.contact_permission === 1 ? "Yes" : "See original request"}</dd></div>
       <div><dt>Follow-up</dt><dd>{lead.followup_mode === "manual" ? "Manual — automatic emails are on hold" : lead.followup_mode === "guide_only" ? "Automatic guide only · no reminders" : "Website email workflow"}</dd></div>
       <div><dt>{lead.renewed_at ? "Original guide email" : "Guide email"}</dt><dd>{lead.guide_email_status.replaceAll("_", " ")}{lead.guide_email_sent_at && ` · ${date(lead.guide_email_sent_at)}`}</dd></div>

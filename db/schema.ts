@@ -71,6 +71,10 @@ export const inquirySalesNotes = sqliteTable("inquiry_sales_notes", {
   id: text("id").primaryKey(), salesId: text("sales_id").notNull().references(() => inquirySales.id, { onDelete: "cascade" }),
   body: text("body").notNull(), createdBy: text("created_by").notNull(), createdAt: text("created_at").notNull(),
 }, table => [index("inquiry_sales_notes_created_idx").on(table.salesId,table.createdAt)]);
+export const inquiryLeadSources = sqliteTable("inquiry_lead_sources", {
+  salesId: text("sales_id").primaryKey().references(() => inquirySales.id, { onDelete: "cascade" }),
+  source: text("source").notNull(), updatedBy: text("updated_by").notNull(), updatedAt: text("updated_at").notNull(),
+});
 export const inquiryBookingInvitations = sqliteTable("inquiry_booking_invitations", {
   id: text("id").primaryKey(), salesId: text("sales_id").notNull().references(() => inquirySales.id, { onDelete: "cascade" }),
   tokenHash: text("token_hash").notNull(), expiresAt: text("expires_at").notNull(), revokedAt: text("revoked_at"),
@@ -391,6 +395,12 @@ export const referralRecipients = sqliteTable("referral_recipients", {
   referrerName: text("referrer_name").notNull(),
   updatedBy: text("updated_by").notNull(),
   updatedAt: text("updated_at").notNull(),
+});
+
+export const inquiryCouples = sqliteTable("inquiry_couples", {
+  primaryGuideId: text("primary_guide_id").primaryKey().notNull().references(() => tripGuideLeads.id, { onDelete: "cascade" }),
+  partnerGuideId: text("partner_guide_id").notNull().unique().references(() => tripGuideLeads.id, { onDelete: "cascade" }),
+  createdBy: text("created_by").notNull(), createdAt: text("created_at").notNull(),
 });
 
 export const inquiryReminders = sqliteTable("inquiry_reminders", {
