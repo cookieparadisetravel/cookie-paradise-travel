@@ -35,7 +35,7 @@ export function salesFunnel(processes: SalesProcess[]) {
     reserved: rows.filter(sale => salesStage(sale.stage) === "reserved").length });
   const sources = new Map<string, SalesProcess[]>();
   for (const sale of guides) {
-    const label = sale.referralCode ? `Referral: ${sale.referralCode}` : sale.source === "meta" ? "Facebook lead form" : ["facebook","fb","meta"].includes((sale.acquisitionSource || "").toLowerCase()) ? "Facebook landing page" : "Website";
+    const label = sale.referralCode ? `Referral: ${sale.referralCode}` : sale.source === "manual_facebook" ? "Facebook · manual entry" : sale.source === "manual" ? "Manual entry" : sale.source === "meta" ? "Facebook lead form" : ["facebook","fb","meta"].includes((sale.acquisitionSource || "").toLowerCase()) ? "Facebook landing page" : "Website";
     const campaignLabel=sale.campaign ? `${label} · ${sale.campaign}` : label;
     sources.set(campaignLabel,[...(sources.get(campaignLabel) ?? []),sale]);
   }

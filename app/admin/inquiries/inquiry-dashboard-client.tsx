@@ -43,6 +43,9 @@ import { guideTimingLabel, leadStageLabel } from "@/lib/trip-guide";
 import { SalesOverview } from "./sales-overview";
 import { InquirySalesPanel } from "./inquiry-sales-panel";
 import type { SalesProcess } from "@/lib/inquiry-sales-types";
+import { ManualLeadForm } from "./manual-lead-form";
+import { isManualLead, leadSourceLabel } from "@/lib/lead-source";
+import { nextSalesAction, indianaDate } from "@/lib/inquiry-sales-types";
 import { GuideRequestSummary } from "./guide-request-summary";
 import { buildInquiryFeed, feedCreatedAt, feedDeparture, feedIsActive, feedIsNew, feedIsProductionBooking, filterInquiryFeed, feedName, feedStage, type InquiryFeedEntry } from "@/lib/inquiry-feed";
 import {
@@ -276,7 +279,7 @@ export function InquiryDashboardClient({ inquiries, bookingsOnly = false, initia
 
   return (
     <main className="ws-workflow-page">
-      <div className="ws-workflow-heading"><div><p className="ws-eyebrow">{bookingsOnly ? "YOUR TRAVELERS" : "YOUR CONVERSATIONS"}</p><h1>{selectedInquiry ? "Booking details" : bookingsOnly ? "Bookings" : "Inquiries"}</h1><p>{selectedInquiry ? "Everything you need for the next step." : bookingsOnly ? "Find a booking by contact or traveler name, then open its agreements, payments and trip details." : "Follow each conversation from first interest to departure."}</p></div><div><small title={`Signed in as ${ownerEmail}`}>Square {squareMode === "sandbox" ? "Sandbox" : "Production"}</small><button aria-label="Refresh inquiries" className="ws-button" onClick={refresh} type="button"><RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} /><span>Refresh</span></button></div></div>
+      <div className="ws-workflow-heading"><div><p className="ws-eyebrow">{bookingsOnly ? "YOUR TRAVELERS" : "YOUR CONVERSATIONS"}</p><h1>{selectedInquiry ? "Booking details" : bookingsOnly ? "Bookings" : "Inquiries"}</h1><p>{selectedInquiry ? "Everything you need for the next step." : bookingsOnly ? "Find a booking by contact or traveler name, then open its agreements, payments and trip details." : "Follow each conversation from first interest to departure."}</p></div><div><small title={`Signed in as ${ownerEmail}`}>Square {squareMode === "sandbox" ? "Sandbox" : "Production"}</small>{!bookingsOnly && !selectedInquiry && <ManualLeadForm />}<button aria-label="Refresh inquiries" className="ws-button" onClick={refresh} type="button"><RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} /><span>Refresh</span></button></div></div>
 
       {selectedInquiry ? (
         <InquiryDetail
@@ -345,7 +348,7 @@ export function InquiryDashboardClient({ inquiries, bookingsOnly = false, initia
             </div>
           )}
 
-          <InquiryList bookingsOnly={bookingsOnly} entries={visibleEntries} onOpen={openInquiry} onOpenGuide={rememberGuideRequest} />
+          <InquiryList salesProcesses={salesProcesses} bookingsOnly={bookingsOnly} entries={visibleEntries} onOpen={openInquiry} onOpenGuide={rememberGuideRequest} />
         </section>
       </div>
       )}
@@ -373,7 +376,7 @@ function FilterSelect({ children, disabled, icon: Icon, label, onChange, value }
   );
 }
 
-function InquiryList({ bookingsOnly, entries, onOpen, onOpenGuide }: { bookingsOnly: boolean; entries: InquiryFeedEntry[]; onOpen: (inquiry: DashboardInquiry, section?: DetailSection) => void; onOpenGuide: (lead: GuideLeadRow) => void }) {
+function InquiryList({ salesProcesses, bookingsOnly, entries, onOpen, onOpenGuide }: { salesProcesses: SalesProcess[]; bookingsOnly: boolean; entries: InquiryFeedEntry[]; onOpen: (inquiry: DashboardInquiry, section?: DetailSection) => void; onOpenGuide: (lead: GuideLeadRow) => void }) {
   if (entries.length === 0) {
     return <div className="p-10 text-center"><ClipboardList className="mx-auto h-9 w-9 text-[var(--muted-ink)]" /><h3 className="mt-3 font-serif text-2xl font-bold">No matching {bookingsOnly ? "bookings" : "inquiries"}</h3><p className="mt-1 text-sm text-[var(--muted-ink)]">Try a different tab or clear a filter.</p></div>;
   }
@@ -385,7 +388,7 @@ function InquiryList({ bookingsOnly, entries, onOpen, onOpenGuide }: { bookingsO
       </div>
       <div className="divide-y divide-[var(--line)]">
         {entries.map((entry) => {
-          if (entry.kind === "guide") return <GuideRequestRow key={entry.key} lead={entry.guide} onOpen={onOpenGuide} />;
+          if (entry.kind === "guide") return <GuideRequestRow key={entry.key} lead={entry.guide} sale={salesProcesses.find(sale=>sale.guideId===entry.guide.id)} onOpen={onOpenGuide} />;
           const inquiry = entry.inquiry;
           const workflow = workflowFor(inquiry);
           const acceptedCount = acceptedAgreementCount(inquiry);
@@ -830,16 +833,17 @@ function compareFeedEntries(a: InquiryFeedEntry, b: InquiryFeedEntry, sort: Sort
   return score(b) - score(a) || feedCreatedAt(b).localeCompare(feedCreatedAt(a));
 }
 
-function GuideRequestRow({ lead, onOpen }: { lead: GuideLeadRow; onOpen: (lead: GuideLeadRow) => void }) {
+function GuideRequestRow({ lead, sale, onOpen }: { sale?: SalesProcess; lead: GuideLeadRow; onOpen: (lead: GuideLeadRow) => void }) {
   const email = guideEmailState(lead);
+  const action = sale?.nextAction ? nextSalesAction(sale, indianaDate()) : null;
 
   return <a id={`inquiry-row-guide-${lead.id}`} className="group grid w-full gap-3 px-4 py-4 text-left hover:bg-[var(--gold)]/8 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--gold)]/45 sm:px-5 xl:grid-cols-[minmax(210px,1.35fr)_minmax(145px,.8fr)_130px_minmax(175px,1fr)_155px_minmax(190px,1fr)] xl:items-center xl:gap-4" href={`/admin/inquiries/guide/${lead.id}`} onClick={() => onOpen(lead)}>
-    <div className="min-w-0"><p className="truncate font-bold">{lead.first_name}</p><p className="truncate text-sm text-[var(--muted-ink)]">{lead.email}</p><p className="mt-1 text-xs text-[var(--muted-ink)]">Requested {formatTimestamp(lead.renewed_at || lead.created_at)}</p><p className="mt-1 text-xs font-bold text-[var(--orange)]">{lead.renewed_at ? "Renewed guide request" : "Guide request"} · {(lead.sources || lead.source).includes("meta") ? "Facebook" : "Website"}</p></div>
+    <div className="min-w-0"><p className="truncate font-bold">{lead.first_name}</p><p className="truncate text-sm text-[var(--muted-ink)]">{lead.email || lead.phone}</p><p className="mt-1 text-xs text-[var(--muted-ink)]">{isManualLead(lead.source) ? "Added" : "Requested"} {formatTimestamp(lead.renewed_at || lead.created_at)}</p><p className="mt-1 text-xs font-bold text-[var(--orange)]">{isManualLead(lead.source) ? "Manual lead" : lead.renewed_at ? "Renewed guide request" : "Guide request"} · {leadSourceLabel(lead.source)}</p></div>
     <div className="grid grid-cols-2 gap-3 xl:block"><MobileLabel>Departure / party</MobileLabel><p className="text-sm font-semibold">{guideTimingLabel(lead.travel_timing)}</p></div>
     <div className="grid grid-cols-2 gap-3 xl:block"><MobileLabel>Stage</MobileLabel><span className="inline-flex rounded-full bg-[var(--cream)] px-3 py-1 text-xs font-bold">{leadStageLabel(lead.status)}</span></div>
     <div className="grid grid-cols-2 gap-3 xl:block"><MobileLabel>Progress</MobileLabel><div className="text-xs leading-6"><span className={`inline-flex rounded-full px-3 py-1 font-bold ${email.tone}`}>{email.label}</span><p className="mt-1 leading-5">{email.detail}</p>{(lead.manual_guide_sent_at || (!lead.renewed_at && lead.guide_email_sent_at)) && <p>{formatTimestamp(lead.manual_guide_sent_at || lead.guide_email_sent_at)}</p>}</div></div>
     <div className="grid grid-cols-2 gap-3 xl:block"><MobileLabel>Payment</MobileLabel><p className="text-xs text-[var(--muted-ink)]">Not requested</p></div>
-    <div className="grid grid-cols-2 gap-3 xl:block"><MobileLabel>Next step</MobileLabel><span className="inline-flex rounded-lg bg-[var(--gold)] px-3 py-2 text-xs font-extrabold">{email.action}</span></div>
+    <div className="grid grid-cols-2 gap-3 xl:block"><MobileLabel>Next step</MobileLabel><span className="inline-flex rounded-lg bg-[var(--gold)] px-3 py-2 text-xs font-extrabold">{action?.label || email.action}</span>{action?.date && <p className="mt-1 text-xs">{action.due ? "Due" : "Follow up"} {action.date}</p>}</div>
   </a>;
 }
 

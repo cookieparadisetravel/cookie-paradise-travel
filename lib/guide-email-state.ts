@@ -4,6 +4,7 @@ export type GuideEmailBucket = 'needs_guide' | 'guide_sent' | 'guide_review' | '
 export function guideEmailState(lead: GuideLeadRow): { bucket: GuideEmailBucket; label: string; detail: string; action: string; tone: string } {
   const status = lead.renewed_at ? lead.renewed_email_status ?? 'pending' : lead.guide_email_status;
   if (lead.manual_guide_sent_at || status === 'sent') return { bucket: 'guide_sent', label: 'Guide sent', detail: lead.manual_guide_sent_at ? 'Manually recorded by owner' : 'Send recorded · delivery not verified', action: 'View guide history', tone: 'bg-emerald-100 text-emerald-900' };
+  if (status === 'not_requested') return { bucket: 'guide_inactive', label: 'Manual lead', detail: 'No automatic emails', action: 'View lead', tone: 'bg-slate-100 text-slate-700' };
   const requestedMetaGuide = lead.source === 'meta';
   if (lead.status === 'closed' || (!requestedMetaGuide && lead.contact_permission === 0) || status === 'not_consented') return { bucket: 'guide_inactive', label: 'No email action', detail: lead.status === 'closed' ? 'Inquiry closed' : 'Contact permission declined', action: 'View request', tone: 'bg-slate-100 text-slate-700' };
   if (!requestedMetaGuide && lead.contact_permission !== 1) return { bucket: 'guide_review', label: 'Check permission', detail: 'Review the original request before emailing', action: 'Review permission', tone: 'bg-amber-100 text-amber-950' };

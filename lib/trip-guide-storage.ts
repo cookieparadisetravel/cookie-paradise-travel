@@ -12,7 +12,7 @@ export const tripGuideStorageStatements = [
     owner_notification_status text NOT NULL DEFAULT 'pending', mailerlite_status text NOT NULL DEFAULT 'not_requested',
     contacted_at text, consultation_booked_at text, stop_token text NOT NULL, created_at text NOT NULL
   )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS trip_guide_leads_email_unique ON trip_guide_leads(email)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS trip_guide_leads_email_unique ON trip_guide_leads(email) WHERE email <> ''`,
   `CREATE UNIQUE INDEX IF NOT EXISTS trip_guide_leads_stop_token_unique ON trip_guide_leads(stop_token)`,
   `CREATE INDEX IF NOT EXISTS trip_guide_leads_created_idx ON trip_guide_leads(created_at)`,
   `CREATE TABLE IF NOT EXISTS trip_guide_submissions (
@@ -39,6 +39,12 @@ export async function ensureTripGuideStorage() {
   if (!initialized) initialized = (async () => {
     if (!env.DB) throw new Error("Lead storage is unavailable.");
     await env.DB.batch(tripGuideStorageStatements.map(statement => env.DB!.prepare(statement)));
+    // Preserve unique real emails while allowing multiple phone-only manual contacts.
+    const index = await env.DB.prepare("SELECT sql FROM sqlite_master WHERE type='index' AND name='trip_guide_leads_email_unique'").first<{sql:string}>();
+    if (index && !/WHERE/i.test(index.sql)) await env.DB.batch([
+      env.DB.prepare("DROP INDEX trip_guide_leads_email_unique"),
+      env.DB.prepare("CREATE UNIQUE INDEX trip_guide_leads_email_unique ON trip_guide_leads(email) WHERE email <> ''"),
+    ]);
   })();
   try { await initialized; } catch (error) { initialized = undefined; throw error; }
 }

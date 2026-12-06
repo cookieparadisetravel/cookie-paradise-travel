@@ -38,7 +38,7 @@ export const tripGuideLeads = sqliteTable("trip_guide_leads", {
   guideEmailClaimedAt: text("guide_email_claimed_at"), guideEmailSentAt: text("guide_email_sent_at"), guideEmailMessageId: text("guide_email_message_id"),
   ownerNotificationStatus: text("owner_notification_status").notNull().default("pending"), mailerLiteStatus: text("mailerlite_status").notNull().default("not_requested"),
   contactedAt: text("contacted_at"), consultationBookedAt: text("consultation_booked_at"), stopToken: text("stop_token").notNull(), createdAt: text("created_at").notNull(),
-}, table => [uniqueIndex("trip_guide_leads_email_unique").on(table.email), uniqueIndex("trip_guide_leads_stop_token_unique").on(table.stopToken), index("trip_guide_leads_created_idx").on(table.createdAt)]);
+}, table => [uniqueIndex("trip_guide_leads_email_unique").on(table.email).where(sql`${table.email} <> ''`), uniqueIndex("trip_guide_leads_stop_token_unique").on(table.stopToken), index("trip_guide_leads_created_idx").on(table.createdAt)]);
 
 export const tripGuideSubmissions = sqliteTable("trip_guide_submissions", {
   id: text("id").primaryKey(), leadId: text("lead_id").notNull().references(() => tripGuideLeads.id, { onDelete: "cascade" }),

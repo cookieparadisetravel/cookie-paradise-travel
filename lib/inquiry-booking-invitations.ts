@@ -25,6 +25,7 @@ const eligibleSql=`p.id=i.sales_id AND p.archived_at IS NULL AND i.revoked_at IS
 const joins="JOIN inquiry_sales p ON p.id=i.sales_id LEFT JOIN booking_requests b ON b.id=p.booking_request_id LEFT JOIN trip_guide_leads l ON l.id=p.guide_lead_id";
 
 export async function sendSalesBookingInvitation(sale: SalesProcess, submissionId: string) {
+  if (!sale.email) throw new Error("Add an email address before sending a booking link.");
   if (env.SQUARE_ENV!=="production" || sale.squareEnvironment!=="production") throw new Error("Booking invitations are available for production inquiries only.");
   if (!env.MAILERSEND_API_TOKEN?.trim() || !env.MAILERSEND_FROM_EMAIL?.trim()) throw new Error("Booking invitation email is not configured.");
   const previous=await env.DB!.prepare("SELECT sales_id,email_status FROM inquiry_booking_invitations WHERE id=?").bind(submissionId).first<{sales_id:string;email_status:string}>();

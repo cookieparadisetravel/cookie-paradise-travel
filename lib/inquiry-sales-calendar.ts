@@ -9,6 +9,7 @@ export async function synchronizeInquiryConsultations(now=new Date()) {
   await ensureInquirySalesStorage();
   const {results}=await env.DB!.prepare(`SELECT p.id FROM inquiry_sales p LEFT JOIN booking_requests b ON b.id=p.booking_request_id
     LEFT JOIN trip_guide_leads l ON l.id=p.guide_lead_id WHERE p.archived_at IS NULL AND coalesce(b.square_environment,'production')='production'
+    AND coalesce(b.email,l.email,'')!=''
     AND coalesce(b.status,l.status) IN ('new','considering','contacted','consultation_booked') AND p.consultation_starts_at IS NULL
     ORDER BY coalesce(p.calendar_checked_at,'') ASC,p.created_at ASC LIMIT 25`).all<{id:string}>();
   for (const row of results) {

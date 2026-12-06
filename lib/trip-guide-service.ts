@@ -41,7 +41,7 @@ export async function saveTripGuideLead(input: TripGuideInput) {
   const batch = await db.batch([
     db.prepare(`INSERT INTO trip_guide_leads (id,first_name,email,phone,city,travel_timing,referral_code,source,contact_consented_at,stop_token,created_at,guide_email_status,owner_notification_status)
       SELECT ?,?,?,?,?,?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM trip_guide_submissions WHERE id=?)
-      ON CONFLICT(email) DO NOTHING RETURNING id`)
+      ON CONFLICT DO NOTHING RETURNING id`)
       .bind(id,input.firstName,email,input.phone,input.city,input.timing,input.referralCode,input.source,contactConsent ? submittedAt : "",stopToken,submittedAt,followupMode === "manual" ? "manual_follow_up" : "pending",followupMode === "manual" ? "not_requested" : "pending",input.submissionId),
     db.prepare(`INSERT INTO trip_guide_submissions (id,lead_id,source,form_id,utm_source,utm_medium,utm_campaign,utm_content,utm_term,audience,campaign_id,ad_set_id,ad_id,marketing_consent,created_at)
       SELECT ?,id,?,?,?,?,?,?,?,?,?,?,?,?,? FROM trip_guide_leads WHERE email=?
@@ -57,6 +57,18 @@ export async function saveTripGuideLead(input: TripGuideInput) {
   if (submission?.email !== email) throw new Error("Submission identifier is already in use.");
   id = submission.id;
   stopToken = submission.stop_token;
+  // An owner-entered contact has not requested a guide yet. A later real form
+  // submission may fulfill that request once, retaining the existing sales notes.
+  let activatedManual = false;
+  if (!created && batch[1].results?.length) {
+    const activated = await db.prepare(`UPDATE trip_guide_leads SET first_name=?,phone=?,city=?,travel_timing=?,source=?,
+      contact_consented_at=?,guide_email_status=?,owner_notification_status=?
+      WHERE id=? AND source IN ('manual','manual_facebook') AND guide_email_status='not_requested'
+      AND status NOT IN ('closed','reserved') RETURNING id`)
+      .bind(input.firstName,input.phone,input.city,input.timing,input.source,contactConsent ? submittedAt : "",
+        followupMode === "manual" ? "manual_follow_up" : "pending",followupMode === "manual" ? "not_requested" : "pending",id).first();
+    activatedManual = Boolean(activated);
+  }
   let reopened = false;
   if (!created && batch[1].results?.length) {
     const eventId = followupEventId(`guide:${id}`, input.submissionId, "reopened");
@@ -86,7 +98,7 @@ export async function saveTripGuideLead(input: TripGuideInput) {
       await db.prepare("UPDATE trip_guide_leads SET mailerlite_status=? WHERE email=?").bind(status,email).run();
     }
   }
-  if (!created && !reopened) return { created: false, emailStatus: "already_requested", eventId: input.submissionId };
+  if (!created && !reopened && !activatedManual) return { created: false, emailStatus: "already_requested", eventId: input.submissionId };
   if (followupMode === "manual") {
     if (reopened) {
       const claim = await claimFollowupEvent({ guideId: id, cycle: input.submissionId, event: "guide_email", at: now });

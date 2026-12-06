@@ -79,7 +79,7 @@ export async function markSalesConsultation(sale: SalesProcess, startsAt?: strin
   const statements = [
     env.DB!.prepare(`UPDATE inquiry_sales SET consultation_booked_at=coalesce(consultation_booked_at,?),
       consultation_starts_at=coalesce(?,consultation_starts_at),updated_at=? WHERE id=?`).bind(now,startsAt ?? null,now,sale.id),
-    env.DB!.prepare("INSERT INTO consultation_bookings (email,observed_at) VALUES (?,?) ON CONFLICT DO NOTHING").bind(sale.email,now),
+    ...(sale.email ? [env.DB!.prepare("INSERT INTO consultation_bookings (email,observed_at) VALUES (?,?) ON CONFLICT DO NOTHING").bind(sale.email,now)] : []),
   ];
   if (sale.guideId) statements.push(env.DB!.prepare(`UPDATE trip_guide_leads SET
     status=CASE WHEN status IN ('new','contacted','consultation_booked') THEN 'considering' ELSE status END,

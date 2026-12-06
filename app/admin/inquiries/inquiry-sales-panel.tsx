@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { SalesProcess } from "@/lib/inquiry-sales-types";
+import { isManualLead } from "@/lib/lead-source";
 import { inquiryStageLabel, inquiryStageOptions } from "@/lib/inquiry-stage";
 const timestamp=(value:string)=>new Date(value).toLocaleString("en-US",{timeZone:"America/Indiana/Indianapolis",dateStyle:"medium",timeStyle:"short"});
 
@@ -26,13 +27,13 @@ export function InquirySalesPanel({sale}:{sale:SalesProcess}) {
     finally {inFlight.current=false;setBusy(false);}
   }
   const activity:{event:string;at:string;details:string|null}[]=JSON.parse(sale.activityJson || "[]");
-  const activityLabels:Record<string,string>={stage_changed:"Stage updated",follow_up_saved:"Follow-up saved",consultation_booked:"Consultation booked",consultation_completed:"Call completed",booking_invitation:"Booking invitation",booking_started:"Booking started"};
+  const activityLabels:Record<string,string>={manual_lead_created:"Lead added manually",stage_changed:"Stage updated",follow_up_saved:"Follow-up saved",consultation_booked:"Consultation booked",consultation_completed:"Call completed",booking_invitation:"Booking invitation",booking_started:"Booking started"};
   const active=!["closed","waitlist","reserved"].includes(sale.stage);
-  const canStart=active && sale.bookingIntent!=="ready_to_book" && sale.squareEnvironment==="production" && (!sale.tripSlug || sale.tripSlug==="vietnam-southern-charms-central-heritage");
+  const canStart=Boolean(sale.email) && active && sale.bookingIntent!=="ready_to_book" && sale.squareEnvironment==="production" && (!sale.tripSlug || sale.tripSlug==="vietnam-southern-charms-central-heritage");
   return <section className="rounded-2xl border border-[var(--line)] bg-white p-5 sm:p-6" aria-label="Sales process">
     <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-serif text-2xl font-bold">Sales process</h2>{sale.bookingId ? <span className="rounded-full bg-[var(--cream)] px-3 py-1 text-sm font-bold">{inquiryStageLabel(sale.stage) || sale.stage}</span> : <label className="text-sm font-bold">Inquiry stage<select className="ml-3 min-h-11 rounded-xl border border-[var(--line)] bg-white px-3" value={sale.stage} disabled={busy} onChange={event=>{void update({action:"stage",status:event.target.value});}}>{inquiryStageOptions.map(([value,label])=><option key={value} value={value} disabled={value==="reserved"}>{label}</option>)}</select></label>}</div>
     <ol className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm" aria-label="Sales milestones">
-      <li>✓ {sale.guideId ? "Guide requested" : "Inquiry received"}</li><li>{sale.consultationBookedAt ? "✓" : "○"} Consultation booked</li><li>{sale.bookingIntent==="ready_to_book" ? "✓" : "○"} Booking started</li><li>{sale.stage==="reserved" ? "✓" : "○"} Reserved</li>
+      <li>✓ {sale.guideId && !isManualLead(sale.source) ? "Guide requested" : "Inquiry received"}</li><li>{sale.consultationBookedAt ? "✓" : "○"} Consultation booked</li><li>{sale.bookingIntent==="ready_to_book" ? "✓" : "○"} Booking started</li><li>{sale.stage==="reserved" ? "✓" : "○"} Reserved</li>
     </ol>
     {sale.consultationBookedAt && <p className="mt-3 text-sm leading-6">{sale.consultationStartsAt ? `Consultation: ${timestamp(sale.consultationStartsAt)} · Indiana time` : "Consultation booking recorded; calendar details are not yet available."}{sale.consultationCompletedAt && ` · Completed ${timestamp(sale.consultationCompletedAt)}`}</p>}
     <form className="ws-followup-form mt-5 grid gap-4 sm:items-end" onSubmit={event=>{event.preventDefault();void update({action:"followup",nextAction,dueDate:dueDate || null});}}>

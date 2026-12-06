@@ -229,7 +229,7 @@ test("public intake enforces origin, bounded bodies, explicit contact consent an
     for (const phone of [undefined, "", "   ", "555", "call me", "1234567890123456"]) {
       const rejected = await route.POST(request({ ...body, phone }));
       assert.equal(rejected.status, 400);
-      assert.match((await rejected.json()).error, /phone number/);
+      assert.match(((await rejected.json()) as {error:string}).error, /phone number/);
       assert.equal(saved.length, 0);
     }
     assert.equal((await route.POST(request(body))).status, 201);
@@ -618,4 +618,24 @@ test("lead phone validation accepts formatted US and international numbers", () 
       timing: "not_sure", contactConsent: true, submissionId: uuid(), turnstileToken: "test" });
     assert.ok(result.success);
   }
+});
+
+
+test("a manual contact can later request a guide once without losing private notes or starting automatic reminders",async()=>{
+  const f=await fixture();
+  const { normalizedLeadPhone }=await import("./manual-lead-input.ts");
+  const manual=await loadModule<typeof import("./manual-leads")>("lib/manual-leads.ts",{
+    "cloudflare:workers":{env:f.runtime},"./trip-guide-storage":f.storage,"./inquiry-sales-storage":f.salesStorage,
+    "./manual-lead-input.ts":{normalizedLeadPhone},
+  });
+  const id=uuid();
+  await manual.createManualLead({id,name:"Manual Traveler",email:"traveler@example.test",phone:"3175550199",source:"manual_facebook",timing:"not_sure",note:"Enjoys food",nextAction:"Call lead",followUpDate:null},"owner@example.test");
+  assert.equal(f.emails.length,0);
+  assert.equal((await f.save(leadInput())).emailStatus,"sent");
+  assert.equal((await f.save(leadInput())).emailStatus,"already_requested");
+  assert.equal(f.emails.length,1);
+  assert.equal(f.sqlite.prepare("SELECT id FROM trip_guide_leads").get()!.id,id);
+  assert.match(String(f.sqlite.prepare("SELECT body FROM inquiry_sales_notes").get()!.body),/Enjoys food/);
+  f.sqlite.exec("UPDATE trip_guide_leads SET created_at='2026-10-31T17:00:00Z'");
+  await f.run(DAY7);assert.equal(f.emails.length,1);
 });
