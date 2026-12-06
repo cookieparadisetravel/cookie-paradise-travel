@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { DashboardInquiry } from "../app/admin/inquiries/dashboard-types";
 import type { GuideLeadRow } from "./lead-inbox";
-import { prioritizeHighInterest, buildInquiryFeed, feedCreatedAt, feedDeparture, feedIsActive, feedIsNew, feedIsProductionBooking, feedMatchesSearch, feedStage, filterInquiryFeed } from "./inquiry-feed.ts";
+import { prioritizeInquiries, buildInquiryFeed, feedCreatedAt, feedDeparture, feedIsActive, feedIsNew, feedIsProductionBooking, feedMatchesSearch, feedStage, filterInquiryFeed } from "./inquiry-feed.ts";
 
 const booking = (changes: Partial<DashboardInquiry> = {}) => ({ id: 1, email: "traveler@example.test", fullName: "Traveler Example", phone: "123", status: "considering", createdAt: "2026-11-01T12:00:00Z", departure: "2027-06-01", squareEnvironment: "production", ...changes }) as DashboardInquiry;
 const guide = (changes: Partial<GuideLeadRow> = {}) => ({ id: crypto.randomUUID(), first_name: "Traveler Example", email: "traveler@example.test", phone: "123", city: "Not provided", source: "website", sources: "website", status: "new", travel_timing: "not_sure", booking_id: null, campaign: "Vietnam June", referral_code: null, ...changes }) as GuideLeadRow;
@@ -104,10 +104,17 @@ test("couple appears once and can be found using either contact including format
   assert.equal(buildInquiryFeed([],[partner]).length,1,"partial lists never hide the only available member");
 });
 
-test("High interest bookings, guides and partners rise ahead of other leads in stable order",()=>{
-  const entries=buildInquiryFeed([booking({id:20}),booking({id:21})],[
-    guide({id:"ordinary"}),guide({id:"couple",partner_id:"partner"}),guide({id:"high"})
+test("booking in progress, open consultations and High interest precede other leads in stable order",()=>{
+  const entries=buildInquiryFeed([booking({id:20}),booking({id:21,status:"booking_in_progress"})],[
+    guide({id:"ordinary"}),guide({id:"couple",partner_id:"partner"}),guide({id:"high"}),guide({id:"completed"}),guide({id:"archived"})
   ]);
-  assert.deepEqual(prioritizeHighInterest(entries,new Set(["high","partner"]),new Set([21])).map(row=>row.key),
-    ["booking-21","guide-couple","guide-high","booking-20","guide-ordinary"]);
+  const base={guideId:null,bookingId:null,stage:"considering",consultationBookedAt:null,consultationCompletedAt:null};
+  const ranked=prioritizeInquiries(entries,[
+    {...base,bookingId:20,interestLevel:"High"},
+    {...base,guideId:"high",interestLevel:"High"},
+    {...base,guideId:"partner",consultationBookedAt:"2026-12-01"},
+    {...base,guideId:"completed",consultationBookedAt:"2026-12-01",consultationCompletedAt:"2026-12-03"},
+    {...base,guideId:"archived",stage:"booking_in_progress",archivedAt:"2026-12-04"},
+  ]);
+  assert.deepEqual(ranked.map(row=>row.key),["booking-21","guide-couple","booking-20","guide-high","guide-ordinary","guide-completed","guide-archived"]);
 });

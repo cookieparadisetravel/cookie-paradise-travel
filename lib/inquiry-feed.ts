@@ -3,6 +3,8 @@ import type { DashboardInquiry } from "../app/admin/inquiries/dashboard-types";
 import type { GuideLeadRow } from "./lead-inbox";
 import { isActiveInquiryStage, normalizeInquiryStage } from "./inquiry-stage.ts";
 
+import type { SalesProcess } from "./inquiry-sales-types";
+
 export type InquiryFeedEntry =
   | { kind: "booking"; key: string; inquiry: DashboardInquiry; guide?: GuideLeadRow }
   | { kind: "guide"; key: string; guide: GuideLeadRow };
@@ -54,15 +56,35 @@ export function feedMatchesSearch(entry: InquiryFeedEntry, search: string) {
   return terms.every(term => values.some(value => value.includes(term)));
 }
 
-export function prioritizeHighInterest(entries: InquiryFeedEntry[], highGuides: Set<string>, highBookings: Set<number>) {
-  const high: InquiryFeedEntry[] = [];
-  const other: InquiryFeedEntry[] = [];
-  for (const entry of entries) {
-    const isHigh = (entry.kind === "booking" && highBookings.has(entry.inquiry.id))
-      || (entry.guide && (highGuides.has(entry.guide.id) || highGuides.has(entry.guide.partner_id ?? "")));
-    (isHigh ? high : other).push(entry);
+type PrioritySale = Pick<SalesProcess, "guideId" | "bookingId" | "stage" | "interestLevel" | "consultationBookedAt" | "consultationCompletedAt" | "archivedAt">;
+
+function salesPriority(sale: PrioritySale) {
+  if (normalizeInquiryStage(sale.stage) === "booking_in_progress") return 3;
+  if (sale.consultationBookedAt && !sale.consultationCompletedAt && isActiveInquiryStage(sale.stage)) return 2;
+  return sale.interestLevel === "High" ? 1 : 0;
+}
+
+export function prioritizeInquiries(ordered: InquiryFeedEntry[], sales: PrioritySale[]) {
+  const guides = new Map<string, number>();
+  const bookings = new Map<number, number>();
+  for (const sale of sales) {
+    if (sale.archivedAt) continue;
+    const priority = salesPriority(sale);
+    if (sale.guideId) guides.set(sale.guideId, Math.max(priority, guides.get(sale.guideId) ?? 0));
+    if (sale.bookingId !== null) bookings.set(sale.bookingId, priority);
   }
-  return [...high, ...other];
+
+  const groups: InquiryFeedEntry[][] = [[], [], [], []];
+  for (const entry of ordered) {
+    const priority = Math.max(
+      feedStage(entry) === "booking_in_progress" ? 3 : 0,
+      entry.kind === "booking" ? bookings.get(entry.inquiry.id) ?? 0 : 0,
+      guides.get(entry.guide?.id ?? "") ?? 0,
+      guides.get(entry.guide?.partner_id ?? "") ?? 0,
+    );
+    groups[priority].push(entry);
+  }
+  return groups.reverse().flat();
 }
 
 export function filterInquiryFeed(entries: InquiryFeedEntry[], search: string, matchesFilters: (entry: InquiryFeedEntry) => boolean) {
