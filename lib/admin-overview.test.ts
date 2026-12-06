@@ -22,3 +22,9 @@ test("Today puts overdue work first, then new inquiries and upcoming consultatio
   const result=workspaceOverview([],rows.map(row=>lead(row.id)),rows,"2026-11-11");
   assert.deepEqual(result.actions.map(action=>action.id),["due","new","call","later"]);assert.equal(result.actions[0].due,true);
 });
+test("Today shows owner-assigned manual calls without inferring email consent",()=>{
+  const rows=[sale("phone",{source:"manual",email:"",nextAction:"Call JP",followUpDate:"2026-12-06"}),sale("facebook",{source:"manual_facebook",nextAction:"Call Mo",followUpDate:"2026-12-06"}),sale("unset",{source:"manual"}),sale("closed",{source:"manual",nextAction:"Call",stage:"closed"}),sale("declined",{nextAction:"Call",followUpDate:"2026-12-06"})];
+  const result=workspaceOverview([],rows.map(row=>lead(row.id,{source:row.source,contact_permission:0,guide_email_status:"not_requested"})),rows,"2026-12-06");
+  assert.deepEqual(result.actions.map(action=>[action.id,action.label,action.due]),[["phone","Call JP",true],["facebook","Call Mo",true]]);
+  assert.equal(result.guideReview,0);
+});
