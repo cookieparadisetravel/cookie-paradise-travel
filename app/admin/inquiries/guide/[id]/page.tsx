@@ -1,3 +1,4 @@
+import { guideEmailState } from "@/lib/guide-email-state";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { requireOwner } from "@/lib/owner-auth";
@@ -29,11 +30,12 @@ export default async function GuideInquiryPage({ params }: { params: Promise<{ i
     {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Native navigation avoids the deployed vinext Link failure. */}
     <a className="inline-flex min-h-11 items-center rounded-full border border-[var(--line)] bg-white px-4 text-sm font-bold" href="/admin/inquiries">← Back to inquiries</a>
     <p className="mt-7 text-xs font-extrabold uppercase tracking-widest text-[var(--orange)]">Owner dashboard</p><h1 className="mt-2 mb-6 font-serif text-3xl font-bold">{lead.first_name}{partner && ` & ${partner.first_name}`}</h1>
-    {sale && <CoupleEditor salesId={sale.id} partnerName={partner?.first_name} candidates={candidates} />}
+
     {contacts.map(({lead:contact,sale:contactSale})=><section key={contact.id} className="mb-8" aria-label={contact.first_name}>
     {partner && <h2 className="mb-3 text-2xl font-bold">{contact.first_name}</h2> }
-    {contactSale && <div className="mb-5 grid gap-5 lg:grid-cols-3"><div className="min-w-0 lg:col-span-2"><InquirySalesPanel key={`${contactSale.id}-${contactSale.updatedAt}`} sale={contactSale} /></div><div className="rounded-2xl border border-[var(--line)] bg-white p-5"><InquiryNotes salesId={contactSale.id} /></div></div>}
+    {contactSale && <div className="mb-5 grid gap-5 lg:grid-cols-3"><div className="min-w-0 lg:col-span-2"><InquirySalesPanel key={`${contactSale.id}-${contactSale.updatedAt}`} sale={contactSale} suggestedAction={["needs_guide","guide_review"].includes(guideEmailState(contact).bucket) ? guideEmailState(contact).action : undefined} /></div><div className="rounded-2xl border border-[var(--line)] bg-white p-5"><InquiryNotes salesId={contactSale.id} /></div></div>}
     <GuideRequestSummary key={`${contact.id}-${contact.status}`} lead={contact} manageStage={false} />
     </section>)}
+    {sale && <details className="lead-disclosure rounded-2xl border border-[var(--line)] bg-white p-5"><summary>Partner settings</summary><CoupleEditor salesId={sale.id} partnerName={partner?.first_name} candidates={candidates} /></details>}
   </div></main>;
 }

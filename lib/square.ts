@@ -325,6 +325,20 @@ type SquareInvoicePaymentRequest = {
   total_completed_amount_money?: { amount?: number | string };
 };
 
+export async function hasCompletedSquareDeposit(invoiceId: string) {
+  const result = await squareRequest<{ invoice?: {status?:string; payment_requests?:SquareInvoicePaymentRequest[]} }>(
+    `/v2/invoices/${encodeURIComponent(invoiceId)}`, { method:"GET" }
+  );
+  const invoice = result.invoice;
+  if (invoice?.status === "PAID") return true;
+  if (invoice?.status !== "PARTIALLY_PAID") return false;
+  return invoice.payment_requests?.some(request => {
+    const required = Number(request.computed_amount_money?.amount);
+    const paid = Number(request.total_completed_amount_money?.amount);
+    return request.request_type === "DEPOSIT" && Number.isSafeInteger(required) && required > 0 && Number.isSafeInteger(paid) && paid >= required;
+  }) ?? false;
+}
+
 export type SquareAutopayInstallment = {
   dueDate: string;
   amountCents: number;

@@ -162,16 +162,16 @@ export function InquiryDashboardClient({ inquiries, bookingsOnly = false, initia
     const savedState = readDashboardListState();
     if (!savedState || initialSearch !== undefined || (savedState.listPath ?? "/admin/inquiries") !== listPath) return;
     const frame = window.requestAnimationFrame(() => {
-      setMainTab(savedState.mainTab);
-      setAttentionFilter(savedState.attentionFilter);
+      setMainTab(bookingsOnly ? "all" : savedState.mainTab);
+      setAttentionFilter(bookingsOnly ? null : savedState.attentionFilter);
       setSearch(savedState.search);
-      setStage(savedState.stage);
+      setStage(bookingsOnly ? "all" : savedState.stage);
       setDeparture(savedState.departure);
       setSort(savedState.sort);
       setListStateToRestore(savedState);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [selectedInquiryId, initialSearch, listPath]);
+  }, [selectedInquiryId, initialSearch, listPath, bookingsOnly]);
 
   useEffect(() => {
     if (selectedInquiryId !== null || restoredListPosition.current || !listStateToRestore) return;
@@ -279,7 +279,7 @@ export function InquiryDashboardClient({ inquiries, bookingsOnly = false, initia
 
   return (
     <main className="ws-workflow-page">
-      <div className="ws-workflow-heading"><div><p className="ws-eyebrow">{bookingsOnly ? "YOUR TRAVELERS" : "YOUR CONVERSATIONS"}</p><h1>{selectedInquiry ? "Booking details" : bookingsOnly ? "Bookings" : "Inquiries"}</h1><p>{selectedInquiry ? "Everything you need for the next step." : bookingsOnly ? "Find a booking by contact or traveler name, then open its agreements, payments and trip details." : "Follow each conversation from first interest to departure."}</p></div><div><small title={`Signed in as ${ownerEmail}`}>Square {squareMode === "sandbox" ? "Sandbox" : "Production"}</small>{!bookingsOnly && !selectedInquiry && <ManualLeadForm />}<button aria-label="Refresh inquiries" className="ws-button" onClick={refresh} type="button"><RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} /><span>Refresh</span></button></div></div>
+      <div className="ws-workflow-heading"><div><p className="ws-eyebrow">{bookingsOnly ? "YOUR TRAVELERS" : "YOUR CONVERSATIONS"}</p><h1>{selectedInquiry ? "Booking details" : bookingsOnly ? "Bookings" : "Inquiries"}</h1><p>{selectedInquiry ? "Everything you need for the next step." : bookingsOnly ? "Travelers with signed agreements and a paid deposit." : "Follow up with leads and move them toward a signed agreement and deposit."}</p></div><div><small title={`Signed in as ${ownerEmail}`}>Square {squareMode === "sandbox" ? "Sandbox" : "Production"}</small>{!bookingsOnly && !selectedInquiry && <ManualLeadForm />}<button aria-label="Refresh inquiries" className="ws-button" onClick={refresh} type="button"><RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} /><span>Refresh</span></button></div></div>
 
       {selectedInquiry ? (
         <InquiryDetail
@@ -299,9 +299,13 @@ export function InquiryDashboardClient({ inquiries, bookingsOnly = false, initia
         />
       ) : (
       <div className="mx-auto max-w-[1500px] px-4 py-6 sm:px-7 sm:py-8">
-        <div className="ws-inquiry-filters" aria-label="Attention filters">
+        {!bookingsOnly && <nav aria-label="Sales funnel" className="mb-4 flex flex-wrap items-center gap-2">
+          {inquiryStageOptions.slice(0,3).map(([value,label]) => <button key={value} type="button" className="ws-filter-pill" aria-pressed={stage===value} onClick={() => {setSearch(""); setMainTab("active"); setAttentionFilter(null); setDeparture("all"); setStage(stage===value?"all":value);}}>{label} <span>{feed.filter(entry => feedStage(entry)===value).length}</span></button>)}
+          <a className="ws-text-button px-3" href="/admin/bookings">Confirmed bookings →</a>
+        </nav>}
+        {!bookingsOnly && <div className="ws-inquiry-filters" aria-label="Attention filters">
           {([['new','New inquiries'],['missing_travelers','Missing traveler details'],['agreements','Agreements incomplete'],['invoice_issues','Invoice issues']] as const).map(([key,label])=><button type="button" className="ws-filter-pill" key={key} aria-pressed={attentionFilter===key} onClick={()=>selectAttention(key)}>{label} <span>{attentionCounts[key]}</span></button>)}
-        </div>
+        </div>}
         {!bookingsOnly && <details className="ws-guide-queue"><summary>Trip guide emails · {feed.filter(entry=>entry.guide && ['needs_guide','guide_review'].includes(guideEmailState(entry.guide).bucket)).length} to review</summary><p className="ws-muted" style={{marginTop:10}}>Review requested guides and record emails sent outside the dashboard.</p><div className="ws-inquiry-filters">{([['needs_guide','Needs guide'],['guide_sent','Sent'],['guide_review','Check status'],['guide_inactive','No email action']] as const).map(([key,label])=><button type="button" className="ws-filter-pill" key={key} aria-pressed={attentionFilter===key} onClick={()=>selectAttention(key)}>{label} <span>{feed.filter(entry=>entry.guide && guideEmailState(entry.guide).bucket===key).length}</span></button>)}</div></details>}
         {!bookingsOnly && <details className="ws-reports"><summary>Sales overview & source conversions</summary><SalesOverview processes={salesProcesses}/></details>}
 
@@ -313,11 +317,11 @@ export function InquiryDashboardClient({ inquiries, bookingsOnly = false, initia
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted-ink)]" />
                 <input id="inquiry-search" className="min-h-11 w-full rounded-xl border border-[var(--input)] bg-white pl-10 pr-3 text-sm outline-none focus:border-[var(--orange)] focus:ring-4 focus:ring-[var(--gold)]/25" onChange={(event) => changeSearch(event.target.value)} placeholder="Contact or traveler name, email, phone, ID" type="search" value={search} />
               </label>
-              <FilterSelect disabled={Boolean(search.trim())} icon={ListFilter} label="Stage" onChange={setStage} value={stage}>
+              {!bookingsOnly && <FilterSelect disabled={Boolean(search.trim())} icon={ListFilter} label="Stage" onChange={setStage} value={stage}>
                 <option value="all">All sales stages</option>
                 {inquiryStageOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
 
-              </FilterSelect>
+              </FilterSelect>}
               <FilterSelect disabled={Boolean(search.trim())} icon={CalendarDays} label="Departure" onChange={setDeparture} value={departure}>
                 <option value="all">All departures</option>
                 {departures.map((value) => <option key={value} value={value}>{departureLabel(value)}</option>)}
@@ -333,13 +337,13 @@ export function InquiryDashboardClient({ inquiries, bookingsOnly = false, initia
           </div>
 
           {search.trim() && <p className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] px-5 py-3 text-sm" role="status"><span>{visibleEntries.length} match{visibleEntries.length === 1 ? "" : "es"} across all {bookingsOnly ? "bookings" : "inquiries and bookings"}, including closed records.</span><button type="button" className="ws-text-button" onClick={() => changeSearch("")}>Clear search</button></p>}
-          <nav aria-label={bookingsOnly ? "Booking groups" : "Inquiry groups"} className="flex overflow-x-auto border-b border-[var(--line)] px-3 sm:px-5">
+          {bookingsOnly ? <p className="px-5 py-3 text-sm font-bold">{feed.length} confirmed {feed.length === 1 ? "booking" : "bookings"}</p> : <nav aria-label="Inquiry groups" className="flex overflow-x-auto border-b border-[var(--line)] px-3 sm:px-5">
             {(["active", "all", "waitlist", "closed"] as const).map((tab) => (
               <button disabled={Boolean(search.trim())} key={tab} className={`min-h-12 whitespace-nowrap border-b-2 px-4 text-sm font-bold capitalize focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--gold)]/30 ${mainTab === tab ? "border-[var(--gold)] text-[var(--ink)]" : "border-transparent text-[var(--muted-ink)] hover:text-[var(--ink)]"}`} onClick={() => { setMainTab(tab); setAttentionFilter(null); setStage("all"); }} type="button">
                 {tab} ({tabCounts[tab]})
               </button>
             ))}
-          </nav>
+          </nav>}
 
           {attentionFilter && (
             <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--gold)]/12 px-4 py-2 text-sm font-semibold">
@@ -406,7 +410,7 @@ function InquiryList({ salesProcesses, bookingsOnly, entries, onOpen, onOpenGuid
                 <MobileLabel>Departure / party</MobileLabel>
                 <div><p className="text-sm font-semibold">{departureLabel(inquiry.departure)}</p><p className="text-xs text-[var(--muted-ink)]">{inquiry.partySize} traveler{inquiry.partySize === 1 ? "" : "s"}</p></div>
               </div>
-              <div className="grid grid-cols-2 items-center gap-3 xl:block"><MobileLabel>Stage</MobileLabel><StageBadge status={inquiry.status} /></div>
+              <div className="grid grid-cols-2 items-center gap-3 xl:block"><MobileLabel>Stage</MobileLabel>{bookingsOnly ? <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-900">Confirmed</span> : <StageBadge status={inquiry.status} />}</div>
               <div className="grid grid-cols-2 gap-3 xl:block">
                 <MobileLabel>Progress</MobileLabel>
                 <div className="space-y-1.5 text-xs font-semibold"><ProgressLine state={inquiry.travelers.length === inquiry.partySize ? "complete" : inquiry.travelers.length > inquiry.partySize ? "error" : "pending"} label={`Travelers ${inquiry.travelers.length}/${inquiry.partySize}`} /><ProgressLine state={acceptedCount === inquiry.partySize && inquiry.agreementActive && inquiry.travelers.length === inquiry.partySize ? "complete" : acceptedCount > inquiry.partySize ? "error" : "pending"} label={`Agreements ${acceptedCount}/${inquiry.partySize}`} /></div>
@@ -567,7 +571,7 @@ function OverviewSection({ inquiry, guideRequest, salesProcess }: { inquiry: Das
       </details>
       {requiresResidencyReview(inquiry) && <div className="rounded-2xl border border-red-300 bg-red-50 p-4 text-red-950"><p className="flex items-center gap-2 font-bold"><ShieldAlert className="h-5 w-5" /> Seller-of-travel screening required</p><p className="mt-1 text-sm leading-6">The customer reported residence in {stateLabels[inquiry.residenceState ?? ""] ?? inquiry.residenceState ?? "a regulated state"}. Review registration requirements before proceeding with a sale.</p></div>}
       {inquiry.automatedBookingError && !hasClearedCaliforniaResidencyHold(inquiry) && <div className="rounded-2xl border border-red-300 bg-red-50 p-4 text-red-950"><p className="flex items-center gap-2 font-bold"><AlertCircle className="h-5 w-5" /> Automated booking needs attention</p><p className="mt-1 text-sm leading-6">{inquiry.automatedBookingError}</p></div>}
-      {salesProcess && <InquirySalesPanel key={`${salesProcess.id}-${salesProcess.updatedAt}`} sale={salesProcess} />}
+      {salesProcess && <InquirySalesPanel key={`${salesProcess.id}-${salesProcess.updatedAt}`} sale={salesProcess} suggestedAction={workflowFor(inquiry).label} />}
       <section className="rounded-2xl border border-[var(--line)] bg-white p-4 sm:p-5">
         <SectionHeading description="Information submitted with the inquiry." title="Overview" />
         <div className="mt-4 grid gap-6 lg:grid-cols-3">
@@ -835,7 +839,8 @@ function compareFeedEntries(a: InquiryFeedEntry, b: InquiryFeedEntry, sort: Sort
 
 function GuideRequestRow({ lead, sale, onOpen }: { sale?: SalesProcess; lead: GuideLeadRow; onOpen: (lead: GuideLeadRow) => void }) {
   const email = guideEmailState(lead);
-  const action = sale?.nextAction ? nextSalesAction(sale, indianaDate()) : null;
+  const guideNeedsAction = email.bucket === "needs_guide" || email.bucket === "guide_review";
+  const action = sale && (sale.nextAction || !guideNeedsAction) ? nextSalesAction(sale, indianaDate()) : null;
 
   return <a id={`inquiry-row-guide-${lead.id}`} className="group grid w-full gap-3 px-4 py-4 text-left hover:bg-[var(--gold)]/8 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--gold)]/45 sm:px-5 xl:grid-cols-[minmax(210px,1.35fr)_minmax(145px,.8fr)_130px_minmax(175px,1fr)_155px_minmax(190px,1fr)] xl:items-center xl:gap-4" href={`/admin/inquiries/guide/${lead.id}`} onClick={() => onOpen(lead)}>
     <div className="min-w-0"><p className="truncate font-bold">{lead.first_name}{lead.partner_name && ` & ${lead.partner_name}`}</p>{lead.partner_name && <p className="text-xs font-bold">Couple · 2 contacts</p>}<p className="truncate text-sm text-[var(--muted-ink)]">{lead.email || lead.phone}</p><p className="mt-1 text-xs text-[var(--muted-ink)]">{isManualLead(lead.source) ? "Added" : "Requested"} {formatTimestamp(lead.renewed_at || lead.created_at)}</p><p className="mt-1 text-xs font-bold text-[var(--orange)]">{isManualLead(lead.source) ? "Manual lead" : lead.renewed_at ? "Renewed guide request" : "Guide request"} · {leadSourceLabel(lead.source,lead.lead_source)}</p></div>
