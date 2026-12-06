@@ -6,6 +6,8 @@ import { salesStage, type SalesProcess } from "./inquiry-sales-types";
 import { MAX_INQUIRY_NOTE_LENGTH, type InquiryNote } from "./inquiry-notes";
 
 export const salesSelect = `SELECT p.id,p.guide_lead_id AS guideId,p.booking_request_id AS bookingId,
+  p.archived_at AS archivedAt,
+  coalesce((SELECT level FROM inquiry_interest_levels WHERE sales_id=p.id),'Unknown') AS interestLevel,
   (SELECT source FROM inquiry_lead_sources WHERE sales_id=p.id) AS leadSource,
   coalesce(b.full_name,json_extract(h.details_json,'$.firstName'),l.first_name) AS name,
   coalesce(lower(trim(b.email)),l.email) AS email,
@@ -64,6 +66,15 @@ export async function unlinkCouple(sale: SalesProcess, owner: string) {
   const removed=await env.DB!.prepare("DELETE FROM inquiry_couples WHERE primary_guide_id=? OR partner_guide_id=? RETURNING primary_guide_id,partner_guide_id")
     .bind(sale.guideId,sale.guideId).first();
   if (removed) await recordSalesEvent(sale,"couple_unlinked",{...removed,updatedBy:owner});
+}
+
+export async function saveInterestLevel(sale: SalesProcess, level: NonNullable<SalesProcess["interestLevel"]>) {
+  const db = env.DB!;
+  await db.batch([
+    db.prepare(`INSERT INTO inquiry_interest_levels (sales_id,level) VALUES (?,?)
+      ON CONFLICT(sales_id) DO UPDATE SET level=excluded.level`).bind(sale.id, level),
+    db.prepare("UPDATE inquiry_sales SET updated_at=? WHERE id=?").bind(new Date().toISOString(), sale.id),
+  ]);
 }
 
 export async function saveLeadSource(sale: SalesProcess, source: string, owner: string) {

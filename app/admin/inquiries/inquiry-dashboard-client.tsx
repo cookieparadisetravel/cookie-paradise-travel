@@ -47,7 +47,7 @@ import { ManualLeadForm } from "./manual-lead-form";
 import { isManualLead, leadSourceLabel } from "@/lib/lead-source";
 import { nextSalesAction, indianaDate } from "@/lib/inquiry-sales-types";
 import { GuideRequestSummary } from "./guide-request-summary";
-import { buildInquiryFeed, feedCreatedAt, feedDeparture, feedIsActive, feedIsNew, feedIsProductionBooking, filterInquiryFeed, feedName, feedStage, type InquiryFeedEntry } from "@/lib/inquiry-feed";
+import { prioritizeHighInterest, buildInquiryFeed, feedCreatedAt, feedDeparture, feedIsActive, feedIsNew, feedIsProductionBooking, filterInquiryFeed, feedName, feedStage, type InquiryFeedEntry } from "@/lib/inquiry-feed";
 import {
   inquiryStageLabel,
   inquiryStageOptions,
@@ -218,8 +218,17 @@ export function InquiryDashboardClient({ inquiries, bookingsOnly = false, initia
       return true;
     });
 
-    return [...filtered].sort((a, b) => compareFeedEntries(a, b, sort));
-  }, [attentionFilter, departure, feed, mainTab, search, sort, stage]);
+    const ordered = [...filtered].sort((a, b) => compareFeedEntries(a, b, sort));
+    if (bookingsOnly) return ordered;
+    const highGuides = new Set<string>();
+    const highBookings = new Set<number>();
+    for (const sale of salesProcesses) {
+      if (sale.interestLevel !== "High" || sale.archivedAt) continue;
+      if (sale.guideId) highGuides.add(sale.guideId);
+      if (sale.bookingId !== null) highBookings.add(sale.bookingId);
+    }
+    return prioritizeHighInterest(ordered, highGuides, highBookings);
+  }, [attentionFilter, bookingsOnly, departure, feed, mainTab, salesProcesses, search, sort, stage]);
 
   function changeSearch(value: string) {
     setSearch(value);

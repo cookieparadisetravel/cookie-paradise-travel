@@ -396,3 +396,14 @@ test("couples share searchable contact information without merging sources, note
   assert.equal((await inbox.loadLeadInbox(null)).leads.find(l=>l.id===primary)!.partner_id,null);
   assert.equal(f.sqlite.prepare("SELECT count(*) n FROM trip_guide_leads").get()!.n,3);
 });
+
+test("interest defaults to Unknown and saves all three levels independently per lead",async()=>{
+  const f=await fixture(), a=f.guide("one@example.test"), b=f.guide("two@example.test");
+  const sale=await f.sales.getSalesForGuide(a);assert.ok(sale);
+  assert.equal(sale.interestLevel,"Unknown");
+  for(const level of ["High","Ambivalent","Unknown"] as const){
+    await f.sales.saveInterestLevel(sale,level);
+    assert.equal((await f.sales.getSalesForGuide(a))?.interestLevel,level);
+    assert.equal((await f.sales.getSalesForGuide(b))?.interestLevel,"Unknown");
+  }
+});

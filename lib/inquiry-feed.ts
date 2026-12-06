@@ -54,6 +54,17 @@ export function feedMatchesSearch(entry: InquiryFeedEntry, search: string) {
   return terms.every(term => values.some(value => value.includes(term)));
 }
 
+export function prioritizeHighInterest(entries: InquiryFeedEntry[], highGuides: Set<string>, highBookings: Set<number>) {
+  const high: InquiryFeedEntry[] = [];
+  const other: InquiryFeedEntry[] = [];
+  for (const entry of entries) {
+    const isHigh = (entry.kind === "booking" && highBookings.has(entry.inquiry.id))
+      || (entry.guide && (highGuides.has(entry.guide.id) || highGuides.has(entry.guide.partner_id ?? "")));
+    (isHigh ? high : other).push(entry);
+  }
+  return [...high, ...other];
+}
+
 export function filterInquiryFeed(entries: InquiryFeedEntry[], search: string, matchesFilters: (entry: InquiryFeedEntry) => boolean) {
   // Name lookup spans the whole list even when an old attention/stage filter was restored.
   return entries.filter(entry => search.trim() ? feedMatchesSearch(entry, search) : matchesFilters(entry));

@@ -1,10 +1,14 @@
 import { normalizeInquiryStage } from "./inquiry-stage.ts";
 import { salesLeadSource } from "./lead-source.ts";
 
+export const interestLevels = ["High", "Ambivalent", "Unknown"] as const;
+export type InterestLevel = typeof interestLevels[number];
+
 export type SalesProcess = {
   id: string; guideId: string | null; bookingId: number | null;
   name: string; email: string; phone: string; stage: string;
   bookingIntent: string | null; squareEnvironment: string; source: string;
+  interestLevel?: InterestLevel; archivedAt?: string | null;
   leadSource?: string | null;
   tripSlug?: string; campaign?: string | null; acquisitionSource?: string | null; activityJson?: string;
   referralCode: string | null; timing: string; nextAction: string; followUpDate: string | null;

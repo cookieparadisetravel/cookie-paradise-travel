@@ -71,6 +71,10 @@ export const inquirySalesNotes = sqliteTable("inquiry_sales_notes", {
   id: text("id").primaryKey(), salesId: text("sales_id").notNull().references(() => inquirySales.id, { onDelete: "cascade" }),
   body: text("body").notNull(), createdBy: text("created_by").notNull(), createdAt: text("created_at").notNull(),
 }, table => [index("inquiry_sales_notes_created_idx").on(table.salesId,table.createdAt)]);
+export const inquiryInterestLevels = sqliteTable("inquiry_interest_levels", {
+  salesId: text("sales_id").primaryKey().references(() => inquirySales.id, { onDelete: "cascade" }),
+  level: text("level", {enum: ["High", "Ambivalent", "Unknown"]}).notNull().default("Unknown"),
+});
 export const inquiryLeadSources = sqliteTable("inquiry_lead_sources", {
   salesId: text("sales_id").primaryKey().references(() => inquirySales.id, { onDelete: "cascade" }),
   source: text("source").notNull(), updatedBy: text("updated_by").notNull(), updatedAt: text("updated_at").notNull(),

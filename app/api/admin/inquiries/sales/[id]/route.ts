@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { requireOwner } from "@/lib/owner-auth";
 import { boundedBody, sameOrigin } from "@/lib/lead-request";
-import { getSalesProcess, saveSalesFollowUp, setSalesStage, markSalesConsultation, completeSalesConsultation, saveLeadSource, linkCouple, unlinkCouple } from "@/lib/inquiry-sales";
+import { getSalesProcess, saveSalesFollowUp, setSalesStage, markSalesConsultation, completeSalesConsultation, saveLeadSource, saveInterestLevel, linkCouple, unlinkCouple } from "@/lib/inquiry-sales";
 import { sendSalesBookingInvitation } from "@/lib/inquiry-booking-invitations";
 
 const payloadSchema=z.discriminatedUnion("action",[
+  z.object({action:z.literal("interest_level"),level:z.enum(["High","Ambivalent","Unknown"])}).strict(),
   z.object({action:z.literal("link_couple"),partnerId:z.string().uuid()}).strict(),
   z.object({action:z.literal("unlink_couple")}).strict(),
   z.object({action:z.literal("lead_source"),source:z.string().trim().min(1).max(120).refine(value=>!/[\u0000-\u001f\u007f]/.test(value))}).strict(),
@@ -27,7 +28,8 @@ export async function PATCH(request:Request,{params}:{params:Promise<{id:string}
   try {
     const sale=await getSalesProcess(id);
     if (!sale) return json({error:"Inquiry not found."},404);
-    if (payload.action==="link_couple") await linkCouple(sale,payload.partnerId,owner.email);
+    if (payload.action==="interest_level") await saveInterestLevel(sale,payload.level);
+    else if (payload.action==="link_couple") await linkCouple(sale,payload.partnerId,owner.email);
     else if (payload.action==="unlink_couple") await unlinkCouple(sale,owner.email);
     else if (payload.action==="followup") {
       if (payload.dueDate && (!payload.nextAction || (Number.isNaN(Date.parse(`${payload.dueDate}T12:00:00Z`)) || new Date(`${payload.dueDate}T12:00:00Z`).toISOString().slice(0,10)!==payload.dueDate))) return json({error:"Enter a next action and a valid follow-up date."},400);

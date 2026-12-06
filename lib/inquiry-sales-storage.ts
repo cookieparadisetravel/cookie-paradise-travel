@@ -20,6 +20,10 @@ export const inquirySalesStorageStatements = [
   `CREATE UNIQUE INDEX IF NOT EXISTS inquiry_sales_guide_cycle_unique ON inquiry_sales(guide_lead_id,cycle_id)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS inquiry_sales_booking_unique ON inquiry_sales(booking_request_id)`,
   `CREATE INDEX IF NOT EXISTS inquiry_sales_follow_up_idx ON inquiry_sales(follow_up_date)`,
+  `CREATE TABLE IF NOT EXISTS inquiry_interest_levels (
+    sales_id text PRIMARY KEY NOT NULL REFERENCES inquiry_sales(id) ON DELETE CASCADE,
+    level text NOT NULL DEFAULT 'Unknown' CHECK (level IN ('High','Ambivalent','Unknown'))
+  )`,
   `CREATE TABLE IF NOT EXISTS inquiry_lead_sources (
     sales_id text PRIMARY KEY NOT NULL REFERENCES inquiry_sales(id) ON DELETE cascade,
     source text NOT NULL, updated_by text NOT NULL, updated_at text NOT NULL

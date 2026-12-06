@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { indianaDate, nextSalesAction } from "@/lib/inquiry-sales-types";
+import { interestLevels, indianaDate, nextSalesAction } from "@/lib/inquiry-sales-types";
 import { useRouter } from "next/navigation";
 import type { SalesProcess } from "@/lib/inquiry-sales-types";
 import { isManualLead, salesLeadSource, leadSourceOptions } from "@/lib/lead-source";
@@ -40,6 +40,12 @@ export function InquirySalesPanel({sale, suggestedAction}:{sale:SalesProcess; su
     <p className="mt-3 font-serif text-2xl font-bold">{actionLabel}</p>
     {next?.date && <p className="mt-2 font-bold text-sm">{next.date < today ? "Overdue" : next.date === today ? "Due today" : "Due"} · {next.date}</p>}
     <div className="mt-3 flex flex-wrap gap-4 text-sm font-bold">{sale.phone && <a className="underline" href={`tel:${sale.phone}`}>Call {sale.phone}</a>}{sale.email && <a className="underline break-all" href={`mailto:${sale.email}`}>{sale.email}</a>}</div>
+    <label className="mt-4 flex flex-wrap items-center gap-3 text-sm font-bold">Interest Level
+      <select className="lead-select min-h-11 rounded-xl border border-[var(--line)] px-3" value={sale.interestLevel ?? "Unknown"} disabled={busy}
+        onChange={event => { void update({action:"interest_level", level:event.target.value}); }}>
+        {interestLevels.map(level => <option key={level} value={level}>{level}</option>)}
+      </select>
+    </label>
     <details className="lead-disclosure mt-4"><summary>Edit next action and date</summary>
     <form className="ws-followup-form mt-5 grid gap-4 sm:items-end" onSubmit={event=>{event.preventDefault();void update({action:"followup",nextAction,dueDate:dueDate || null});}}>
       <label className="text-sm font-bold">Next action<input className="field-input mt-2 w-full font-normal" value={nextAction} disabled={busy} onChange={event=>setNextAction(event.target.value)} maxLength={500} placeholder="Discuss flights, answer room questions…" /></label>
