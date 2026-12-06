@@ -63,6 +63,15 @@ test("failed note insert rolls back the entire new contact",async()=>{
   await assert.rejects(f.manual.createManualLead(f.input,"owner@example.test"));
   for(const table of ["trip_guide_leads","trip_guide_submissions","inquiry_sales","inquiry_followup_history"]) assert.equal(f.sqlite.prepare(`SELECT count(*) n FROM ${table}`).get()!.n,0);
 });
+test("email-only contacts save without invented phones, and a contact method is required",async()=>{
+  const f=await fixture();
+  for (const email of ["first@example.test","second@example.test"]) {
+    assert.equal((await f.route.POST(f.request({...f.input,id:crypto.randomUUID(),phone:"",email}))).status,201);
+  }
+  assert.equal(f.sqlite.prepare("SELECT count(*) n FROM trip_guide_leads WHERE phone=''").get()!.n,2);
+  assert.equal((await f.route.POST(f.request({...f.input,id:crypto.randomUUID(),phone:"",email:"first@example.test"}))).status,409);
+  assert.equal((await f.route.POST(f.request({...f.input,id:crypto.randomUUID(),phone:"",email:""}))).status,400);
+});
 
 test("manual endpoint rejects non-owner, cross-origin and malformed entries",async()=>{
   const f=await fixture();

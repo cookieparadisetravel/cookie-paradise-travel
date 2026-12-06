@@ -29,10 +29,10 @@ export function ManualLeadForm() {
     {open && <dialog ref={dialog} aria-labelledby="manual-lead-title" onCancel={event=>{event.preventDefault();if(!busy)setOpen(false);}} className="fixed inset-0 z-50 m-0 h-full max-h-none w-full max-w-none overflow-y-auto bg-black/40 p-4 sm:p-8">
       <section className="mx-auto max-w-2xl rounded-2xl bg-white p-6 shadow-xl">
         <div className="flex items-center justify-between gap-4"><h2 id="manual-lead-title" className="font-serif text-2xl font-bold">Add lead</h2><button type="button" disabled={busy} className="min-h-11 px-3 text-sm font-bold" onClick={()=>setOpen(false)}>Cancel</button></div>
-        <p className="mt-2 text-sm leading-6">Save a contact and your next step. This does not send emails or subscribe the contact to marketing.</p>
+        <p className="mt-2 text-sm leading-6">Save a contact and your next step. Enter an email address or phone number. This does not send emails or subscribe the contact to marketing.</p>
         <form onSubmit={save} className="mt-5 grid gap-4 sm:grid-cols-2">
           <label className="text-sm font-bold sm:col-span-2">Full name<input autoFocus required name="name" maxLength={121} className="field-input mt-2 w-full font-normal" disabled={busy}/></label>
-          <label className="text-sm font-bold">Phone<input required type="tel" name="phone" maxLength={40} className="field-input mt-2 w-full font-normal" disabled={busy}/></label>
+          <label className="text-sm font-bold">Phone (optional)<input type="tel" name="phone" maxLength={40} className="field-input mt-2 w-full font-normal" disabled={busy}/></label>
           <label className="text-sm font-bold">Email (optional)<input type="email" name="email" maxLength={180} className="field-input mt-2 w-full font-normal" disabled={busy}/></label>
           <label className="text-sm font-bold">Source<select name="source" defaultValue="manual_facebook" className="field-input mt-2 w-full font-normal" disabled={busy}><option value="manual_facebook">Facebook</option><option value="manual">Personal contact / other</option></select></label>
           <label className="text-sm font-bold">Travel interest<select name="timing" defaultValue="not_sure" className="field-input mt-2 w-full font-normal" disabled={busy}>{leadTimings.map(timing=><option key={timing} value={timing}>{guideTimingLabel(timing)}</option>)}</select></label>

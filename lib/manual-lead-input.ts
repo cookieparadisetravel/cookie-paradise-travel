@@ -6,7 +6,7 @@ export const manualLeadSchema = z.object({
   id: z.string().uuid(),
   name: line(121).pipe(z.string().min(1, "Enter a name.")),
   email: z.union([z.literal(""), z.string().trim().toLowerCase().email().max(180)]).default(""),
-  phone: z.string().trim().regex(new RegExp(`^(?:${leadPhonePattern})$`), "Enter a phone number with 10–15 digits.").max(40),
+  phone: z.union([z.literal(""), z.string().trim().regex(new RegExp(`^(?:${leadPhonePattern})$`), "Enter a phone number with 10–15 digits.").max(40)]).default(""),
   source: z.enum(["manual_facebook", "manual"]),
   timing: z.enum(leadTimings).default("not_sure"),
   note: z.string().trim().max(5000).default(""),
@@ -15,7 +15,7 @@ export const manualLeadSchema = z.object({
     const date = new Date(`${value}T12:00:00Z`);
     return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10) === value;
   }).nullable().default(null),
-}).strict();
+}).strict().refine(value => Boolean(value.email || value.phone), {message:"Enter an email address or phone number."});
 export type ManualLeadInput = z.infer<typeof manualLeadSchema>;
 export const normalizedLeadPhone = (value: string) => {
   const digits = value.replace(/\D/g, "");

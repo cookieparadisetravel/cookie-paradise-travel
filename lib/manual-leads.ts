@@ -22,7 +22,7 @@ export async function createManualLead(input: ManualLeadInput, owner: string) {
   const { results } = await db.prepare(`SELECT id,email,phone,'guide' AS kind FROM trip_guide_leads
     UNION ALL SELECT id,email,phone,'booking' AS kind FROM booking_requests WHERE square_environment='production'`).all<Contact>();
   const duplicate = results.find(row => (input.email && row.email.trim().toLowerCase() === input.email)
-    || (row.phone && normalizedLeadPhone(row.phone) === normalizedLeadPhone(input.phone)));
+    || (input.phone && row.phone && normalizedLeadPhone(row.phone) === normalizedLeadPhone(input.phone)));
   if (duplicate) throw new DuplicateManualLead(`/admin/inquiries/${duplicate.kind === "guide" ? "guide/" : ""}${duplicate.id}`);
   const now = new Date().toISOString(), salesId = `g_${input.id}`;
   // One transaction: contact, provenance, manual follow-up, dated private note and audit.
