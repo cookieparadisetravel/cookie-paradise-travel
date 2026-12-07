@@ -63,7 +63,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
         <a href="/why-vietnam" className={styles.signature}>Trung Le <span>Founder, Cookie Paradise Travel Company</span></a>
       </section>
       <section id="journeys" aria-labelledby="journeys-title" className={styles.journeys}>
-        <h2 id="journeys-title">Our Guide Vietnam Trips</h2>
+        <h2 id="journeys-title">Our Guided Vietnam Trips</h2>
         <div className={styles.tiles}>{journeys.map(trip =>
           <a className={styles.tile} key={trip.href} href={trip.href}>
             <div className={styles.frame}><img src={trip.image} srcSet={trip.srcSet} sizes="(min-width: 760px) 45vw, 100vw" loading="lazy" alt={trip.alt} /></div>
