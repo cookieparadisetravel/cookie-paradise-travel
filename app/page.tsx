@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-html-link-for-pages -- Use native links for the production vinext router. */
 /* eslint-disable @next/next/no-img-element -- Photographs are optimized local WebP assets. */
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { cookies } from "next/headers";

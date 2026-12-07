@@ -2,7 +2,7 @@ import { z } from "zod";
 export const welcomeGroupId = "203686368046483338";
 export const welcomeConsent = "Send me Vietnam travel inspiration and trip updates by email from Cookie Paradise Travel Company. I can unsubscribe anytime.";
 export const welcomeTerms = "One $50 USD credit per subscriber, applied once to one hosted group or private/FIT Vietnam booking, not per traveler. Request your credit before confirming your booking using your subscribed email. Applied manually by Trung; no code or automatic checkout discount. No cash value.";
-export const welcomePages = ["/", "/vietnam", "/fit"] as const;
+export const welcomePages = ["/", "/vietnam", "/southern-vietnam", "/fit"] as const;
 export function isWelcomeCreditPage(pathname: string | null) {
   return welcomePages.some(page => page === pathname);
 }

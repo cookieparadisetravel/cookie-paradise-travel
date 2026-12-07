@@ -44,7 +44,7 @@ test("credit signup requires explicit consent and a permitted source",()=>{
   const data={...input,turnstileToken:"verified",consent:true};
   assert.equal(credit.signupSchema.parse(data).email,"test@example.com");
   assert.equal(credit.signupSchema.safeParse({...data,consent:false}).success,false);
-  for (const source of ["/", "/vietnam", "/fit"]) {
+  for (const source of ["/", "/vietnam", "/southern-vietnam", "/fit"]) {
     const result = credit.signupSchema.parse({email:"TRAVELER@example.com",source,turnstileToken:"verified",consent:true});
     assert.equal(result.name, "");
     assert.equal(result.email, "traveler@example.com");
@@ -120,7 +120,7 @@ test("email-only intake on all landing pages persists credits and does not overw
     return Response.json({data:{status:"active"}});
   };
   try {
-    for (const [index, source] of ["/", "/vietnam", "/fit"].entries()) {
+    for (const [index, source] of ["/", "/vietnam", "/southern-vietnam", "/fit"].entries()) {
       const data={email:`email-only-${index}@example.com`,source,consent:true,turnstileToken:"verified"};
       const response=await f.publicRoute.POST(request("/api/welcome-credit",data));
       assert.equal(response.status,200);
