@@ -43,7 +43,7 @@ export const photographs = {
   },
   fitCafe: {
     file: "fit-hanoi-cafe", width: 1800, height: 2400,
-    alt: "A Hanoi street café with warm lights, flower-covered balconies and parked scooters in the evening",
+    alt: "A Hanoi street cafe with warm lights, flower-covered balconies and parked scooters in the evening",
     place: "Hanoi", detail: "An evening pause",
     photographer: "Florian Schmid", source: "https://unsplash.com/photos/a-coffee-shop-with-flowers-and-lights-on-a-street-0sTDZrJ72i8",
   },

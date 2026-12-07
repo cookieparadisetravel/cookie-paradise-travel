@@ -97,7 +97,7 @@ export default async function FitTravelPage() {
           <img src="/about-trung.jpg" alt="Trung Le, founder of Cookie Paradise Travel Company, at his Columbus bakery trailer" width={960} height={1280} loading="lazy" />
           <p className="fit-small">Trung Le · Founder &amp; Vietnam trip planner</p>
         </div>
-        <div><p className="fit-kicker"><MapPin size={14} aria-hidden="true" /> Columbus, Indiana</p><h2 id="fit-planner-title">Meet Trung</h2><p className="fit-body">I spent the first 16 years of my life in Vietnam, growing up in Yên Bái in the north and Bình Dương in the south. I later lived in Ho Chi Minh City for seven years. If this is your first visit, you can ask me the small questions too, like what to order at a breakfast stall or what to wear to a pagoda.</p></div>
+        <div><p className="fit-kicker"><MapPin size={14} aria-hidden="true" /> Columbus, Indiana</p><h2 id="fit-planner-title">Meet Trung</h2><p className="fit-body">I spent the first 16 years of my life in Vietnam, growing up in Yen Bai in the north and Binh Duong in the south. I later lived in Ho Chi Minh City for seven years. If this is your first visit, you can ask me the small questions too, like what to order at a breakfast stall or what to wear to a pagoda.</p></div>
       </div>
     </section>
 
@@ -116,7 +116,7 @@ export default async function FitTravelPage() {
           </article>
           <div className="fit-stories-right">
             <article id="fit-terraces" className="fit-terrace-story"><div className="fit-story-copy"><p className="fit-kicker">Mu Cang Chai</p><h3>Walk the rice terraces.</h3><p className="fit-body">I’ll help you pick dates for the landscape you want to see and work out whether the mountain drive fits your trip.</p></div><JourneyPhoto photo="fitTerraces" className="fit-terrace-photo" sizes="(min-width: 1280px) 530px, (min-width: 768px) 45vw, 90vw" /></article>
-            <article className="fit-city-story"><div className="fit-story-copy"><p className="fit-kicker">Hanoi</p><h3>Find your breakfast in the Old Quarter.</h3><p className="fit-body">I can find you a hotel within a morning walk of phở and egg coffee, or a quieter base with a guide to show you the Old Quarter.</p></div></article>
+            <article className="fit-city-story"><div className="fit-story-copy"><p className="fit-kicker">Hanoi</p><h3>Find your breakfast in the Old Quarter.</h3><p className="fit-body">I can find you a hotel within a morning walk of pho and egg coffee, or a quieter base with a guide to show you the Old Quarter.</p></div></article>
           </div>
         </div>
           <article aria-labelledby="fit-sapa-title" className="fit-planner-grid" style={{ marginTop: "4rem" }}>

@@ -1,3 +1,5 @@
+import { SouthernHeroPhoto } from "../components/southern-hero-photo";
+import { photographs } from "../components/journey-photo";
 import { SouthernRouteMap } from "../components/southern-route-map";
 /* eslint-disable @next/next/no-html-link-for-pages -- Native navigation avoids the vinext client-router failure observed in production. */
 /* eslint-disable @next/next/no-img-element -- Responsive photographs are served as pre-sized local WebP files. */
@@ -19,8 +21,8 @@ export const metadata = publicPageMetadata({
   title: "Vietnam Small-Group Tours, Summer & December 2027 | Itinerary & Pricing",
   description: "Discover Southern Vietnam with six summer 2027 departures and a December 27 departure: an 8-day tour for 4–8 guests through Ho Chi Minh City, the Mekong Delta, Hue and Hoi An. See pricing, a full trip budget and the free itinerary.",
   path: "/vietnam",
-  image: "/vietnam-hero-poster.webp",
-  imageAlt: "Discover Southern Vietnam small-group tour",
+  image: "/travel/hoi-an-lanterns-1280.webp",
+  imageAlt: photographs.lanterns.alt,
 });
 
 const summerDeparture = vietnamDepartures.find(item => !item.allMealsIncluded)!;
@@ -59,7 +61,7 @@ export default async function VietnamTrip() {
 
       <section aria-labelledby="vietnam-title">
         <div className="destination-hero relative isolate flex min-h-[480px] items-center justify-center overflow-hidden px-5 py-20 text-center text-white sm:min-h-[560px]">
-          <img src="/travel/hue-citadel-1800.webp" srcSet="/travel/hue-citadel-640.webp 640w, /travel/hue-citadel-1280.webp 1280w, /travel/hue-citadel-1800.webp 1800w" sizes="100vw" width={1800} height={1200} alt="The Imperial Citadel in Hue beneath a blue sky" fetchPriority="high" className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
+          <SouthernHeroPhoto />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,0,0,.06),rgba(0,0,0,.26)_55%,rgba(0,0,0,.16))]" />
           <div className="hero-essential-copy">
             <p className="mb-5 text-sm font-semibold uppercase tracking-[.14em] [text-shadow:0_2px_8px_rgba(0,0,0,.9)]">Small-group Vietnam tour</p>
@@ -67,7 +69,7 @@ export default async function VietnamTrip() {
             <p className="mt-6 text-base font-semibold leading-7 sm:text-xl [text-shadow:0_2px_8px_rgba(0,0,0,.9)]">Summer &amp; December 2027 · 8 days · 4–8 guests</p>
             <a href="#get-guide" className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--gold)] px-7 py-3 text-base font-bold text-[#171717] shadow-lg hover:bg-[#ffd078]">Get the itinerary & pricing <ArrowRight aria-hidden="true" size={18} /></a>
           </div>
-          <a href="https://unsplash.com/photos/lzjlYsMGYXg" target="_blank" rel="noopener noreferrer" className="absolute bottom-4 right-5 text-xs underline underline-offset-2 [text-shadow:0_1px_5px_black]">Photo: Nguyen Minh</a>
+          <a href={photographs.lanterns.source} target="_blank" rel="noopener noreferrer" className="absolute bottom-4 right-5 rounded bg-black/60 px-2 py-1 text-xs text-white underline underline-offset-2">Hoi An · Photo by Kyle Thacker</a>
         </div>
         <div className="mx-auto max-w-3xl px-5 py-10 text-center sm:px-8 sm:py-12">
           <p className="text-lg leading-8">Taste Ho Chi Minh City (Saigon), drift through the Mekong Delta, explore imperial Hue and wander lantern-lit Hoi An—with your hotels, local guides and daily experiences arranged.</p>
