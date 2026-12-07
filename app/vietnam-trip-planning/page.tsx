@@ -32,7 +32,7 @@ export default function VietnamTripPlanningPage() {
         <p className="text-base font-semibold">A practical starting point</p>
         <h1 className="mt-4 max-w-3xl font-serif text-4xl leading-tight sm:text-6xl">Planning your Vietnam trip</h1>
         <p className="mt-6 max-w-3xl">Start with how you want to travel, then choose the route. A shared group itinerary and a private journey offer different kinds of flexibility. Here is how to compare them and prepare for a conversation with Trung.</p>
-        <p className="mt-5 text-base leading-7">Your planner, <a className="font-semibold underline" href="/#about">Trung Le</a>, was born in Vietnam and spent seven years living in Ho Chi Minh City. Now based in Columbus, Indiana, he brings that connection to the trips he plans.</p>
+        <p className="mt-5 text-base leading-7">Your planner, <a className="font-semibold underline" href="/southern-vietnam#about">Trung Le</a>, was born in Vietnam and spent seven years living in Ho Chi Minh City. Now based in Columbus, Indiana, he brings that connection to the trips he plans.</p>
 
         <nav aria-label="On this page" className="my-10 flex flex-wrap gap-x-6 gap-y-3 border-y border-[var(--line)] py-5 text-base font-semibold">
           <a className="underline" href="#travel-style">Group or private?</a>
@@ -48,7 +48,7 @@ export default function VietnamTripPlanningPage() {
               <h3 className="text-xl font-bold">Join a hosted small-group tour</h3>
               <p className="mt-3">Choose this if you like a planned route, shared experiences and the company of fellow travelers. Discover Southern Vietnam is an eight-day journey for 4–8 guests, with a company host and local guides.</p>
               <p className="mt-3">The scheduled departure has set dates and a shared itinerary. Check the daily activities and free time to see whether the pace suits you.</p>
-              <a href="/" className="mt-4 inline-flex items-center gap-2 font-semibold underline">Explore the small-group tour <ArrowRight size={18} aria-hidden="true" /></a>
+              <a href="/southern-vietnam" className="mt-4 inline-flex items-center gap-2 font-semibold underline">Explore the small-group tour <ArrowRight size={18} aria-hidden="true" /></a>
             </div>
             <div>
               <h3 className="text-xl font-bold">Plan a private trip</h3>
@@ -75,7 +75,7 @@ export default function VietnamTripPlanningPage() {
           <h2 id="practical-title" className="font-serif text-3xl leading-tight sm:text-4xl">Work through the practical details</h2>
           <div className="mt-6 space-y-7">
             <div><h3 className="text-xl font-bold">Match flights to the route</h3><p className="mt-2">Our group itinerary begins in Ho Chi Minh City (SGN) and ends near Da Nang (DAD). The listed domestic flight to Hue is included; international flights are separate. Review arrival and departure plans with Trung before buying tickets.</p></div>
-            <div><h3 className="text-xl font-bold">Compare the full travel budget</h3><p className="mt-2">Read the <a className="underline" href="/#pricing">group tour pricing</a> and <a className="underline" href="/#included">inclusions</a> together. The Vietnam visa is included in the group tour price. Allow separately for international airfare, travel insurance, personal expenses, gratuities and anything the itinerary excludes. Ask about room arrangements and any supplement before choosing a room.</p></div>
+            <div><h3 className="text-xl font-bold">Compare the full travel budget</h3><p className="mt-2">Read the <a className="underline" href="/southern-vietnam#pricing">group tour pricing</a> and <a className="underline" href="/southern-vietnam#included">inclusions</a> together. The Vietnam visa is included in the group tour price. Allow separately for international airfare, travel insurance, personal expenses, gratuities and anything the itinerary excludes. Ask about room arrangements and any supplement before choosing a room.</p></div>
             <div><h3 className="text-xl font-bold">Discuss the daily pace</h3><p className="mt-2">The group itinerary includes walking, boat boarding, some early starts and full activity days. Tell Trung about your walking comfort, dietary preferences and any assistance you would like checked. For a private journey, discuss the balance of planned activities and time on your own.</p></div>
           </div>
         </section>

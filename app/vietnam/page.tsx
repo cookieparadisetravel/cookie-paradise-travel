@@ -81,7 +81,7 @@ export default async function VietnamTrip() {
             <p className="text-sm font-semibold uppercase tracking-[.12em] text-[#805018]">Price & payment</p>
             <h2 id="pricing-title" className="mt-3 font-serif text-4xl leading-tight sm:text-5xl">Plan your trip with the full picture.</h2>
             <p className="mt-5 max-w-xl text-lg leading-8"><strong>$500 nonrefundable deposit per traveler.</strong> Pay the balance in monthly installments, with the final payment due two months before your selected departure. See each date’s final payment deadline below.</p>
-            <div className="mt-6 flex flex-wrap items-center gap-5"><a href="/#faq" className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">Cancellation & booking terms</a></div>
+            <div className="mt-6 flex flex-wrap items-center gap-5"><a href="/southern-vietnam#faq" className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">Cancellation & booking terms</a></div>
           </div>
           <div className="rounded-[2rem] border border-black/15 bg-white p-6 sm:p-8">
             <h3 className="font-serif text-2xl">Tour price per person</h3>
@@ -106,7 +106,7 @@ export default async function VietnamTrip() {
             <p className="text-sm font-semibold uppercase tracking-[.12em] text-[#805018]">Included in your tour</p>
             <h2 id="included-title" className="mt-3 font-serif text-4xl leading-tight sm:text-5xl">Get closer to everyday Vietnam.</h2>
             <div className="mt-7 divide-y divide-black/15">{inclusions.map(({ icon: Icon, title, description }) => <div key={title} className="flex gap-4 py-5 first:pt-0"><Icon aria-hidden="true" className="mt-1 h-6 w-6 shrink-0 text-[#805018]" /><div><h3 className="font-serif text-2xl">{title}</h3><p className="mt-2 text-base leading-7">{description}</p></div></div>)}</div>
-            <a className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-[#805018] underline underline-offset-4" href="/#daily-schedule">Explore the day-by-day itinerary <ArrowRight aria-hidden="true" size={17} /></a>
+            <a className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-[#805018] underline underline-offset-4" href="/southern-vietnam#daily-schedule">Explore the day-by-day itinerary <ArrowRight aria-hidden="true" size={17} /></a>
           </div>
         </div>
       </section>
@@ -132,7 +132,7 @@ export default async function VietnamTrip() {
         <p className="mt-4 text-base leading-7">Looking for different dates or your own itinerary? <a href="/fit" className="font-semibold underline underline-offset-4">Explore private Vietnam trips.</a></p>
       </section>
 
-      <footer className="border-t border-black/15 px-5 py-8 text-center text-sm leading-7">Cookie Paradise Travel Company LLC · Columbus, Indiana<br /><a className="underline" href="/">Full Vietnam tour itinerary</a><span className="mx-3">·</span><a className="underline" href="/vietnam-trip-planning">Vietnam planning guide</a><span className="mx-3">·</span><a className="underline" href="/privacy">Privacy</a><span className="mx-3">·</span><a className="underline" href="mailto:trung@cookieparadise.co">Email Trung</a></footer>
+      <footer className="border-t border-black/15 px-5 py-8 text-center text-sm leading-7">Cookie Paradise Travel Company LLC · Columbus, Indiana<br /><a className="underline" href="/southern-vietnam">Full Vietnam tour itinerary</a><span className="mx-3">·</span><a className="underline" href="/vietnam-trip-planning">Vietnam planning guide</a><span className="mx-3">·</span><a className="underline" href="/privacy">Privacy</a><span className="mx-3">·</span><a className="underline" href="mailto:trung@cookieparadise.co">Email Trung</a></footer>
     </main>
   </ReferralProvider>;
 }

@@ -146,7 +146,7 @@ export function DecemberLandingPage({ campaign }: { campaign: DecemberCampaign }
           <p className="december-eyebrow">Discover Southern Vietnam</p>
           <h2 id="journey-title">Eight days, paced so you can taste the place.</h2>
         </div>
-        <a href="/#daily-schedule">Read the full daily schedule</a>
+        <a href="/southern-vietnam#daily-schedule">Read the full daily schedule</a>
       </div>
       {gift && <p>Share this schedule with them. It’s a full week, with a free afternoon in Hoi An and choices (like a bicycle or buggy in the Mekong) when the walking might be a lot. Every meal is already included.</p>}
       <div className="december-route">{route.map(stop => <article key={stop.place}><img src={`/travel/${stop.image}-640.webp`} width={640} height={427} loading="lazy" alt={stop.alt} /><div><p className="december-eyebrow">{stop.days}</p><h3>{stop.place}</h3><p>{stop.text}</p></div></article>)}</div>
@@ -169,7 +169,7 @@ export function DecemberLandingPage({ campaign }: { campaign: DecemberCampaign }
           <a className="december-button" href="#get-guide">Get the itinerary and pricing</a>
           <BookingDialog triggerLabel="Request a seat" includedMealsPackage initialTrip={{ departure: "2027-12-27", room: "shared", partySize: 1, allMealsIncluded: true }} />
         </div>
-        <a href="/#faq">Read cancellation and booking terms</a>
+        <a href="/southern-vietnam#faq">Read cancellation and booking terms</a>
       </div>
       <div>
         <div className="december-inclusion-photos">
@@ -208,7 +208,7 @@ export function DecemberLandingPage({ campaign }: { campaign: DecemberCampaign }
       <p className="december-eyebrow">Planning made simple</p>
       <h2 id="faq-title">Your trip questions, answered.</h2>
       <div>{questions.map(([question, answer]) => <details key={question}><summary>{question}<ChevronDown aria-hidden="true" size={22} /></summary><p>{answer}</p></details>)}</div>
-      <p>For the full terms, see our <a href="/#faq">booking information</a> and <a href="/travel-disclosures">travel disclosures</a>.</p>
+      <p>For the full terms, see our <a href="/southern-vietnam#faq">booking information</a> and <a href="/travel-disclosures">travel disclosures</a>.</p>
     </section>
 
     <section className="december-final">
