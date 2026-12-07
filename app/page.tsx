@@ -44,7 +44,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
     <a className={styles.skip} href="#main">Skip to content</a>
     <header className={styles.header}><div className={styles.bar}>
       <div className={styles.brand}><BrandLogo homeHref="/" /><ReferralBrand header /></div>
-      <nav aria-label="Main navigation"><a href="#journeys">Our journeys</a><a href="/fit">Private trips</a>
+      <nav aria-label="Main navigation"><a href="#journeys">Choose your journey</a><a href="/fit">Private trips</a>
         <a href={consultationBookingUrl} className={styles.call}>Talk with Trung <ArrowUpRight size={15} aria-hidden="true" /></a></nav>
     </div></header>
     <main id="main">
@@ -53,17 +53,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
         <div className={styles.shade} />
         <div className={styles.heroInner}>
           <h1 id="welcome">Vietnam,<br /><em>through local eyes.</em></h1>
-          <a className={styles.explore} href="#journeys">Explore our journeys <ArrowDown size={17} aria-hidden="true" /></a>
+          <a className={styles.explore} href="#journeys">Choose your journey <ArrowDown size={17} aria-hidden="true" /></a>
         </div>
         <span className={styles.location}>Mu Cang Chai, Vietnam</span>
       </section>
       <section className={styles.intro} aria-label="A welcome from Trung">
-        <p>Pull up a stool for a bowl of pho, fragrant with star anise and fresh herbs. Over a meal, there’s time to hear the family stories behind Vietnam’s wars and the quiet courage it took to rebuild. Out on the Saigon River, container ships pass new glass towers while street vendors on the bank set up for dinner.</p>
-        <p>I grew up in Vietnam. My hope is that you’ll come home with a different picture of the country, and a few people you think of whenever you hear its name.</p>
+        <p>It&apos;s a summer day. The hot and humid air is so thick you could slice through it with a knife. Around you, the noises from an endless stream of motorcycles, construction in a nearby building, the honking... muffle your hearing. You smell the exhaust and dust, intermixed with charcoal smoke, fish sauce, and grilled meats from a street food vendor.</p>
+        <p>Welcome to Ho Chi Minh City, where boundless energy and a thousand cacophony of sounds, smells, and colors threaten to overwhelm your senses.</p>
+        <p>In the midst of chaos, adventure awaits...</p>
+        <p>I grew up in Vietnam. My hope is that you’ll come home from our trip with a newfound understanding of my birth country and with treasured moments that will last a lifetime.</p>
         <a href="/why-vietnam" className={styles.signature}>Trung Le <span>Founder, Cookie Paradise Travel Company</span></a>
       </section>
       <section id="journeys" aria-labelledby="journeys-title" className={styles.journeys}>
-        <h2 id="journeys-title">Our Guided Vietnam Trips</h2>
+        <h2 id="journeys-title">Choose your journey</h2>
         <div className={styles.tiles}>{journeys.map(trip =>
           <a className={styles.tile} key={trip.href} href={trip.href}>
             <div className={styles.frame}><img src={trip.image} srcSet={trip.srcSet} sizes="(min-width: 760px) 45vw, 100vw" loading="lazy" alt={trip.alt} /></div>
