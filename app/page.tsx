@@ -30,7 +30,7 @@ const journeys = [
     route: "Ho Chi Minh City · Mekong Delta · Hue · Hoi An",
     description: "Share lunch in a Mekong Delta home, cruise the Perfume River and make a lantern in Hoi An." },
   { title: "Discover Northern Vietnam", href: "/northern-vietnam", image: `/travel/${north.file}-1280.webp`,
-    srcSet: imageSet(north.file), alt: north.alt, route: "Ha Noi · Mu Cang Chai · Lan Ha Bay",
+    srcSet: imageSet(north.file), alt: north.alt, route: "Hanoi · Mu Cang Chai · Lan Ha Bay",
     description: "Walk the rice terraces, learn batik in a Hmong home and spend a night among the limestone islands of Lan Ha Bay." },
 ];
 
