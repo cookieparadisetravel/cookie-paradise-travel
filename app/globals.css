@@ -79,6 +79,16 @@ a { text-underline-offset: 4px; }
   .site-header-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1.5rem; padding: 1rem; }
   .site-header-brand { display: contents; }
   .site-header-home { grid-column: 1; grid-row: 1; justify-self: start; flex-direction: column; align-items: center; gap: .5rem; }
+  .bright-home .site-header-home { grid-column: 1 / -1; }
+  .bright-home .site-header-home .brand-signature {
+    display: flex; width: auto; align-items: center; gap: clamp(.65rem, 3vw, 1rem);
+  }
+  .bright-home .site-header-home .company-logo { width: clamp(7rem, 36vw, 9rem); }
+  .bright-home .site-header-home .brand-signature__tagline {
+    margin: 0; padding: 0 0 0 clamp(.65rem, 3vw, 1rem); max-width: 12ch;
+    border-top: 0; border-left: 1px solid #b6a58d; text-align: left; line-height: 1.25;
+  }
+  .bright-home .site-header-brand > div { grid-column: 1 / -1; grid-row: 2; justify-self: start; padding-left: 0; border: 0; }
   .site-header-descriptor { border-left: 0; padding-left: 0; font-size: .5625rem; line-height: .75rem; }
   .site-header-descriptor br { display: none; }
   .site-header-call { display: none; }
