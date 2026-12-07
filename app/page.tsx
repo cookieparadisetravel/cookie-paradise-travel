@@ -13,7 +13,7 @@ import styles from "./home.module.css";
 
 export const dynamic = "force-dynamic";
 const hero = photographs.fitTerraces;
-const north = photographs.fitCafe;
+const north = photographs.fitBay;
 const south = photographs.lanterns;
 const imageWidths = [640, 1280, 1800];
 const imageSet = (file: string) => imageWidths.map(w => `/travel/${file}-${w}.webp ${w}w`).join(", ");
