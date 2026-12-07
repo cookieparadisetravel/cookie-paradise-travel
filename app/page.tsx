@@ -19,8 +19,8 @@ const imageWidths = [640, 1280, 1800];
 const imageSet = (file: string) => imageWidths.map(w => `/travel/${file}-${w}.webp ${w}w`).join(", ");
 
 export const metadata = publicPageMetadata({
-  title: "Small-Group Journeys in Vietnam | Cookie Paradise Travel Company",
-  description: "Discover Southern and Northern Vietnam with Trung Le. Explore family kitchens, imperial cities, mountain villages and the stories behind them.",
+  title: "Small-Group Guided Tours in Vietnam | Cookie Paradise Travel Company",
+  description: "Explore Vietnam on a hosted small-group tour. Explore family kitchens, imperial cities, mountain villages and the stories behind them.",
   path: "/", image: `/travel/${hero.file}-1800.webp`, imageAlt: hero.alt,
 });
 
@@ -63,7 +63,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
         <a href="/why-vietnam" className={styles.signature}>Trung Le <span>Founder, Cookie Paradise Travel Company</span></a>
       </section>
       <section id="journeys" aria-labelledby="journeys-title" className={styles.journeys}>
-        <h2 id="journeys-title">Our journeys</h2>
+        <h2 id="journeys-title">Our Guide Vietnam Trips</h2>
         <div className={styles.tiles}>{journeys.map(trip =>
           <a className={styles.tile} key={trip.href} href={trip.href}>
             <div className={styles.frame}><img src={trip.image} srcSet={trip.srcSet} sizes="(min-width: 760px) 45vw, 100vw" loading="lazy" alt={trip.alt} /></div>
