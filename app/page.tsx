@@ -19,8 +19,8 @@ const imageWidths = [640, 1280, 1800];
 const imageSet = (file: string) => imageWidths.map(w => `/travel/${file}-${w}.webp ${w}w`).join(", ");
 
 export const metadata = publicPageMetadata({
-  title: "Small-Group Guided Tours in Vietnam | Cookie Paradise Travel Company",
-  description: "Explore Vietnam on a hosted small-group tour. Explore family kitchens, imperial cities, mountain villages and the stories behind them.",
+  title: "Small Group Guided Tours in Vietnam | Vietnam Trip Planning | Cookie Paradise Travel Company",
+  description: "Explore Vietnam on a hosted small group tour. Explore family kitchens, imperial cities, mountain villages and the stories behind them.",
   path: "/", image: `/travel/${hero.file}-1800.webp`, imageAlt: hero.alt,
 });
 
