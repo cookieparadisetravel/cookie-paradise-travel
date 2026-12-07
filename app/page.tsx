@@ -7,6 +7,7 @@ import { publicPageMetadata } from "@/lib/public-page-metadata";
 import { getSalonPartner, REFERRAL_COOKIE } from "@/lib/salon-referrals";
 import { BrandLogo } from "./components/brand-logo";
 import { photographs } from "./components/journey-photo";
+import { MobileMenu } from "./components/mobile-menu";
 import { LegacyTourLinks } from "./components/legacy-tour-links";
 import { ReferralBrand, ReferralProvider } from "./components/referral-brand";
 import styles from "./home.module.css";
@@ -34,6 +35,12 @@ const journeys = [
     description: "Walk the rice terraces, learn batik in a Hmong home and spend a night among the limestone islands of Lan Ha Bay." },
 ];
 
+const navigationLinks = <>
+  <a href="#journeys">Choose your journey</a>
+  <a href="/private-vietnam-tours">Private trips</a>
+  <a href={consultationBookingUrl} className={styles.call}>Talk with Trung <ArrowUpRight size={15} aria-hidden="true" /></a>
+</>;
+
 export default async function Home({ searchParams }: { searchParams: Promise<{ ref?: string }> }) {
   const linkedPartner = getSalonPartner((await searchParams).ref);
   if (linkedPartner) redirect("/r/" + linkedPartner.code);
@@ -44,8 +51,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
     <a className={styles.skip} href="#main">Skip to content</a>
     <header className={styles.header}><div className={styles.bar}>
       <div className={styles.brand}><BrandLogo homeHref="/" /><ReferralBrand header /></div>
-      <nav aria-label="Main navigation"><a href="#journeys">Choose your journey</a><a href="/private-vietnam-tours">Private trips</a>
-        <a href={consultationBookingUrl} className={styles.call}>Talk with Trung <ArrowUpRight size={15} aria-hidden="true" /></a></nav>
+      <nav className={styles.desktopNav} aria-label="Main navigation">{navigationLinks}</nav>
+      <MobileMenu>{navigationLinks}</MobileMenu>
     </div></header>
     <main id="main">
       <section className={styles.hero} aria-labelledby="welcome">
