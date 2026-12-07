@@ -77,7 +77,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
       </section>
     </main>
     <footer className={styles.footer}><BrandLogo footer surface="light" homeHref="/" />
-      <nav aria-label="Footer navigation"><a href="/why-vietnam">Why Vietnam?</a><a href="/vietnam-trip-planning">Travel planning guide</a><a href="mailto:trung@cookieparadise.co">Email Trung</a><a href="/privacy">Privacy</a></nav>
+      <nav aria-label="Footer navigation"><a href="/why-vietnam">Why Vietnam?</a><a href="/vietnam-trip-planning">Travel planning guide</a><a href="/vietnam-tour-faq">Tour FAQ</a><a href="mailto:trung@cookieparadise.co">Email Trung</a><a href="/privacy">Privacy</a></nav>
     </footer>
   </div></ReferralProvider>;
 }

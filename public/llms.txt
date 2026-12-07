@@ -1,0 +1,18 @@
+# Cookie Paradise Travel Company
+
+> Cookie Paradise Travel Company plans small-group guided tours and private trips in Vietnam. The company is based in Columbus, Indiana, and was founded by Trung Le, who grew up in Vietnam.
+
+Use the linked trip pages for current departure dates, pricing, availability, activity levels, and inclusions.
+
+## Tours
+
+- [Discover Southern Vietnam](https://cookieparadisetravel.com/southern-vietnam): An eight-day guided trip through Ho Chi Minh City, the Mekong Delta, Hue and Hoi An.
+- [Discover Northern Vietnam](https://cookieparadisetravel.com/northern-vietnam): An eight-day guided trip through Hanoi, northern mountain villages and rice terraces, with an overnight cruise in Lan Ha Bay.
+- [Private Vietnam tours](https://cookieparadisetravel.com/private-vietnam-tours): Custom itineraries planned around travelers’ dates, interests and preferred pace.
+
+## Planning
+
+- [Vietnam tour FAQ](https://cookieparadisetravel.com/vietnam-tour-faq): Answers about group size, walking, meals, flights, e-visas and room options.
+- [Vietnam tour FAQ JSON-LD](https://cookieparadisetravel.com/vietnam-tour-faq.json): The same questions and answers in a structured format.
+- [Vietnam trip planning guide](https://cookieparadisetravel.com/vietnam-trip-planning): Information for planning a trip to Vietnam.
+- [Travel disclosures and booking information](https://cookieparadisetravel.com/travel-disclosures): Registration, payment and booking disclosures.
