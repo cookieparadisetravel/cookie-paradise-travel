@@ -51,7 +51,7 @@ export default async function FitTravelPage() {
         </nav>
         <a className="site-header-call fit-header-plan" href="#fit-plan">Start planning <ArrowRight size={16} aria-hidden="true" /></a>
       </div>
-    <nav className="flex flex-wrap justify-center gap-5 px-5 pb-4 text-sm font-semibold xl:hidden" aria-label="Travel options"><a href="/">Small-group tour</a><a href="/why-vietnam">Why Vietnam?</a><a href="/fit" aria-current="page">Private trips</a></nav>
+    <nav className="flex flex-wrap justify-center gap-5 px-5 pb-4 text-sm font-semibold xl:hidden" aria-label="Travel options"><a href="/#journeys">Small-group tours</a><a href="/why-vietnam">Why Vietnam?</a><a href="/fit" aria-current="page">Private trips</a></nav>
     </header>
 
     <section id="fit-main" className="fit-hero fit-wrap" aria-labelledby="fit-title">
@@ -148,6 +148,6 @@ export default async function FitTravelPage() {
       </div>
     </section>
 
-    <footer className="fit-wrap fit-footer"><div><p className="fit-footer-name">Cookie Paradise Travel Company</p><p>Small-group tours and private trips to Vietnam.</p></div><div><a href="/">Discover Southern Vietnam group trip <ArrowUpRight size={14} aria-hidden="true" /></a><a href="/vietnam-trip-planning#travel-style">Compare group and private trips</a><a href="/privacy">Privacy policy</a><p>© {new Date().getFullYear()} Cookie Paradise Travel Company LLC · Columbus, Indiana</p></div></footer>
+    <footer className="fit-wrap fit-footer"><div><p className="fit-footer-name">Cookie Paradise Travel Company</p><p>Small-group tours and private trips to Vietnam.</p></div><div><a href="/southern-vietnam">Discover Southern Vietnam group trip <ArrowUpRight size={14} aria-hidden="true" /></a><a href="/vietnam-trip-planning#travel-style">Compare group and private trips</a><a href="/privacy">Privacy policy</a><p>© {new Date().getFullYear()} Cookie Paradise Travel Company LLC · Columbus, Indiana</p></div></footer>
   </main></ReferralProvider>;
 }
