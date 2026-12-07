@@ -162,7 +162,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
             <TripSectionLink className="hover:text-[var(--gold)]">Itinerary</TripSectionLink>
             <a className="hover:text-[var(--gold)]" href="#about">Meet Trung</a>
             <a className="hover:text-[var(--gold)]" href="/why-vietnam">Why Vietnam?</a>
-            <a className="hover:text-[var(--gold)]" href="/fit">Private trips</a>
+            <a className="hover:text-[var(--gold)]" href="/private-vietnam-tours">Private trips</a>
           </nav>
           <ConsultationLink compact className="site-header-call" />
         </div>
@@ -170,7 +170,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
           <a className="hover:underline" href="#pricing">Pricing</a>
           <TripSectionLink className="hover:underline">Itinerary</TripSectionLink>
           <a className="hover:underline" href="/why-vietnam">Why Vietnam?</a>
-          <a className="hover:underline" href="/fit">Private trips</a>
+          <a className="hover:underline" href="/private-vietnam-tours">Private trips</a>
         </nav>
       </header>
 
@@ -366,7 +366,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
       <section aria-labelledby="private-travel-title" className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-12">
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div><h2 id="private-travel-title" className="font-serif text-2xl">Prefer your own dates and itinerary?</h2><p className="mt-2 text-base leading-7 text-[var(--muted-ink)]">Plan a private Vietnam trip around your companions, pace and interests.</p></div>
-          <a href="/fit" className="inline-flex min-h-12 shrink-0 items-center gap-2 font-semibold underline underline-offset-4">Explore private trips <ArrowRight className="h-4 w-4" /></a>
+          <a href="/private-vietnam-tours" className="inline-flex min-h-12 shrink-0 items-center gap-2 font-semibold underline underline-offset-4">Explore private trips <ArrowRight className="h-4 w-4" /></a>
         </div>
       </section>
 
@@ -376,7 +376,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
             <BrandLogo footer surface="dark" />
             <p className="mt-3 text-sm">Small-group tours and private trips to Vietnam.</p>
           </div>
-          <div className="text-sm sm:text-right"><p>cookieparadisetravel.com</p><p className="mt-2"><a className="underline hover:text-white" href="mailto:trung@cookieparadise.co">trung@cookieparadise.co</a></p><p className="mt-2"><a className="underline hover:text-white" href="/fit">Private Vietnam trips</a></p><p className="mt-2"><a className="underline hover:text-white" href="/vietnam-trip-planning">Vietnam trip planning guide</a></p><p className="mt-2"><a className="underline hover:text-white" href="/privacy">Privacy Policy</a></p><p className="mt-2">© 2026 Cookie Paradise Travel Company LLC</p></div>
+          <div className="text-sm sm:text-right"><p>cookieparadisetravel.com</p><p className="mt-2"><a className="underline hover:text-white" href="mailto:trung@cookieparadise.co">trung@cookieparadise.co</a></p><p className="mt-2"><a className="underline hover:text-white" href="/private-vietnam-tours">Private Vietnam trips</a></p><p className="mt-2"><a className="underline hover:text-white" href="/vietnam-trip-planning">Vietnam trip planning guide</a></p><p className="mt-2"><a className="underline hover:text-white" href="/privacy">Privacy Policy</a></p><p className="mt-2">© 2026 Cookie Paradise Travel Company LLC</p></div>
         </div>
       </footer>
       <MobileBookBar availability={availabilities.every(item => item?.full) ? { booked: totalGuestCapacity, capacity: totalGuestCapacity, remaining: 0, full: true } : null} />

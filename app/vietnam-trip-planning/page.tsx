@@ -23,7 +23,7 @@ export default function VietnamTripPlanningPage() {
           <nav aria-label="Travel services" className="flex flex-wrap gap-x-6 gap-y-3 text-base font-semibold">
             <a className="underline" href="/">Small-group tours</a>
             <a className="underline" href="/why-vietnam">Why Vietnam?</a>
-            <a className="underline" href="/fit">Private trips</a>
+            <a className="underline" href="/private-vietnam-tours">Private trips</a>
           </nav>
         </div>
       </header>
@@ -54,7 +54,7 @@ export default function VietnamTripPlanningPage() {
               <h3 className="text-xl font-bold">Plan a private trip</h3>
               <p className="mt-3">Choose this if your dates, travel companions or particular interests come first. Plan a custom Vietnam tour for yourself, a couple, family or friends, or ask for help with one hotel, transfer, guide or experience.</p>
               <p className="mt-3">Your proposal sets out the itinerary, guides, support and price, including whether Trung joins as your host.</p>
-              <a href="/fit" className="mt-4 inline-flex items-center gap-2 font-semibold underline">Explore private Vietnam trips <ArrowRight size={18} aria-hidden="true" /></a>
+              <a href="/private-vietnam-tours" className="mt-4 inline-flex items-center gap-2 font-semibold underline">Explore private Vietnam trips <ArrowRight size={18} aria-hidden="true" /></a>
             </div>
           </div>
         </section>
@@ -98,7 +98,7 @@ export default function VietnamTripPlanningPage() {
       <footer className="border-t border-[var(--line)] px-5 py-8 text-base leading-7 sm:px-8">
         <div className="mx-auto max-w-5xl">
           <p className="font-semibold">Cookie Paradise Travel Company LLC · Columbus, Indiana</p>
-          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2"><a className="underline" href="/">Vietnam small-group tours</a><a className="underline" href="/fit">Private Vietnam trips</a><a className="underline" href="mailto:trung@cookieparadise.co">Email Trung</a><a className="underline" href="/privacy">Privacy policy</a></div>
+          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2"><a className="underline" href="/">Vietnam small-group tours</a><a className="underline" href="/private-vietnam-tours">Private Vietnam trips</a><a className="underline" href="mailto:trung@cookieparadise.co">Email Trung</a><a className="underline" href="/privacy">Privacy policy</a></div>
         </div>
       </footer>
     </div>
