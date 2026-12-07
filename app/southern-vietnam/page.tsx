@@ -1,3 +1,4 @@
+import { SouthernHeroPhoto } from "../components/southern-hero-photo";
 import { SouthernRouteMap } from "../components/southern-route-map";
 import {
   ArrowRight, ChevronDown, Plane, Users, Utensils,
@@ -11,7 +12,7 @@ import { getPublicTripAvailability } from "@/lib/public-trip-availability";
 import { vietnamDepartures, departureDateSummary, formatUsd, summerMealSummary, totalGuestCapacity } from "@/lib/trip-availability";
 import { DepartureOptions } from "../components/departure-options";
 import { TripBudget } from "../components/trip-budget";
-import { JourneyPhoto } from "../components/journey-photo";
+import { JourneyPhoto, photographs } from "../components/journey-photo";
 import { DestinationSlideshow } from "../components/destination-slideshow";
 import { LegacyJourneyCleanup, TripSectionLink } from "../components/trip-section-link";
 import { ConsultationLink } from "../components/consultation-link";
@@ -26,6 +27,8 @@ export const metadata = publicPageMetadata({
   title: "Discover Southern Vietnam | Day-by-Day Itinerary & Pricing",
   description: "Explore Vietnam on a hosted small-group tour or plan a private trip with Trung Le. Discover Ho Chi Minh City, the Mekong Delta, Hue and Hoi An.",
   path: "/southern-vietnam",
+  image: "/travel/hoi-an-lanterns-1280.webp",
+  imageAlt: photographs.lanterns.alt,
 });
 
 const itinerary = [
@@ -58,7 +61,7 @@ const detailedItinerary = [
   {
     day: "02", title: "The many sides of Ho Chi Minh City", meals: "Meals: Breakfast, Dinner",
     events: [
-      ["6:30–9:30 AM", "Morning in Ho Chi Minh City", "Tao Dan Park and its bird café, a century-old private house and temple, a local breakfast and a neighborhood wet market."],
+      ["6:30–9:30 AM", "Morning in Ho Chi Minh City", "Tao Dan Park and its bird cafe, a century-old private house and temple, a local breakfast and a neighborhood wet market."],
       ["1:00–5:00 PM", "Central Ho Chi Minh City", "City Hall, Dong Khoi Street, the Continental Hotel, Opera House, Central Post Office, the former CIA building, 30 April Park, Reunification Palace and Ben Thanh Market."],
       ["6:30–10:30 PM", "Ho Chi Minh City after dark", "Travel by vintage Jeep for local food stops, the flower market and street snacks, finishing with a rooftop drink."],
     ],
@@ -75,7 +78,7 @@ const detailedItinerary = [
       ["Morning", "Airport transfer", "Transfer from the hotel to Tan Son Nhat International Airport (SGN)."],
       ["Late morning", "Flight to Hue", "Fly from Ho Chi Minh City (SGN) to Phu Bai International Airport (HUI), serving Hue. This domestic flight is included in your tour."],
       ["2:30–6:00 PM", "Imperial Hue", "Explore the Imperial Citadel and restored Kien Trung Palace, followed by Thien Mu Pagoda."],
-      ["About 5:00 PM", "Perfume River sunset", "Board a private river cruise with a cocktail and canapés."],
+      ["About 5:00 PM", "Perfume River sunset", "Board a private river cruise with a cocktail and canapes."],
     ],
   },
   {
@@ -172,14 +175,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
       </header>
 
         <div className="destination-hero relative isolate flex min-h-[520px] items-center justify-center overflow-hidden px-5 py-24 text-center text-white sm:min-h-[660px]">
-          <img src="/travel/hue-citadel-1800.webp" srcSet="/travel/hue-citadel-640.webp 640w, /travel/hue-citadel-1280.webp 1280w, /travel/hue-citadel-1800.webp 1800w" sizes="100vw" width={1800} height={1200} alt="The Imperial Citadel in Hue beneath a blue sky" fetchPriority="high" className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
+          <SouthernHeroPhoto />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,0,0,.04),rgba(0,0,0,.22)_55%,rgba(0,0,0,.12))]" />
           <div className="hero-essential-copy">
             <p className="mb-5 text-sm font-semibold uppercase tracking-[.14em] [text-shadow:0_2px_8px_rgba(0,0,0,.9)]">Small-group Vietnam tour</p>
           <h1 className="max-w-4xl font-serif text-[clamp(2.8rem,7vw,6.5rem)] font-normal leading-[1.08] tracking-[-.025em] [text-shadow:0_2px_16px_rgba(0,0,0,.65)]">Discover<br />Southern Vietnam</h1>
             <p className="mt-6 text-base font-semibold leading-7 sm:text-xl [text-shadow:0_2px_8px_rgba(0,0,0,.9)]">Summer &amp; December 2027 · 8 days · 4–8 guests</p>
           </div>
-          <span className="absolute bottom-5 right-6 text-xs text-white [text-shadow:0_1px_5px_black]">Imperial Hue, Vietnam</span>
+          <a href={photographs.lanterns.source} target="_blank" rel="noopener noreferrer" className="absolute bottom-4 right-5 rounded bg-black/60 px-2 py-1 text-xs text-white underline underline-offset-2">Hoi An · Photo by Kyle Thacker</a>
         </div>
         <div className="mx-auto max-w-4xl px-5 py-12 text-center sm:px-8 sm:py-16">
           <div className="hero-trip-details">

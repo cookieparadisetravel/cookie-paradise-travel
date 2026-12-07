@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element, @next/next/no-html-link-for-pages -- Local responsive images and native navigation match this site's production routing. */
 import { CalendarDays, Users, Check, ChevronDown } from "lucide-react";
+import { photographs } from "./journey-photo";
 import { BrandLogo } from "./brand-logo";
 import { TripGuideForm } from "./trip-guide-form";
 import { BookingDialog } from "./booking-dialog";
@@ -37,8 +38,7 @@ const otherDatesAnswer = "Yes. The same Southern Vietnam itinerary also departs 
 const hostAnswer = "Your trip is personally hosted by an experienced tour leader, with English-speaking local guides. Trung helps you plan and prepare from Columbus, Indiana.";
 
 const campaignPhotos = {
-  "lantern-workshop": { alt: "Illustration of two older couples making silk lanterns with a Vietnamese instructor", height: 1067, caption: "Make something to bring home.", credit: <>AI-generated illustration</> },
-  "mekong-sampans": { alt: "Sampans carrying people along a palm-lined canal in the Mekong Delta", height: 853, caption: "See the Mekong from the water.", credit: <><a href="https://commons.wikimedia.org/wiki/File:Canal_in_Mekong_Delta_-_My_Tho_-_Vietnam_(15912635245).jpg">Esin Üstün</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · resized</> },
+  "mekong-sampans": { alt: "Sampans carrying people along a palm-lined canal in the Mekong Delta", height: 853, caption: "See the Mekong from the water.", credit: <><a href="https://commons.wikimedia.org/wiki/File:Canal_in_Mekong_Delta_-_My_Tho_-_Vietnam_(15912635245).jpg">Esin Ustun</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · resized</> },
   "vietnamese-meal": { alt: "Vietnamese fish, rice noodles, fresh herbs and dipping sauce served together", height: 854, caption: "Every meal, taken care of.", credit: <><a href="https://www.pexels.com/photo/2318966/">Quang Nguyen Vinh / Pexels</a></> },
   "twin-room": { alt: "A warmly furnished twin hotel room with two beds and a garden view", height: 854, caption: "A place to unwind.", credit: <><a href="https://www.pexels.com/photo/beds-inside-a-hotel-room-14025023/">Quang Nguyen Vinh / Pexels</a> · Illustrative room</> },
   "evening-lanterns": { alt: "Colorful lanterns glowing above a street in Vietnam at dusk", height: 1920, caption: "Evenings worth looking forward to.", credit: <><a href="https://unsplash.com/photos/IeCSFQLc-Fs">Kyle Thacker / Unsplash</a></> },
@@ -54,7 +54,7 @@ function CampaignPhoto({ photo, className = "", sizes = "(min-width: 1001px) 560
 
 export function DecemberLandingPage({ campaign }: { campaign: DecemberCampaign }) {
   const gift = campaign === "gift_for_parents";
-  const hero = gift ? "gift-hoi-an" : "winter-coffee";
+  const hero = gift ? photographs.street : photographs.hue;
   const callLabel = gift ? "Talk through a gift trip" : "Talk with Trung";
   const emailHref = `mailto:trung@cookieparadise.co?subject=${encodeURIComponent(gift ? "A Vietnam trip for my parents, December 27, 2027" : "Winter Vietnam trip, December 27, 2027")}`;
   const questions = gift ? [
@@ -96,7 +96,7 @@ export function DecemberLandingPage({ campaign }: { campaign: DecemberCampaign }
         <p className="december-note">Free itinerary. No obligation to book.</p>
       </div>
       <figure className="december-hero-image">
-        <img src={`/campaigns/${hero}-1536.webp`} srcSet={`/campaigns/${hero}-640.webp 640w, /campaigns/${hero}-1280.webp 1280w, /campaigns/${hero}-1536.webp 1536w`} sizes="(min-width: 1000px) 54vw, 100vw" width={1536} height={1024} fetchPriority="high" alt={gift ? "Illustrative scene of a couple sharing a joyful evening beside the lanterns of Hoi An" : "Illustrative scene of travelers enjoying iced coffee and conversation at a Vietnamese café"} />
+        <img src={`/travel/${hero.file}-1280.webp`} srcSet={`/travel/${hero.file}-640.webp 640w, /travel/${hero.file}-1280.webp 1280w, /travel/${hero.file}-1800.webp 1800w`} sizes="(min-width: 1000px) 54vw, 100vw" width={hero.width} height={hero.height} fetchPriority="high" alt={hero.alt} />
       </figure>
     </section>
 
@@ -124,7 +124,7 @@ export function DecemberLandingPage({ campaign }: { campaign: DecemberCampaign }
         <h2 id="story-title">{gift
           ? <>Give them an experience<br /><em>to look forward to.</em></>
           : <>Eight guests,<br /><em>not a bus.</em></>}</h2>
-        <CampaignPhoto photo={gift ? "lantern-workshop" : "mekong-sampans"} className="december-story-photo" />
+        <CampaignPhoto photo="mekong-sampans" className="december-story-photo" />
       </div>
       <div className="december-story-body">
         {gift ? <>
