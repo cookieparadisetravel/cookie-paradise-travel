@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export const metadata = publicPageMetadata({
   title: "Private Vietnam Trips & Custom Tours | Cookie Paradise Travel",
   description: "Spend less time planning your private Vietnam trip. Trung Le can design your itinerary and book flights, hotels, private guides and transfers.",
-  path: "/fit",
+  path: "/private-vietnam-tours",
   image: "/travel/fit-mu-cang-chai-1800.webp",
   imageAlt: "Golden rice terraces in the morning mist in Mu Cang Chai, Vietnam",
 });
@@ -32,7 +32,7 @@ export default async function FitTravelPage() {
     "Approximate dates or travel window:", "How many travelers:", "Places or experiences I am interested in:",
     "Approximate trip length:", "What I would like help with (one arrangement or the whole trip):", "Comfort preferences and budget (if known):", "",
     ...(partner ? [`Referred by: ${partner.name} (${partner.code})`, ""] : []),
-    "Sent from the private Vietnam travel page: https://cookieparadisetravel.com/fit",
+    "Sent from the private Vietnam travel page: https://cookieparadisetravel.com/private-vietnam-tours",
   ].join("\r\n");
   const emailHref = `mailto:trung@cookieparadise.co?subject=${encodeURIComponent("Let's plan a private Vietnam trip")}&body=${encodeURIComponent(emailBody)}`;
 
@@ -51,7 +51,7 @@ export default async function FitTravelPage() {
         </nav>
         <a className="site-header-call fit-header-plan" href="#fit-plan">Start planning <ArrowRight size={16} aria-hidden="true" /></a>
       </div>
-    <nav className="flex flex-wrap justify-center gap-5 px-5 pb-4 text-sm font-semibold xl:hidden" aria-label="Travel options"><a href="/#journeys">Small-group tours</a><a href="/why-vietnam">Why Vietnam?</a><a href="/fit" aria-current="page">Private trips</a></nav>
+    <nav className="flex flex-wrap justify-center gap-5 px-5 pb-4 text-sm font-semibold xl:hidden" aria-label="Travel options"><a href="/#journeys">Small-group tours</a><a href="/why-vietnam">Why Vietnam?</a><a href="/private-vietnam-tours" aria-current="page">Private trips</a></nav>
     </header>
 
     <section id="fit-main" className="fit-hero fit-wrap" aria-labelledby="fit-title">
