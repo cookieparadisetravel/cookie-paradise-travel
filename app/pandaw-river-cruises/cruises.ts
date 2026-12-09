@@ -17,6 +17,9 @@ type Cruise = {
   fare: number;
   description: string;
   photoAlt: string;
+  photoFile?: string;
+  photoAspectRatio?: number;
+  photoPosition?: string;
   photoWidths?: readonly number[];
   highlights: readonly string[];
   mapCaption: string;
@@ -68,7 +71,10 @@ export const cruises: readonly Cruise[] = [
   },
   {
     id: "full-mekong",
-    photoAlt: "A Pandaw chef preparing food on deck along the Upper Mekong",
+    photoAlt: "A row of stone guardian statues at Angkor in Cambodia",
+    photoFile: "full-mekong-angkor-guardians",
+    photoAspectRatio: 4 / 3,
+    photoPosition: "left 15%",
     title: "The Full Mekong, Four Country Combo Cruise",
     category: "Combination cruises",
     nights: [18, 21],
@@ -82,7 +88,9 @@ export const cruises: readonly Cruise[] = [
   },
   {
     id: "land-river",
-    photoAlt: "The towers of Angkor Wat reflected in a pond near Siem Reap",
+    photoAlt: "Two Buddhist monks in saffron robes in a stone doorway at Angkor",
+    photoFile: "land-river-angkor-monks",
+    photoPosition: "center top",
     title: "Classic Vietnam & Cambodia Tour",
     category: "Land & river tours",
     nights: [11],
