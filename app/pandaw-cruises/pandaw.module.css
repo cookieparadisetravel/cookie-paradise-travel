@@ -12,7 +12,7 @@
 .header nav { display: flex; gap: clamp(1rem, 2.3vw, 2rem); font-size: .94rem; font-weight: 700; }
 .header nav a:hover, .footer a:hover { text-decoration: underline; }
 .brands { display: flex; align-items: center; gap: clamp(.8rem, 2vw, 1.6rem); }
-.brands > a { padding-right: clamp(.8rem, 2vw, 1.6rem); border-right: 1px solid var(--line); }
+.brands > :global(.brand-signature) { padding-right: clamp(.8rem, 2vw, 1.6rem); border-right: 1px solid var(--line); }
 .pandawLogo { width: clamp(6rem, 13vw, 9rem); height: auto; }
 
 .hero { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); max-width: 100rem; margin-inline: auto; }

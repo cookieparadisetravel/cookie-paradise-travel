@@ -1,3 +1,4 @@
+import { TravelMobileHeader } from "../components/travel-mobile-header";
 import { SouthernHeroPhoto } from "../components/southern-hero-photo";
 import { SouthernRouteMap } from "../components/southern-route-map";
 import {
@@ -16,6 +17,7 @@ import { JourneyPhoto, photographs } from "../components/journey-photo";
 import { DestinationSlideshow } from "../components/destination-slideshow";
 import { LegacyJourneyCleanup, TripSectionLink } from "../components/trip-section-link";
 import { ConsultationLink } from "../components/consultation-link";
+import { consultationBookingUrl } from "@/lib/consultation";
 import { BrandLogo } from "../components/brand-logo";
 import { TripGuideForm } from "../components/trip-guide-form";
 import { tripGuideUrl } from "@/lib/trip-guide";
@@ -147,8 +149,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
     <ReferralProvider partner={partner}>
     <LegacyJourneyCleanup />
     <main className="bright-home min-h-screen overflow-x-hidden bg-[var(--sand)] text-[var(--ink)]">
+      <TravelMobileHeader partnerBrand={partner && <ReferralBrand header />} action={<a href={consultationBookingUrl} target="_blank" rel="noopener noreferrer">Book a free call</a>}>
+        <a href="#pricing">Pricing &amp; budget</a>
+        <a href="#included">What’s included</a>
+        <a href="#itinerary">Itinerary</a>
+        <a href="#about">Meet Trung</a>
+        <a href="/why-vietnam">Why Vietnam?</a>
+        <a href="/private-vietnam-tours">Private trips</a>
+      </TravelMobileHeader>
       <section id="top" className="overflow-hidden bg-[#faf8f3] text-[var(--ink)]">
-      <header className="relative z-20 border-b border-black/10 bg-[#faf8f3] text-[var(--ink)]">
+      <header className="travel-desktop-header relative z-20 border-b border-black/10 bg-[#faf8f3] text-[var(--ink)]">
         <div className="site-header-bar mx-auto flex min-h-20 max-w-[96rem] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
           <div className="site-header-brand flex items-center gap-3">
             <span className="site-header-home flex min-w-0 flex-col items-start gap-2">

@@ -1,3 +1,4 @@
+import { TravelMobileHeader } from "../components/travel-mobile-header";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, Plus } from "lucide-react";
 import { consultationBookingUrl } from "@/lib/consultation";
@@ -60,18 +61,23 @@ const dollars = new Intl.NumberFormat("en-US", {
   style: "currency", currency: "USD", trailingZeroDisplay: "stripIfInteger",
 });
 
+const navigationLinks = <>
+  <a href="#history">Wartime history</a>
+  <a href="#itinerary">Itinerary</a>
+  <a href="#inclusions">Price &amp; inclusions</a>
+</>;
+
 export default function VietnamNorthToSouthPage() {
   return (
     <div className={styles.page}>
       <a className={styles.skip} href="#trip-main">Skip to content</a>
-      <header className={styles.header}>
+      <TravelMobileHeader action={<a href="#contact">Talk with Trung <ArrowUpRight aria-hidden="true" size={16} /></a>}>
+        {navigationLinks}
+      </TravelMobileHeader>
+      <header className={`${styles.header} travel-desktop-header`}>
         <div className={styles.headerInner}>
-          <BrandLogo homeHref="/" />
-          <nav aria-label="Trip navigation">
-            <a href="#history">Wartime history</a>
-            <a href="#itinerary">Itinerary</a>
-            <a href="#inclusions">Price &amp; inclusions</a>
-          </nav>
+          <BrandLogo tagline homeHref="/" />
+          <nav aria-label="Trip navigation">{navigationLinks}</nav>
           <a className={styles.headerContact} href="#contact">Talk with Trung <ArrowUpRight aria-hidden="true" size={16} /></a>
         </div>
       </header>

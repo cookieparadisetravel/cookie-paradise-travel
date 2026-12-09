@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- Native navigation matches the existing production site. */
 /* eslint-disable @next/next/no-img-element -- Local responsive WebP photographs. */
+import { TravelMobileHeader } from "../components/travel-mobile-header";
 import { cookies } from "next/headers";
 import { BrandLogo } from "../components/brand-logo";
 import { NorthernRouteMap } from "../components/northern-route-map";
@@ -125,12 +126,16 @@ export default async function NorthernVietnamPage() {
   ].join("\r\n");
   const emailHref = `mailto:trung@cookieparadise.co?subject=${encodeURIComponent("Discover Northern Vietnam — September 2027")}&body=${encodeURIComponent(emailBody)}`;
 
+  const navigationLinks = <><a href="#journey">Itinerary</a><a href="#price">Price &amp; meals</a><a href="#before-you-go">Trip pace</a></>;
   return <ReferralProvider partner={partner}><main className="north-page">
     <a className="north-skip" href="#north-main">Skip to content</a>
-    <header className="north-header">
+    <TravelMobileHeader partnerBrand={partner && <ReferralBrand header />} action={<a href="#ask-trung">Talk with Trung</a>}>
+      {navigationLinks}
+    </TravelMobileHeader>
+    <header className="north-header travel-desktop-header">
       <div className="north-wrap north-header-inner">
         <div className="north-brand"><BrandLogo surface="light" tagline homeHref="/" /><ReferralBrand header /></div>
-        <nav aria-label="Northern Vietnam navigation"><a href="#journey">Itinerary</a><a href="#price">Price &amp; meals</a><a href="#before-you-go">Trip pace</a><a className="north-button north-button-outline" href="#ask-trung">Talk with Trung</a></nav>
+        <nav aria-label="Northern Vietnam navigation">{navigationLinks}<a className="north-button north-button-outline" href="#ask-trung">Talk with Trung</a></nav>
       </div>
     </header>
 

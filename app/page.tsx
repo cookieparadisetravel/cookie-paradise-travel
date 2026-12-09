@@ -7,7 +7,7 @@ import { publicPageMetadata } from "@/lib/public-page-metadata";
 import { getSalonPartner, REFERRAL_COOKIE } from "@/lib/salon-referrals";
 import { BrandLogo } from "./components/brand-logo";
 import { photographs } from "./components/journey-photo";
-import { MobileMenu } from "./components/mobile-menu";
+import { TravelMobileHeader } from "./components/travel-mobile-header";
 import { LegacyTourLinks } from "./components/legacy-tour-links";
 import { ReferralBrand, ReferralProvider } from "./components/referral-brand";
 import styles from "./home.module.css";
@@ -40,8 +40,8 @@ const navigationLinks = <>
   <a href="#journeys">Choose your journey</a>
   <a href="/private-vietnam-tours">Private trips</a>
   <a href="/pandaw-cruises">Pandaw cruises</a>
-  <a href={consultationBookingUrl} className={styles.call}>Talk with Trung <ArrowUpRight size={15} aria-hidden="true" /></a>
 </>;
+const contactLink = <a href={consultationBookingUrl} className={styles.call}>Talk with Trung <ArrowUpRight size={15} aria-hidden="true" /></a>;
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ ref?: string }> }) {
   const linkedPartner = getSalonPartner((await searchParams).ref);
@@ -51,10 +51,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
   return <ReferralProvider partner={partner}><div className={styles.home}>
     <LegacyTourLinks />
     <a className={styles.skip} href="#main">Skip to content</a>
-    <header className={styles.header}><div className={styles.bar}>
-      <div className={styles.brand}><BrandLogo homeHref="/" /><ReferralBrand header /></div>
-      <nav className={styles.desktopNav} aria-label="Main navigation">{navigationLinks}</nav>
-      <MobileMenu>{navigationLinks}</MobileMenu>
+    <TravelMobileHeader partnerBrand={partner && <ReferralBrand header />} action={contactLink}>{navigationLinks}</TravelMobileHeader>
+    <header className={`${styles.header} travel-desktop-header`}><div className={styles.bar}>
+      <div className={styles.brand}><BrandLogo tagline homeHref="/" /><ReferralBrand header /></div>
+      <nav className={styles.desktopNav} aria-label="Main navigation">{navigationLinks}{contactLink}</nav>
     </div></header>
     <main id="main">
       <section className={styles.hero} aria-labelledby="welcome">

@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages, @next/next/no-img-element -- Match native public-site navigation and responsive editorial imagery. */
+import { TravelMobileHeader } from "../components/travel-mobile-header";
 import { publicPageMetadata } from "@/lib/public-page-metadata";
 import { BrandLogo } from "../components/brand-logo";
 import { BusinessBrief } from "./business-brief";
@@ -34,12 +35,19 @@ function Reference({ href, children }: { href: string; children: React.ReactNode
   return <a href={href} target="_blank" rel="noopener noreferrer">{children}<span className="sr-only"> (mở trong thẻ mới)</span></a>;
 }
 
+const navigationLinks = <>
+  <a href="/why-vietnam">Du lịch Việt Nam</a>
+  <a href="/khao-sat-thi-truong-my" aria-current="page">Khảo sát thị trường Mỹ</a>
+  <a href="#trao-doi">Trao đổi với Trung</a>
+</>;
+
 export default function UsBusinessTravelPage() {
   return <main lang="vi" className="us-business-page">
     <a className="us-skip" href="#us-content">Đến nội dung chính</a>
-    <header className="us-header"><div className="us-wrap us-header-inner">
-      <a href="/" aria-label="Trang chủ Cookie Paradise Travel Company"><BrandLogo /></a>
-      <nav aria-label="Điều hướng"><a href="/why-vietnam">Du lịch Việt Nam</a><a href="/khao-sat-thi-truong-my" aria-current="page">Khảo sát thị trường Mỹ</a><a href="#trao-doi">Trao đổi với Trung</a></nav>
+    <TravelMobileHeader label="Điều hướng">{navigationLinks}</TravelMobileHeader>
+    <header className="us-header travel-desktop-header"><div className="us-wrap us-header-inner">
+      <BrandLogo homeHref="/" tagline />
+      <nav aria-label="Điều hướng">{navigationLinks}</nav>
     </div></header>
 
     <section id="us-content" className="us-wrap us-hero">

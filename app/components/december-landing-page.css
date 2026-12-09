@@ -5,8 +5,8 @@
 .december-landing h3{font-size:1.6rem;margin:0 0 .8rem}
 .december-landing em{color:#815029;font-weight:400}
 .december-landing p{margin:0 0 1.1rem}
-.december-landing a:not(.december-button):not(.december-skip){text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
-.december-landing a:hover{color:#815029}
+.december-landing a:not(.december-button,.december-skip,[data-travel-mobile-header] a){text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.december-landing a:hover:not([data-travel-mobile-header] a){color:#815029}
 .december-landing :focus-visible{outline:3px solid #995a16;outline-offset:5px}
 .december-landing [id]{scroll-margin-top:2rem}
 .december-header{max-width:1440px;margin:auto;padding:1.4rem 3.5rem;display:flex;align-items:center;justify-content:space-between;gap:2rem;border-bottom:1px solid #dfd4c6}

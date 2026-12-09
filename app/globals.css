@@ -47,22 +47,26 @@ a { text-underline-offset: 4px; }
 
 .company-logo { display: block; width: 14rem; max-width: 100%; height: auto; flex-shrink: 0; }
 .company-logo--footer { width: 18rem; }
-/* A centered brand signature, sized to the wordmark instead of a body-copy column. */
-.brand-signature { display: block; width: 14rem; max-width: 100%; }
+/* Keep the tagline next to the wordmark on both light and dark headers. */
+.brand-signature {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center; gap: .65rem; width: 14rem; max-width: 100%;
+}
 .brand-signature .company-logo { width: 100%; }
 .brand-signature__tagline {
-  display: block; margin-top: .7rem; padding-top: .55rem;
-  border-top: 1px solid rgb(247 182 88 / 35%);
-  color: #f4ddbd; text-align: center;
+  display: block; padding-inline-start: .65rem;
+  border-inline-start: 1px solid rgb(247 182 88 / 35%);
+  color: #f4ddbd;
   font-family: "Playfair Display", Georgia, "Times New Roman", serif;
-  font-size: 1.125rem; font-style: italic; font-weight: 400;
-  line-height: 1.4; letter-spacing: .01em; white-space: normal; text-wrap: balance;
+  font-size: .9375rem; font-style: italic; font-weight: 400;
+  line-height: 1.24; text-wrap: balance;
 }
-.brand-signature--light .brand-signature__tagline { color: var(--ink); border-color: var(--line); }
+.brand-signature--light .brand-signature__tagline { color: var(--ink); border-color: #b8bfb3; }
+@media (max-width: 759px) {
+  .travel-desktop-header { display: none !important; }
+}
 @media (max-width: 639px) {
   .company-logo { width: 9rem; }
-  .brand-signature { width: 9rem; }
-  .brand-signature__tagline { font-size: 1rem; margin-top: .6rem; padding-top: .45rem; }
   .company-logo--footer { width: 18rem; }
 }
 /* Reserve the desktop call button's column so it cannot wrap below the logo. */
@@ -75,25 +79,7 @@ a { text-underline-offset: 4px; }
 .site-header-logo { height: auto; width: 8rem; flex-shrink: 0; }
 @media (min-width: 640px) { .site-header-logo { height: 1.75rem; width: auto; } }
 @media (min-width: 1024px) { .site-header-logo { height: 2rem; } }
-@media (max-width: 639px) {
-  .site-header-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1.5rem; padding: 1rem; }
-  .site-header-brand { display: contents; }
-  .site-header-home { grid-column: 1; grid-row: 1; justify-self: start; flex-direction: column; align-items: center; gap: .5rem; }
-  .bright-home .site-header-home { grid-column: 1 / -1; }
-  .bright-home .site-header-home .brand-signature {
-    display: flex; width: auto; align-items: center; gap: clamp(.65rem, 3vw, 1rem);
-  }
-  .bright-home .site-header-home .company-logo { width: clamp(7rem, 36vw, 9rem); }
-  .bright-home .site-header-home .brand-signature__tagline {
-    margin: 0; padding: 0 0 0 clamp(.65rem, 3vw, 1rem); max-width: 9rem;
-    border-top: 0; border-left: 1px solid #b6a58d; text-align: left; line-height: 1.25;
-  }
-  .bright-home .site-header-brand > div { grid-column: 1 / -1; grid-row: 2; justify-self: start; padding-left: 0; border: 0; }
-  .site-header-descriptor { border-left: 0; padding-left: 0; font-size: .5625rem; line-height: .75rem; }
-  .site-header-descriptor br { display: none; }
-  .site-header-call { display: none; }
-  .site-header-brand > div { grid-column: 2; grid-row: 1; justify-self: end; border-left: 1px solid rgb(255 255 255 / 30%); padding-left: 1.25rem; }
-}
+
 
 /* Editorial photography: fixed, intentional placements keep the reading order stable. */
 .journey-photo { margin: 0; min-width: 0; }
