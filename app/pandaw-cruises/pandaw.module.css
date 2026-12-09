@@ -89,18 +89,23 @@
 @media (max-width: 900px) {
   .hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .heroCopy { padding-inline: 1.5rem; }
+  .heroPhoto img { object-position: 55% center; }
   .card { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
   .cardImage { grid-row: span 2; }
   .cardAction { border-left: 0; border-top: 1px solid var(--line); display: flex; align-items: center; flex-wrap: wrap; }
+}
+@media (max-width: 800px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .heroPhoto { min-height: 0; aspect-ratio: 3 / 2; }
+  .heroPhoto img { object-position: center; }
 }
 @media (max-width: 680px) {
   .wrap { width: calc(100% - 2rem); }
   .headerInner { flex-direction: column; justify-content: center; gap: .7rem; }
   .header nav { justify-content: center; flex-wrap: wrap; gap: .3rem 1rem; font-size: .85rem; }
-  .hero, .requestInner { grid-template-columns: minmax(0, 1fr); }
+  .requestInner { grid-template-columns: minmax(0, 1fr); }
   .heroCopy { padding: 2rem 1rem; }
   .hero h1 { font-size: clamp(2.65rem, 11vw, 4rem); }
-  .heroPhoto { min-height: 0; aspect-ratio: 3 / 2; }
   .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: .8rem; gap: .6rem; }
   .filters > label:first-child { grid-column: 1 / -1; }
   .card { grid-template-columns: minmax(0, 1fr); }
