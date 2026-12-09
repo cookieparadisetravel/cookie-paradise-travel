@@ -66,11 +66,12 @@ export function PandawGallery() {
       id="pandaw-gallery"
       className={styles.gallery}
       aria-roledescription="carousel"
-      aria-label="Pandaw cruise photo gallery"
+      aria-labelledby="pandaw-gallery-title"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocusCapture={event => { if (event.target.matches(":focus-visible")) setPlaying(false); }}
     >
+      <h2 id="pandaw-gallery-title" className={styles.title}>Pandaw photo gallery</h2>
       <div className={styles.groups} role="group" aria-label="Gallery sections">
         {groupLinks.map(group => (
           <button key={group.name} type="button" onClick={() => select(group.first)} aria-current={photo.group === group.name ? "true" : undefined}>

@@ -7,6 +7,7 @@ import { ArrowRight, ChevronDown, Clock3, MapPin, Search } from "lucide-react";
 import { categories, cruises, cruiseDuration } from "./cruises";
 import { itineraries } from "./itineraries";
 import { BookingRequestForm } from "./booking-request-form";
+import { PandawGallery } from "./pandaw-gallery";
 import styles from "./pandaw.module.css";
 
 const durationOptions = [
@@ -133,6 +134,8 @@ export function CruiseCatalog() {
         </div>
         <p className={styles.fareNote}>Pandaw’s published starting fares in USD are for reference. Routes, cabins, availability, and fares vary by sailing. Trung will confirm the current details with you.</p>
       </section>
+
+      <PandawGallery />
 
       <section id="request-booking" className={styles.requestSection} aria-labelledby="request-title">
         <div className={`${styles.wrap} ${styles.requestInner}`}>
