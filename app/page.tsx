@@ -38,6 +38,7 @@ const journeys = [
 const navigationLinks = <>
   <a href="#journeys">Choose your journey</a>
   <a href="/private-vietnam-tours">Private trips</a>
+  <a href="/pandaw-cruises">Pandaw cruises</a>
   <a href={consultationBookingUrl} className={styles.call}>Talk with Trung <ArrowUpRight size={15} aria-hidden="true" /></a>
 </>;
 
