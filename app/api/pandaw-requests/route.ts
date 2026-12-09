@@ -3,7 +3,7 @@ import { z } from "zod";
 import { boundedBody, sameOrigin } from "@/lib/lead-request";
 import { sendPandawRequestEmail } from "@/lib/mailersend-transactional";
 import { leadPhonePattern } from "@/lib/trip-guide";
-import { cruises, pandawRequestAction } from "../../pandaw-cruises/cruises";
+import { cruises, pandawRequestAction } from "../../pandaw-river-cruises/cruises";
 
 const requestSchema = z.object({
   cruise: z.string().max(60),

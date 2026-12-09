@@ -1,4 +1,4 @@
-export const pandawPath = "/pandaw-cruises";
+export const pandawPath = "/pandaw-river-cruises";
 export const pandawAwardsPath = `${pandawPath}/awards`;
 export const pandawRequestAction = "pandaw_request";
 

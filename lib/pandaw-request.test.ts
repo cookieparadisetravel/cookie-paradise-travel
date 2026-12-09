@@ -4,7 +4,7 @@ import { z } from "zod";
 import { loadModule } from "../test-support/lead-fixture.ts";
 import { boundedBody, sameOrigin } from "./lead-request.ts";
 import { leadPhonePattern } from "./trip-guide.ts";
-import { cruises, pandawRequestAction } from "../app/pandaw-cruises/cruises.ts";
+import { cruises, pandawRequestAction } from "../app/pandaw-river-cruises/cruises.ts";
 
 test("Pandaw requests validate the cruise and visitor verification before emailing Trung", async context => {
   const hostname = "cookieparadisetravel.com";
@@ -32,7 +32,7 @@ test("Pandaw requests validate the cruise and visitor verification before emaili
       },
     },
     "@/lib/trip-guide": { leadPhonePattern },
-    "../../pandaw-cruises/cruises": { cruises, pandawRequestAction },
+    "../../pandaw-river-cruises/cruises": { cruises, pandawRequestAction },
   });
 
   let validVerification = false, acceptEmail = true;

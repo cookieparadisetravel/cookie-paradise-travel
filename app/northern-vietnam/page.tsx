@@ -158,7 +158,7 @@ export default async function NorthernVietnamPage() {
     </div></section>
 
     <section className="north-wrap north-section north-intro" aria-labelledby="north-intro-title">
-      <div><p className="north-kicker">From city streets to mountain paths</p><h2 id="north-intro-title">See the north<br /><em>at ground level.</em></h2></div>
+      <div><p className="north-kicker">From city streets to mountain paths</p><h2 id="north-intro-title">See the north<br />{" "}<em>at ground level.</em></h2></div>
       <div><p className="north-lead">Sip egg coffee in Hanoi. Roll tea leaves with a Muong family. Follow the paths through Mu Cang Chai’s rice terraces, then share lunch and try batik in a Hmong home.</p><p>This eight-day journey pairs hands-on cultural visits with time outdoors, finishing with a night on Lan Ha Bay. Your hotels, local guide, transport and scheduled experiences are arranged, with free evenings along the way.</p><p className="north-route">Hanoi · Long Coc · Nghia Lo · Tu Le · Mu Cang Chai · Lan Ha Bay</p></div>
     </section>
 

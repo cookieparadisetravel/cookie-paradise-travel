@@ -11,6 +11,7 @@ import { TravelMobileHeader } from "./components/travel-mobile-header";
 import { LegacyTourLinks } from "./components/legacy-tour-links";
 import { ReferralBrand, ReferralProvider } from "./components/referral-brand";
 import styles from "./home.module.css";
+import { pandawPath } from "./pandaw-river-cruises/cruises";
 import { trip as northToSouth } from "./vietnam-north-to-south/itinerary";
 
 export const dynamic = "force-dynamic";
@@ -39,7 +40,7 @@ const journeys = [
 const navigationLinks = <>
   <a href="#journeys">Choose your journey</a>
   <a href="/private-vietnam-tours">Private trips</a>
-  <a href="/pandaw-cruises">Pandaw river cruises</a>
+  <a href={pandawPath}>Pandaw river cruises</a>
 </>;
 const contactLink = <a href={consultationBookingUrl} className={styles.call}>Talk with Trung <ArrowUpRight size={15} aria-hidden="true" /></a>;
 
