@@ -1,0 +1,19 @@
+.intro { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 5vw, 5rem); align-items: center; padding-block: clamp(2.3rem, 5vw, 5rem); }
+.introCopy h1 { font-size: clamp(2.6rem, 5.15vw, 5rem); letter-spacing: -.05em; margin: 1.2rem 0; }
+.introCopy p { max-width: 34rem; color: var(--muted-ink); line-height: 1.65; font-size: 1.05rem; margin-block: .65rem; }
+.intro figure { overflow: hidden; margin: 0; background: #e9d8c4; border-radius: 1.15rem; }
+.intro img { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; }
+.timeline { padding-bottom: clamp(2rem, 5vw, 4rem); }
+.year { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1.25rem; padding-block: 1.35rem; border-top: 1px solid var(--line); }
+.year h2 { color: #79512c; font-variant-numeric: lining-nums; }
+.grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: .85rem; }
+.award { display: grid; grid-template-columns: 5.25rem minmax(0, 1fr); gap: .75rem; align-items: center; min-height: 7.25rem; background: #fffdf9; border: 1px solid var(--line); border-radius: .9rem; padding: .8rem; }
+.award img { display: block; width: 100%; height: 4.65rem; object-fit: contain; }
+.award p { margin-bottom: .3rem; color: var(--muted-ink); font-size: .87rem; font-weight: 700; }
+.award h3 { font-size: 1.2rem; text-wrap: wrap; }
+.close { background: #efdfc6; border-block: 1px solid var(--line); padding-block: clamp(2.1rem, 5vw, 3.9rem); }
+.actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.15rem; }
+@media (max-width: 680px) {
+  .intro, .year { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .intro img { aspect-ratio: 16 / 10; }
+}

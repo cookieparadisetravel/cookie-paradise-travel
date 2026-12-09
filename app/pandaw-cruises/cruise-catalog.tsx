@@ -3,8 +3,10 @@
 /* The partner images and route maps are locally hosted and pre-optimized. */
 /* eslint-disable @next/next/no-img-element */
 import { useState } from "react";
-import { ArrowRight, ArrowUpRight, ChevronDown, Clock3, MapPin, Search } from "lucide-react";
-import { categories, cruises, cruiseDuration, officialCruise, requestEmail } from "./cruises";
+import { ArrowRight, ChevronDown, Clock3, MapPin, Search } from "lucide-react";
+import { categories, cruises, cruiseDuration } from "./cruises";
+import { itineraries } from "./itineraries";
+import { BookingRequestForm } from "./booking-request-form";
 import styles from "./pandaw.module.css";
 
 const durationOptions = [
@@ -96,21 +98,24 @@ export function CruiseCatalog() {
                   <p>{cruise.mapCaption}</p>
                 </details>
                 <details className={styles.accordion}>
-                  <summary>Itinerary highlights &amp; ships <ChevronDown size={17} aria-hidden="true" /></summary>
+                  <summary>View itinerary &amp; ships <ChevronDown size={17} aria-hidden="true" /></summary>
                   <ul>{cruise.highlights.map(text => <li key={text}>{text}</li>)}</ul>
                   <p><strong>Waterways:</strong> {cruise.waterways}</p>
                   <p><strong>Ships:</strong> {cruise.ships.join(", ")}</p>
-                  <a className={styles.textLink} href={officialCruise(cruise.slug)} target="_blank" rel="noopener noreferrer">
-                    Full itinerary and dates on Pandaw <ArrowUpRight size={15} aria-hidden="true" />
-                  </a>
+                  <h4 className={styles.itineraryLabel}>{itineraries[cruise.id].label}</h4>
+                  <ol className={styles.itineraryDays}>
+                    {itineraries[cruise.id].days.map(([place, activity]) => (
+                      <li key={`${place}-${activity}`}><strong>{place}</strong><span>{activity}</span></li>
+                    ))}
+                  </ol>
+                  <p>Stops may change with river conditions or sailing direction. Ask Trung for the schedule for your departure.</p>
                 </details>
               </div>
               <div className={styles.cardAction}>
                 <p className={styles.fare}><span>From</span> <strong>{dollars.format(cruise.fare)}</strong> <span>USD per person</span></p>
-                <a href="#request-booking" onClick={() => setRequestedCruise(cruise.title)} className={styles.button} aria-label={`Request booking for ${cruise.title}`}>
+                <a href="#request-booking" onClick={() => setRequestedCruise(cruise.id)} className={styles.button} aria-label={`Request booking for ${cruise.title}`}>
                   Request booking <ArrowRight size={15} aria-hidden="true" />
                 </a>
-                <a className={styles.textLink} href={officialCruise(cruise.slug)} target="_blank" rel="noopener noreferrer" aria-label={`View the ${cruise.title} itinerary on Pandaw`}>View itinerary <ArrowUpRight size={15} aria-hidden="true" /></a>
               </div>
             </article>
           ))}
@@ -124,16 +129,7 @@ export function CruiseCatalog() {
             <h2 id="request-title">Request a booking</h2>
             <p>Tell Trung which cruise you’re considering, your preferred dates, and how many people are traveling. He’ll check available sailings and cabins with Pandaw and follow up with you.</p>
           </div>
-          <div className={styles.requestAction}>
-            <label className={styles.control}>Cruise
-              <select value={requestedCruise} onChange={event => setRequestedCruise(event.target.value)}>
-                <option value="">I’m still deciding</option>
-                {cruises.map(cruise => <option key={cruise.id}>{cruise.title}</option>)}
-              </select>
-            </label>
-            <a href={requestEmail(requestedCruise || undefined)} className={styles.button}>Email booking request <ArrowRight size={16} aria-hidden="true" /></a>
-            <p className={styles.requestNote}>Opens a draft in your email app. Send it when you’re ready.</p>
-          </div>
+          <BookingRequestForm cruise={requestedCruise} setCruise={setRequestedCruise} />
         </div>
       </section>
     </>
