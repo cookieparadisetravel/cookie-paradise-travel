@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element, @next/next/no-html-link-for-pages -- Local responsive images and native navigation match this site's production routing. */
+import { TravelMobileHeader } from "./travel-mobile-header";
 import { CalendarDays, Users, Check, ChevronDown } from "lucide-react";
 import { photographs } from "./journey-photo";
 import { BrandLogo } from "./brand-logo";
@@ -79,8 +80,12 @@ export function DecemberLandingPage({ campaign }: { campaign: DecemberCampaign }
   ];
   return <main className={`december-landing ${gift ? "december-gift" : "december-winter"}`}>
     <a className="december-skip" href="#trip-details">Skip to trip details</a>
-    <header className="december-header">
-      <BrandLogo surface="light" homeHref="/" />
+    <TravelMobileHeader action={<a href="#meet-trung">{callLabel}</a>}>
+      <a href="#journey">The experience</a>
+      <a href="#price">Price &amp; inclusions</a>
+    </TravelMobileHeader>
+    <header className="december-header travel-desktop-header">
+      <BrandLogo surface="light" tagline homeHref="/" />
       <nav aria-label="Trip navigation"><a href="#journey">The experience</a><a href="#price">Price &amp; inclusions</a><a className="december-button december-outline" href="#meet-trung">{callLabel}</a></nav>
     </header>
 

@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- Native navigation avoids the vinext client-router failure observed in production. */
+import { TravelMobileHeader } from "../components/travel-mobile-header";
 import { publicPageMetadata } from "@/lib/public-page-metadata";
 import { cookies } from "next/headers";
 import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
@@ -38,7 +39,15 @@ export default async function FitTravelPage() {
 
   return <ReferralProvider partner={partner}><main id="fit-top" className="fit-page">
     <a className="fit-skip-link" href="#fit-main">Skip to content</a>
-    <header className="fit-header text-white">
+    <TravelMobileHeader partnerBrand={partner && <ReferralBrand header />} action={<a href="#fit-plan">Start planning <ArrowRight size={16} aria-hidden="true" /></a>}>
+      <a href="/#journeys">Small-group tours</a>
+      <a href="/why-vietnam">Why Vietnam?</a>
+      <a href="#fit-approach">Services &amp; pricing</a>
+      <a href="#fit-process">How it works</a>
+      <a href="#fit-planner">Meet Trung</a>
+      <a href="#fit-ideas">Trip ideas</a>
+    </TravelMobileHeader>
+    <header className="fit-header travel-desktop-header text-white">
       <div className="site-header-bar mx-auto flex max-w-7xl items-center justify-between gap-5 px-5 py-5 sm:px-8">
         <div className="site-header-brand flex min-w-0 items-center gap-4">
           <span className="site-header-home flex min-w-0 flex-col items-start gap-2">

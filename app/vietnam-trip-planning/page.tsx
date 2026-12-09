@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- Use native navigation consistently with the public trip pages. */
+import { TravelMobileHeader } from "../components/travel-mobile-header";
 import { ArrowRight } from "lucide-react";
 import { BrandLogo } from "../components/brand-logo";
 import { ConsultationLink } from "../components/consultation-link";
@@ -15,7 +16,12 @@ export default function VietnamTripPlanningPage() {
   return (
     <div className="min-h-screen bg-[var(--sand)] text-black">
       <a href="#planning-content" className="sr-only focus:not-sr-only focus:block focus:bg-white focus:p-4 focus:text-black">Skip to content</a>
-      <header className="bg-[var(--navy)] px-5 py-6 text-white sm:px-8">
+      <TravelMobileHeader>
+        <a href="/#journeys">Small-group tours</a>
+        <a href="/why-vietnam">Why Vietnam?</a>
+        <a href="/private-vietnam-tours">Private trips</a>
+      </TravelMobileHeader>
+      <header className="travel-desktop-header bg-[var(--navy)] px-5 py-6 text-white sm:px-8">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6">
           <span className="flex flex-col items-start gap-3">
             <BrandLogo surface="dark" tagline homeHref="/" />

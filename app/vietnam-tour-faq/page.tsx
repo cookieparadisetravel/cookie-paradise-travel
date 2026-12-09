@@ -1,3 +1,4 @@
+import { TravelMobileHeader } from "../components/travel-mobile-header";
 import { BrandLogo } from "@/app/components/brand-logo";
 import { consultationBookingUrl } from "@/lib/consultation";
 import { publicPageMetadata } from "@/lib/public-page-metadata";
@@ -16,19 +17,22 @@ const tourLinks = [
 ];
 
 export default function VietnamTourFaqPage() {
-  return <main className="bg-[#faf8f3] px-5 py-10 text-[var(--ink)] sm:px-8 sm:py-16">
+  const itineraryLinks = tourLinks.map(({ href, label }) => <a key={href} href={href} className="underline underline-offset-4">{label}</a>);
+  return <>
+    <TravelMobileHeader action={<a href={consultationBookingUrl}>Talk with Trung</a>}>{itineraryLinks}</TravelMobileHeader>
+    <main className="bg-[#faf8f3] px-5 py-10 text-[var(--ink)] sm:px-8 sm:py-16">
     <script type="application/ld+json" dangerouslySetInnerHTML={{
       __html: JSON.stringify(vietnamTourFaqSchema).replace(/</g, "\\u003c"),
     }} />
     <link rel="alternate" type="application/ld+json" href={vietnamTourFaqJsonPath} title="Vietnam tour FAQ in JSON-LD" />
     <div className="mx-auto max-w-3xl">
-      <BrandLogo homeHref="/" />
+      <div className="travel-desktop-header"><BrandLogo tagline homeHref="/" /></div>
       <h1 className="section-title mt-10">Vietnam tour questions</h1>
       <p className="mt-5 max-w-2xl text-lg leading-8 text-[var(--muted-ink)]">
         Compare the trips and get a feel for the pace, what’s included and how to plan your flights.
       </p>
       <nav aria-label="Vietnam itineraries" className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold">
-        {tourLinks.map(({ href, label }) => <a key={href} href={href} className="underline underline-offset-4">{label}</a>)}
+        {itineraryLinks}
       </nav>
       <div className="mt-10 divide-y divide-[var(--line)] border-y border-[var(--line)]">
         {vietnamTourFaqs.map(({ question, answer }) => <section key={question} className="py-6">
@@ -40,5 +44,6 @@ export default function VietnamTourFaqPage() {
         Book a free call with Trung
       </a>
     </div>
-  </main>;
+    </main>
+  </>;
 }

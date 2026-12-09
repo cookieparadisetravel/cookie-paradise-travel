@@ -2,9 +2,9 @@
 
 import { Menu, X } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
-import styles from "../home.module.css";
+import styles from "./travel-mobile-header.module.css";
 
-export function MobileMenu({ children }: { children: ReactNode }) {
+export function MobileMenu({ children, action, label = "Main navigation" }: { children: ReactNode; action?: ReactNode; label?: string }) {
   const menuRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
@@ -33,18 +33,19 @@ export function MobileMenu({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <details ref={menuRef} className={styles.mobileMenu}>
+    <details ref={menuRef} className={styles.menu}>
       <summary>
         <Menu size={18} className={styles.menuIcon} aria-hidden="true" />
         <X size={18} className={styles.closeIcon} aria-hidden="true" />
         Menu
       </summary>
-      <nav aria-label="Main navigation" onClick={event => {
+      <nav className={styles.links} aria-label={label} onClick={event => {
         if (menuRef.current && event.target instanceof Element && event.target.closest("a")) {
           menuRef.current.open = false;
         }
       }}>
         {children}
+        {action && <div className={styles.action}>{action}</div>}
       </nav>
     </details>
   );

@@ -1,3 +1,4 @@
+import { TravelMobileHeader } from "../components/travel-mobile-header";
 import { SouthernHeroPhoto } from "../components/southern-hero-photo";
 import { photographs } from "../components/journey-photo";
 import { SouthernRouteMap } from "../components/southern-route-map";
@@ -49,7 +50,13 @@ export default async function VietnamTrip() {
 
   return <ReferralProvider partner={partner}>
     <main className="bright-home min-h-screen bg-[var(--sand)] text-[#171717]">
-      <header className="border-b border-black/10 bg-[#faf8f3]">
+      <TravelMobileHeader partnerBrand={partner && <ReferralBrand header />} action={<a href={consultationBookingUrl} target="_blank" rel="noopener noreferrer">Talk with Trung</a>}>
+        <a href="#get-guide">Get the itinerary &amp; pricing</a>
+        <a href="/southern-vietnam">Discover Southern Vietnam</a>
+        <a href="/northern-vietnam">Discover Northern Vietnam</a>
+        <a href="/private-vietnam-tours">Private trips</a>
+      </TravelMobileHeader>
+      <header className="travel-desktop-header border-b border-black/10 bg-[#faf8f3]">
         <div className="site-header-bar mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
           <div className="site-header-brand flex min-w-0 items-center gap-4">
             <span className="site-header-home flex min-w-0 flex-col items-start gap-2"><BrandLogo surface="light" tagline homeHref="/" /></span>

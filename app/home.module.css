@@ -6,8 +6,9 @@
 .skip:focus {top:.5rem;}
 .bar,.footer {display:flex;align-items:center;justify-content:space-between;gap:1.5rem; padding:1.1rem var(--edge);max-width:100rem;margin:auto;}
 .brand,.desktopNav,.footer nav {display:flex;align-items:center;flex-wrap:wrap;gap:clamp(1rem,2.6vw,2.6rem);}
-.brand svg[role="img"],.footer svg[role="img"] {width:clamp(8rem,14vw,12rem);height:auto;}
+.footer svg[role="img"] {width:clamp(8rem,14vw,12rem);height:auto;}
 .desktopNav,.footer nav {font-size:.95rem;}
+.brand :global(.brand-signature) {width:clamp(14rem,23vw,19rem);}
 .bar a:hover,.footer a:hover,.signature:hover {text-decoration:underline;text-underline-offset:4px;}
 .call,.explore {display:inline-flex;align-items:center;justify-content:center;gap:.65rem;border-radius:2rem;}
 .call {border:1px solid #87938a;padding:.65rem 1.05rem;}
@@ -48,32 +49,7 @@
 .featuredCredits {margin-top:.7rem;color:#536153;font-size:.75rem;line-height:1.6;}
 .featuredCredits a {text-decoration:underline;text-underline-offset:.15em;}
 .footer {border-top:1px solid #c7ccbf;padding-block:2rem;}
-.mobileMenu {display:none;}
 @media(max-width:759px){
- .header {position:relative;z-index:2;}
- .bar {gap:1rem;min-height:4rem;padding-block:.55rem;}
- .brand {min-width:0;gap:.45rem;}
- .desktopNav {display:none;}
- .mobileMenu {display:block;flex:none;}
- .mobileMenu summary {
-   display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;
-   padding:.45rem .85rem;border:1px solid #b8bfb3;border-radius:2rem;
-   font-size:.95rem;font-weight:600;cursor:pointer;list-style:none;
- }
- .mobileMenu summary::-webkit-details-marker {display:none;}
- .mobileMenu summary:focus-visible {outline:3px solid #ba751b;outline-offset:3px;}
- .closeIcon,.mobileMenu[open] .menuIcon {display:none;}
- .mobileMenu[open] .closeIcon {display:block;}
- .mobileMenu[open] summary {background:#e9ede4;}
- .mobileMenu nav {
-   position:absolute;inset:100% 0 auto;display:grid;padding:.3rem var(--edge) 1rem;
-   background:var(--paper);border-top:1px solid #d6dbd1;box-shadow:0 8px 14px rgb(24 39 28 / 12%);
- }
- .mobileMenu nav a {display:flex;align-items:center;min-height:48px;}
- .mobileMenu nav a + a {border-top:1px solid #d6dbd1;}
- .mobileMenu nav .call {
-   margin-top:.4rem;min-height:46px;background:var(--ink);color:var(--paper);border:0;font-weight:600;
- }
  .hero {min-height:31rem;}
  .hero h1 {font-size:clamp(3.2rem,10vw,4.6rem);}
  .tiles {grid-template-columns:1fr;gap:2.5rem;}

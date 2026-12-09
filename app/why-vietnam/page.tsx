@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- Native navigation matches the public website. */
+import { TravelMobileHeader } from "../components/travel-mobile-header";
 import { publicPageMetadata } from "@/lib/public-page-metadata";
 import { BrandLogo } from "../components/brand-logo";
 import { JourneyPhoto } from "../components/journey-photo";
@@ -60,12 +61,19 @@ function WhyPhoto({ photo, priority = false }: { photo: keyof typeof whyPhotos; 
   </figure>;
 }
 
+const navigationLinks = <>
+  <a href="/#journeys">Small-group tours</a>
+  <a href="/why-vietnam" aria-current="page">Why Vietnam?</a>
+  <a href="/private-vietnam-tours">Private trips</a>
+</>;
+
 export default function WhyVietnamPage() {
   return <main className="why-page">
     <a href="#why-content" className="why-skip">Skip to content</a>
-    <header className="why-header"><div className="why-wrap why-header-inner">
+    <TravelMobileHeader>{navigationLinks}</TravelMobileHeader>
+    <header className="why-header travel-desktop-header"><div className="why-wrap why-header-inner">
       <BrandLogo surface="light" tagline homeHref="/" />
-      <nav aria-label="Main navigation"><a href="/#journeys">Small-group tours</a><a href="/why-vietnam" aria-current="page">Why Vietnam?</a><a href="/private-vietnam-tours">Private trips</a></nav>
+      <nav aria-label="Main navigation">{navigationLinks}</nav>
     </div></header>
     <section id="why-content" className="why-wrap why-hero">
       <WhyPhoto photo="bay" priority />
