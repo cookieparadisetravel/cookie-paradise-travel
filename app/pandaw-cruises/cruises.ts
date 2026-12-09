@@ -16,6 +16,8 @@ type Cruise = {
   waterways: string;
   fare: number;
   description: string;
+  photoAlt: string;
+  photoPosition?: string;
   highlights: readonly string[];
   mapCaption: string;
 };
@@ -23,6 +25,7 @@ type Cruise = {
 export const cruises: readonly Cruise[] = [
   {
     id: "classic-mekong",
+    photoAlt: "A lit Pandaw river ship reflected in the Mekong at dusk",
     title: "Classic Mekong",
     category: "Longer expeditions",
     nights: [7],
@@ -36,6 +39,8 @@ export const cruises: readonly Cruise[] = [
   },
   {
     id: "deeper-mekong",
+    photoAlt: "A small wooden boat passing floating homes in Cambodia",
+    photoPosition: "65% center",
     title: "Deeper and Further on the Mekong River",
     category: "Longer expeditions",
     nights: [10],
@@ -49,6 +54,8 @@ export const cruises: readonly Cruise[] = [
   },
   {
     id: "saigon-phnom-penh",
+    photoAlt: "A traveler looking out over the Mekong from a Pandaw deck",
+    photoPosition: "30% center",
     title: "Saigon to Phnom Penh",
     category: "Shorter expeditions",
     nights: [3],
@@ -62,6 +69,8 @@ export const cruises: readonly Cruise[] = [
   },
   {
     id: "full-mekong",
+    photoAlt: "A Pandaw ship on the Upper Mekong passing a golden Buddha statue",
+    photoPosition: "40% center",
     title: "The Full Mekong, Four Country Combo Cruise",
     category: "Combination cruises",
     nights: [18, 21],
@@ -75,6 +84,7 @@ export const cruises: readonly Cruise[] = [
   },
   {
     id: "land-river",
+    photoAlt: "The towers of Angkor Wat reflected in a pond near Siem Reap",
     title: "Classic Vietnam & Cambodia Tour",
     category: "Land & river tours",
     nights: [11],
