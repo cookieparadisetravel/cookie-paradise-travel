@@ -81,7 +81,19 @@ export function CruiseCatalog() {
         <div className={styles.cards}>
           {results.map(cruise => (
             <article className={styles.card} key={cruise.id} aria-labelledby={`title-${cruise.id}`}>
-              <div className={styles.cardImage}><img src={`/pandaw/${cruise.id}.webp`} alt="" width={800} height={600} loading="lazy" /></div>
+              <div className={styles.cardImage}>
+                <img
+                  src={`/pandaw/${cruise.id}.webp`}
+                  srcSet={`/pandaw/${cruise.id}-480.webp 480w, /pandaw/${cruise.id}.webp 768w, /pandaw/${cruise.id}-960.webp 960w`}
+                  sizes="(max-width: 680px) calc(100vw - 2rem), (max-width: 900px) 40vw, (max-width: 1248px) 28vw, 336px"
+                  alt={cruise.photoAlt}
+                  width={768}
+                  height={432}
+                  loading="lazy"
+                  decoding="async"
+                  style={cruise.photoPosition ? { objectPosition: cruise.photoPosition } : undefined}
+                />
+              </div>
               <div className={styles.cardBody}>
                 <p className={styles.eyebrow}>{cruise.category}</p>
                 <h3 id={`title-${cruise.id}`}>{cruise.title}</h3>
