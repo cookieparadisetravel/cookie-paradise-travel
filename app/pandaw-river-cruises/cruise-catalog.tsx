@@ -89,7 +89,7 @@ export function CruiseCatalog() {
                   sizes="(max-width: 680px) calc(100vw - 2rem), 368px"
                   alt={cruise.photoAlt}
                   width={480}
-                  height={480}
+                  height={Math.round(480 / (cruise.photoAspectRatio ?? 1))}
                   loading="lazy"
                   decoding="async"
                   style={cruise.photoPosition ? { objectPosition: cruise.photoPosition } : undefined}

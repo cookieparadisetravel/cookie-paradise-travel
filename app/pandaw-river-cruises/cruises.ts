@@ -18,6 +18,7 @@ type Cruise = {
   description: string;
   photoAlt: string;
   photoFile?: string;
+  photoAspectRatio?: number;
   photoPosition?: string;
   photoWidths?: readonly number[];
   highlights: readonly string[];
@@ -72,7 +73,8 @@ export const cruises: readonly Cruise[] = [
     id: "full-mekong",
     photoAlt: "A row of stone guardian statues at Angkor in Cambodia",
     photoFile: "full-mekong-angkor-guardians",
-    photoPosition: "center top",
+    photoAspectRatio: 4 / 3,
+    photoPosition: "left 15%",
     title: "The Full Mekong, Four Country Combo Cruise",
     category: "Combination cruises",
     nights: [18, 21],
