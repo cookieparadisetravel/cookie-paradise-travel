@@ -19,6 +19,9 @@
   border-inline-end: 1px solid var(--line);
 }
 .pandawLogo { width: clamp(6rem, 13vw, 9rem); height: auto; }
+.mobilePartner { display: flex; justify-content: center; }
+.mobilePartnerMark { position: relative; display: inline-flex; align-items: center; }
+.mobilePartnerSymbol { position: absolute; inset-inline-end: calc(100% + .625rem); color: var(--muted-ink); }
 
 .hero { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); max-width: 100rem; margin-inline: auto; }
 .heroCopy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: clamp(3rem, 5.8vw, 6rem) clamp(2rem, 5.2vw, 5.7rem); }
