@@ -7,7 +7,7 @@ import { JourneyPhoto, photographs } from "../components/journey-photo";
 import { days, trip } from "./itinerary";
 import styles from "./journey.module.css";
 
-const tripDescription = "Travel from Hanoi to Saigon on a 14-day small-group journey through Vietnam’s wartime history, with the former DMZ, Vinh Moc, Ky Anh, Cu Chi, and a night on Lan Ha Bay.";
+const tripDescription = "Travel from Hanoi to Ho Chi Minh City on a 14-day small-group journey through Vietnam’s wartime history, with the former DMZ, Vinh Moc, Ky Anh, Cu Chi, and a night on Lan Ha Bay.";
 const departureDates = ["May 1–14", "June 12–25", "July 10–23", "August 7–20"];
 
 export const metadata = publicPageMetadata({
@@ -32,7 +32,7 @@ const historyStops = [
   {
     region: "Southern Vietnam",
     title: "The Cu Chi tunnels and Reunification Palace",
-    description: "Follow the story south to Cu Chi and the former war rooms at Reunification Palace in Saigon. Hear how people used the underground network and what the war meant for the community.",
+    description: "Follow the story south to Cu Chi and the former war rooms at Reunification Palace in Ho Chi Minh City. Hear how people used the underground network and what the war meant for the community.",
   },
 ];
 
@@ -78,7 +78,7 @@ export default function VietnamNorthToSouthPage() {
       <main id="trip-main">
         <section className={styles.hero} aria-labelledby="trip-title">
           <div className={styles.heroCopy}>
-            <p className={styles.eyebrow}>Hanoi to Saigon · {trip.year}</p>
+            <p className={styles.eyebrow}>Hanoi to Ho Chi Minh City · {trip.year}</p>
             <h1 id="trip-title">{trip.titleLead}: <em>{trip.titleRoute}</em></h1>
             <p className={styles.heroSummary}>Cross the former DMZ, step into wartime tunnels, and hear how local families lived through the years that shaped modern Vietnam. Along the way, cruise Lan Ha Bay and share lunch in a Mekong Delta home.</p>
             <div className={styles.actions}>
