@@ -89,6 +89,7 @@
 @media (max-width: 900px) {
   .hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .heroCopy { padding-inline: 1.5rem; }
+  .heroPhoto img { object-position: 55% center; }
   .card { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
   .cardImage { grid-row: span 2; }
   .cardAction { border-left: 0; border-top: 1px solid var(--line); display: flex; align-items: center; flex-wrap: wrap; }
@@ -96,6 +97,7 @@
 @media (max-width: 800px) {
   .hero { grid-template-columns: minmax(0, 1fr); }
   .heroPhoto { min-height: 0; aspect-ratio: 3 / 2; }
+  .heroPhoto img { object-position: center; }
 }
 @media (max-width: 680px) {
   .wrap { width: calc(100% - 2rem); }
