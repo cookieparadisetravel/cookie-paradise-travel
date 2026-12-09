@@ -11,8 +11,13 @@
 .headerInner { min-height: 6.125rem; display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding-block: 1rem; }
 .header nav { display: flex; gap: clamp(1rem, 2.3vw, 2rem); font-size: .94rem; font-weight: 700; }
 .header nav a:hover, .footer a:hover { text-decoration: underline; }
-.brands { display: flex; align-items: center; gap: clamp(.8rem, 2vw, 1.6rem); }
-.brands > :global(.brand-signature) { padding-right: clamp(.8rem, 2vw, 1.6rem); border-right: 1px solid var(--line); }
+.brands { display: flex; flex-shrink: 0; align-items: center; gap: clamp(.8rem, 2vw, 1.6rem); }
+.brands > :global(.brand-signature) {
+  width: max-content;
+  grid-template-columns: clamp(8.5rem, 17.5vw, 13rem) 6.5rem;
+  padding-inline-end: clamp(.8rem, 2vw, 1.6rem);
+  border-inline-end: 1px solid var(--line);
+}
 .pandawLogo { width: clamp(6rem, 13vw, 9rem); height: auto; }
 
 .hero { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); max-width: 100rem; margin-inline: auto; }
@@ -88,6 +93,8 @@
 .footer nav { display: flex; flex-wrap: wrap; gap: 1rem; }
 
 @media (max-width: 900px) {
+  .header nav { flex-wrap: wrap; justify-content: flex-end; gap: .55rem 1rem; }
+  .header nav a { white-space: nowrap; }
   .hero { grid-template-columns: minmax(0, 1fr); }
   .heroCopy { padding-inline: 1.5rem; }
   .heroPhoto { margin: 0; border-radius: 0; }
