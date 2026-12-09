@@ -34,6 +34,7 @@
 .heroPhoto figcaption { position: absolute; bottom: .75rem; right: .8rem; padding: .22rem .5rem; border-radius: .25rem; background: rgb(26 20 14 / 76%); color: #fff; font-size: .75rem; }
 
 .about { text-align: center; padding-block: clamp(2.6rem, 5.5vw, 4.4rem); background: #f1e9db; border-block: 1px solid var(--line); }
+.about .aboutTitle { font-weight: 600; }
 .about p { max-width: 42rem; margin: .9rem auto 0; color: var(--muted-ink); line-height: 1.65; font-size: 1.05rem; }
 .awards { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: clamp(.9rem, 3vw, 2.4rem); margin: 1.4rem auto 1rem; padding: 0; list-style: none; }
 .awards img { display: block; width: auto; height: clamp(3.1rem, 7vw, 5.3rem); object-fit: contain; }
