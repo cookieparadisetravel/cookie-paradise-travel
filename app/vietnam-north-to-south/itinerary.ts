@@ -85,8 +85,8 @@ export const days = [
   },
   {
     place: "Da Nang → Ho Chi Minh City",
-    title: "Walk through Saigon’s history",
-    description: "Fly from Da Nang to Ho Chi Minh City. Walk past the Opera House and Central Post Office, visit the Reunification Palace and its former war rooms, and stop at Ben Thanh Market. End the day with dinner on the Saigon River.",
+    title: "Walk through Ho Chi Minh City’s history",
+    description: "Fly from Da Nang to Ho Chi Minh City. Walk past the Opera House and Central Post Office, visit the Reunification Palace and its former war rooms, and stop at Ben Thanh Market. End the day with dinner on a river cruise.",
     meals: "Breakfast, lunch, and dinner",
     overnight: "Ho Chi Minh City",
   },
@@ -106,7 +106,7 @@ export const days = [
   },
   {
     place: "Ho Chi Minh City",
-    title: "Depart from Saigon",
+    title: "Depart from Ho Chi Minh City",
     description: "Have breakfast at the hotel before your scheduled transfer to Tan Son Nhat International Airport.",
     meals: "Breakfast",
   },
