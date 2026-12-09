@@ -1,0 +1,200 @@
+import Link from "next/link";
+import { ArrowDown, ArrowUpRight, Plus } from "lucide-react";
+import { consultationBookingUrl } from "@/lib/consultation";
+import { publicPageMetadata } from "@/lib/public-page-metadata";
+import { BrandLogo } from "../components/brand-logo";
+import { JourneyPhoto, photographs } from "../components/journey-photo";
+import { days, trip } from "./itinerary";
+import styles from "./journey.module.css";
+
+const tripDescription = "Travel from Hanoi to Saigon on a 14-day small-group journey through Vietnam’s wartime history, with the former DMZ, Vinh Moc, Ky Anh, Cu Chi, and a night on Lan Ha Bay.";
+const departureDates = ["May 1–14", "June 12–25", "July 10–23", "August 7–20"];
+
+export const metadata = publicPageMetadata({
+  title: `${trip.title} | Cookie Paradise Travel Company`,
+  description: tripDescription,
+  path: trip.path,
+  image: "/travel/hue-citadel-1800.webp",
+  imageAlt: photographs.hue.alt,
+});
+
+const historyStops = [
+  {
+    region: "Northern Vietnam",
+    title: "Hanoi’s wartime landmarks",
+    description: "See Long Bien Bridge, the John McCain memorial, and a B-52 wreck site. At Hoa Lo Prison Museum, learn how the site was used during French colonial rule and the Vietnam War.",
+  },
+  {
+    region: "Central Vietnam",
+    title: "The Ho Chi Minh Trail and the DMZ",
+    description: "Visit Commander Cave, a wartime logistics site, then explore Vinh Moc, Hien Luong Bridge, and Quang Tri Citadel. Meet a villager near the Ky Anh tunnels and hear how the war affected local families.",
+  },
+  {
+    region: "Southern Vietnam",
+    title: "The Cu Chi tunnels and Reunification Palace",
+    description: "Follow the story south to Cu Chi and the former war rooms at Reunification Palace in Saigon. Hear how people used the underground network and what the war meant for the community.",
+  },
+];
+
+const included = [
+  "Twelve hotel nights and one night aboard a shared cruise on Lan Ha Bay.",
+  "Two domestic flights, Hanoi to Dong Hoi and Da Nang to Ho Chi Minh City.",
+  "Vietnam e-visa fee and application assistance.",
+  "Private ground transportation, scheduled airport transfers, and English-speaking local guides.",
+  "Scheduled activities, admissions, boat trips, and the meals listed day by day.",
+];
+
+const separate = [
+  "International flights into Hanoi and out of Ho Chi Minh City.",
+  "Travel insurance, gratuities, and personal expenses.",
+  "Meals and drinks outside the itinerary and optional experiences.",
+];
+
+const emailSubject = encodeURIComponent(trip.title);
+const emailMessage = encodeURIComponent(
+  `Hi Trung,\n\nI’m interested in the 14-day North to South Vietnam trip.\n\nPreferred ${trip.year} departure (${departureDates.join(", ")}):\nNumber of travelers:\nRoom preference:\nQuestions:\n`,
+);
+const emailHref = `mailto:trung@cookieparadise.co?subject=${emailSubject}&body=${emailMessage}`;
+const dollars = new Intl.NumberFormat("en-US", {
+  style: "currency", currency: "USD", trailingZeroDisplay: "stripIfInteger",
+});
+
+export default function VietnamNorthToSouthPage() {
+  return (
+    <div className={styles.page}>
+      <a className={styles.skip} href="#trip-main">Skip to content</a>
+      <header className={styles.header}>
+        <div className={styles.headerInner}>
+          <BrandLogo homeHref="/" />
+          <nav aria-label="Trip navigation">
+            <a href="#history">Wartime history</a>
+            <a href="#itinerary">Itinerary</a>
+            <a href="#inclusions">Price &amp; inclusions</a>
+          </nav>
+          <a className={styles.headerContact} href="#contact">Talk with Trung <ArrowUpRight aria-hidden="true" size={16} /></a>
+        </div>
+      </header>
+
+      <main id="trip-main">
+        <section className={styles.hero} aria-labelledby="trip-title">
+          <div className={styles.heroCopy}>
+            <p className={styles.eyebrow}>Hanoi to Saigon · {trip.year}</p>
+            <h1 id="trip-title">{trip.titleLead}: <em>{trip.titleRoute}</em></h1>
+            <p className={styles.heroSummary}>Cross the former DMZ, step into wartime tunnels, and hear how local families lived through the years that shaped modern Vietnam. Along the way, cruise Lan Ha Bay and share lunch in a Mekong Delta home.</p>
+            <div className={styles.actions}>
+              <a className={styles.button} href="#itinerary">Explore the 14 days <ArrowDown aria-hidden="true" size={17} /></a>
+              <a className={styles.textLink} href="#contact">Ask about departures</a>
+            </div>
+          </div>
+          <JourneyPhoto photo="hue" className={styles.heroPhoto} sizes="(min-width: 950px) 52vw, 100vw" priority />
+        </section>
+
+        <dl className={styles.facts} aria-label="Trip at a glance">
+          <div><dt>Duration</dt><dd>14 days / 13 nights</dd></div>
+          <div><dt>Group size</dt><dd>Up to {trip.maxGuests} guests</dd></div>
+          <div><dt>Route</dt><dd>Hanoi → Ho Chi Minh City</dd></div>
+          <div><dt>{trip.year} departures</dt><dd>{departureDates.join(" · ")}</dd></div>
+        </dl>
+
+        <section id="history" className={styles.section} aria-labelledby="history-title">
+          <div className={styles.sectionIntro}>
+            <h2 id="history-title">Hear the history where it happened.</h2>
+            <p>Local guides take you from colonial-era Hanoi through the former dividing line between North and South Vietnam to the sites that tell the story of the war and reunification.</p>
+          </div>
+          <div className={styles.historyGrid}>
+            {historyStops.map(stop => (
+              <article key={stop.region}>
+                <p className={styles.eyebrow}>{stop.region}</p>
+                <h3>{stop.title}</h3>
+                <p>{stop.description}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className={styles.culture} aria-labelledby="culture-title">
+          <JourneyPhoto photo="fitBay" className={styles.culturePhoto} sizes="(min-width: 950px) 50vw, 100vw" />
+          <div>
+            <h2 id="culture-title">From a night on the bay to lunch in the delta.</h2>
+            <p>Wake up aboard a cruise in Lan Ha Bay. Walk through the limestone chambers of Paradise Cave, meet mat weavers near Hoi An, and spend a day on the Mekong Delta’s waterways.</p>
+            <p>There’s a full free day in Hoi An, with time for a slow morning, a walk through the old town, or an afternoon at the beach.</p>
+          </div>
+        </section>
+
+        <section id="itinerary" className={styles.section} aria-labelledby="itinerary-title">
+          <div className={styles.sectionIntro}>
+            <h2 id="itinerary-title">Your day-by-day itinerary</h2>
+            <p>Open each day for the planned activities, included meals, and overnight stop.</p>
+          </div>
+          <div className={styles.itinerary}>
+            {days.map((day, index) => (
+              <details className={styles.day} key={day.title} open={index === 0}>
+                <summary>
+                  <span className={styles.dayNumber}>Day {index + 1}</span>
+                  <span className={styles.dayHeading}><strong>{day.title}</strong><span>{day.place}</span></span>
+                  <Plus aria-hidden="true" size={21} />
+                </summary>
+                <div className={styles.dayDetails}>
+                  <p>{day.description}</p>
+                  <dl>
+                    <div><dt>Included meals</dt><dd>{day.meals}</dd></div>
+                    {"overnight" in day && <div><dt>Overnight</dt><dd>{day.overnight}</dd></div>}
+                  </dl>
+                </div>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section id="inclusions" className={styles.practical} aria-labelledby="inclusions-title">
+          <div className={styles.section}>
+            <div className={styles.priceGrid}>
+              <div>
+                <h2 id="inclusions-title">Price &amp; inclusions</h2>
+                <p>Two domestic flights and your Vietnam e-visa are included. Ask about availability for your preferred departure and room.</p>
+              </div>
+              <div className={styles.priceCard}>
+                <p className={styles.price}>{dollars.format(trip.sharedRoomPrice)}</p>
+                <p>Per person in USD, based on two people sharing a room.</p>
+                <dl>
+                  <div><dt>Single supplement</dt><dd>+{dollars.format(trip.singleSupplement)}</dd></div>
+                  <div><dt>Total with a private room</dt><dd>{dollars.format(trip.sharedRoomPrice + trip.singleSupplement)}</dd></div>
+                </dl>
+                <a className={styles.textLink} href="#contact">Ask about departures <ArrowUpRight aria-hidden="true" size={16} /></a>
+              </div>
+            </div>
+            <div className={styles.inclusionGrid}>
+              <div><h3>Included in your trip</h3><ul>{included.map(item => <li key={item}>{item}</li>)}</ul></div>
+              <div><h3>Budget separately for</h3><ul>{separate.map(item => <li key={item}>{item}</li>)}</ul></div>
+            </div>
+            <div className={styles.pace}>
+              <h3>Walking, caves, and tunnels</h3>
+              <p>Expect city walking, uneven paths, and stairs at some sites. Paradise Cave has a stepped uphill approach. Underground passages can be narrow and low, and you can stay above ground at Cu Chi. Ask Trung about alternatives if you prefer to avoid enclosed spaces. Cruise and cave activities depend on local conditions.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="contact" className={styles.contact} aria-labelledby="contact-title">
+          <div className={styles.section}>
+            <h2 id="contact-title">Talk with Trung about this trip.</h2>
+            <p>Tell me when you’d like to travel, who’s coming, and which parts of Vietnam’s history you’re most curious about.</p>
+            <div className={styles.actions}>
+              <a className={styles.button} href={emailHref}>Email Trung about this trip <ArrowUpRight aria-hidden="true" size={17} /></a>
+              <a className={styles.textLink} href={consultationBookingUrl}>Book a free 30-minute call</a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className={styles.footer}>
+        <BrandLogo homeHref="/" />
+        <nav aria-label="More from Cookie Paradise Travel">
+          <Link href="/northern-vietnam">Discover Northern Vietnam</Link>
+          <Link href="/southern-vietnam">Discover Southern Vietnam</Link>
+          <Link href="/travel-disclosures">Travel disclosures</Link>
+          <Link href="/privacy">Privacy</Link>
+        </nav>
+      </footer>
+    </div>
+  );
+}
