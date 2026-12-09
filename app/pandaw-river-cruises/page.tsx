@@ -7,7 +7,6 @@ import { BrandLogo } from "../components/brand-logo";
 import { CruiseCatalog } from "./cruise-catalog";
 import { pandawAwardsPath, pandawPath } from "./cruises";
 import { PandawHeader } from "./pandaw-brand";
-import { PandawGallery } from "./pandaw-gallery";
 import styles from "./pandaw.module.css";
 
 const heroAlt = "The RV Mekong Pandaw and a small boat on the river in daylight";
@@ -68,7 +67,6 @@ export default function PandawCruisesPage() {
           <div className={styles.wrap}>
             <h2 id="about-pandaw-title" className={styles.aboutTitle}>THE LEADING RIVER CRUISE COMPANY IN ASIA</h2>
             <p>Pandaw has spent more than 30 years exploring Southeast Asia by river. Its 13 handcrafted ships sail in six countries. With a small number of cabins and shallow drafts, the ships offer attentive service and can reach waterways that larger vessels can’t navigate.</p>
-            <PandawGallery />
             <ul aria-label="Pandaw awards" className={styles.awards}>
               {awards.map(([file, alt, width, height]) => <li key={file}><img src={`/pandaw/${file}`} alt={alt} width={width} height={height} loading="lazy" /></li>)}
             </ul>
