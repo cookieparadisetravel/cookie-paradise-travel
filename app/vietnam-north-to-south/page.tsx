@@ -8,6 +8,7 @@ import { days, trip } from "./itinerary";
 import styles from "./journey.module.css";
 
 const tripDescription = "Travel from Hanoi to Saigon on a 14-day small-group journey through Vietnam’s wartime history, with the former DMZ, Vinh Moc, Ky Anh, Cu Chi, and a night on Lan Ha Bay.";
+const departureDates = ["May 1–14", "June 12–25", "July 10–23", "August 7–20"];
 
 export const metadata = publicPageMetadata({
   title: `${trip.title} | Cookie Paradise Travel Company`,
@@ -51,7 +52,7 @@ const separate = [
 
 const emailSubject = encodeURIComponent(trip.title);
 const emailMessage = encodeURIComponent(
-  "Hi Trung,\n\nI’m interested in the 14-day North to South Vietnam trip.\n\nPreferred travel month in 2027:\nNumber of travelers:\nRoom preference:\nQuestions:\n",
+  `Hi Trung,\n\nI’m interested in the 14-day North to South Vietnam trip.\n\nPreferred ${trip.year} departure (${departureDates.join(", ")}):\nNumber of travelers:\nRoom preference:\nQuestions:\n`,
 );
 const emailHref = `mailto:trung@cookieparadise.co?subject=${emailSubject}&body=${emailMessage}`;
 const dollars = new Intl.NumberFormat("en-US", {
@@ -92,7 +93,7 @@ export default function VietnamNorthToSouthPage() {
           <div><dt>Duration</dt><dd>14 days / 13 nights</dd></div>
           <div><dt>Group size</dt><dd>Up to {trip.maxGuests} guests</dd></div>
           <div><dt>Route</dt><dd>Hanoi → Ho Chi Minh City</dd></div>
-          <div><dt>Departures</dt><dd>{trip.year} dates to be announced</dd></div>
+          <div><dt>{trip.year} departures</dt><dd>{departureDates.join(" · ")}</dd></div>
         </dl>
 
         <section id="history" className={styles.section} aria-labelledby="history-title">
@@ -150,7 +151,7 @@ export default function VietnamNorthToSouthPage() {
             <div className={styles.priceGrid}>
               <div>
                 <h2 id="inclusions-title">Price &amp; inclusions</h2>
-                <p>Two domestic flights and your Vietnam e-visa are included. Get in touch for upcoming departure dates and room availability.</p>
+                <p>Two domestic flights and your Vietnam e-visa are included. Ask about availability for your preferred departure and room.</p>
               </div>
               <div className={styles.priceCard}>
                 <p className={styles.price}>{dollars.format(trip.sharedRoomPrice)}</p>
