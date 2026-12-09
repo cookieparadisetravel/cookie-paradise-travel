@@ -29,8 +29,8 @@
 .outline { background: transparent; border-color: #9d7856; }
 .outline:hover { background: var(--cream); }
 .textLink { display: inline-flex; align-items: center; gap: .35rem; width: fit-content; font-weight: 700; text-underline-offset: .2em; text-decoration: underline; }
-.heroPhoto { margin: 0; position: relative; background: #806a4c; min-height: 24rem; }
-.heroPhoto img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.heroPhoto { align-self: center; margin: 1.5rem 2rem 1.5rem 0; position: relative; overflow: hidden; border-radius: .85rem; background: #eee4d4; }
+.heroPhoto img { display: block; width: 100%; height: auto; }
 .heroPhoto figcaption { position: absolute; bottom: .75rem; right: .8rem; padding: .22rem .5rem; border-radius: .25rem; background: rgb(26 20 14 / 76%); color: #fff; font-size: .75rem; }
 
 .about { text-align: center; padding-block: clamp(2.6rem, 5.5vw, 4.4rem); background: #f1e9db; border-block: 1px solid var(--line); }
@@ -87,17 +87,12 @@
 .footer nav { display: flex; flex-wrap: wrap; gap: 1rem; }
 
 @media (max-width: 900px) {
-  .hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero { grid-template-columns: minmax(0, 1fr); }
   .heroCopy { padding-inline: 1.5rem; }
-  .heroPhoto img { object-position: 55% center; }
+  .heroPhoto { margin: 0; border-radius: 0; }
   .card { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
   .cardImage { grid-row: span 2; }
   .cardAction { border-left: 0; border-top: 1px solid var(--line); display: flex; align-items: center; flex-wrap: wrap; }
-}
-@media (max-width: 800px) {
-  .hero { grid-template-columns: minmax(0, 1fr); }
-  .heroPhoto { min-height: 0; aspect-ratio: 3 / 2; }
-  .heroPhoto img { object-position: center; }
 }
 @media (max-width: 680px) {
   .wrap { width: calc(100% - 2rem); }

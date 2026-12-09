@@ -17,7 +17,7 @@ type Cruise = {
   fare: number;
   description: string;
   photoAlt: string;
-  photoPosition?: string;
+  photoWidths?: readonly number[];
   highlights: readonly string[];
   mapCaption: string;
 };
@@ -25,7 +25,7 @@ type Cruise = {
 export const cruises: readonly Cruise[] = [
   {
     id: "classic-mekong",
-    photoAlt: "A lit Pandaw river ship reflected in the Mekong at dusk",
+    photoAlt: "The RV Bassac Pandaw reflected in the Mekong",
     title: "Classic Mekong",
     category: "Longer expeditions",
     nights: [7],
@@ -39,8 +39,8 @@ export const cruises: readonly Cruise[] = [
   },
   {
     id: "deeper-mekong",
-    photoAlt: "A small wooden boat passing floating homes in Cambodia",
-    photoPosition: "65% center",
+    photoAlt: "A traveler in a small boat on a tree-lined waterway",
+    photoWidths: [480, 768],
     title: "Deeper and Further on the Mekong River",
     category: "Longer expeditions",
     nights: [10],
@@ -54,8 +54,7 @@ export const cruises: readonly Cruise[] = [
   },
   {
     id: "saigon-phnom-penh",
-    photoAlt: "A traveler looking out over the Mekong from a Pandaw deck",
-    photoPosition: "30% center",
+    photoAlt: "The RV Tonle Pandaw sailing on the Mekong",
     title: "Saigon to Phnom Penh",
     category: "Shorter expeditions",
     nights: [3],
@@ -69,8 +68,7 @@ export const cruises: readonly Cruise[] = [
   },
   {
     id: "full-mekong",
-    photoAlt: "A Pandaw ship on the Upper Mekong passing a golden Buddha statue",
-    photoPosition: "40% center",
+    photoAlt: "A Pandaw chef preparing food on deck along the Upper Mekong",
     title: "The Full Mekong, Four Country Combo Cruise",
     category: "Combination cruises",
     nights: [18, 21],
