@@ -39,6 +39,14 @@
 .tileHeading h3 {font-size:clamp(1.85rem,2.7vw,3.1rem);line-height:1.15;letter-spacing:-.035em;}
 .tileHeading svg {flex:none;width:1.55rem;height:1.55rem;}
 .tile p {max-width:40rem;font-size:1rem;line-height:1.65;color:#455348;}
+.featured {grid-column:1 / -1;}
+.featuredTile {display:grid;grid-template-columns:1.45fr 1fr;align-items:center;gap:clamp(2rem,5vw,5rem);}
+.collage {display:grid;grid-template-columns:1.08fr 1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:.375rem;background:var(--paper);}
+.collage > div {overflow:hidden;min-width:0;}
+.collage img {display:block;}
+.collageLead {grid-row:span 2;}
+.featuredCredits {margin-top:.7rem;color:#536153;font-size:.75rem;line-height:1.6;}
+.featuredCredits a {text-decoration:underline;text-underline-offset:.15em;}
 .footer {border-top:1px solid #c7ccbf;padding-block:2rem;}
 .mobileMenu {display:none;}
 @media(max-width:759px){
@@ -71,6 +79,8 @@
  .tiles {grid-template-columns:1fr;gap:2.5rem;}
  .tile:nth-child(even) {margin-top:0;}
  .tile:nth-child(even) .frame {aspect-ratio:1.25;}
+ .featuredTile {grid-template-columns:1fr;gap:0;}
+ .collage {gap:.25rem;}
  .footer {align-items:flex-start;flex-direction:column;}
  .signature span {display:block;margin:.25rem 0 0;}
 }

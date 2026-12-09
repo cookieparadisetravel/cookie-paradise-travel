@@ -11,6 +11,7 @@ import { MobileMenu } from "./components/mobile-menu";
 import { LegacyTourLinks } from "./components/legacy-tour-links";
 import { ReferralBrand, ReferralProvider } from "./components/referral-brand";
 import styles from "./home.module.css";
+import { trip as northToSouth } from "./vietnam-north-to-south/itinerary";
 
 export const dynamic = "force-dynamic";
 const hero = photographs.fitTerraces;
@@ -81,7 +82,33 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
             <div className={styles.tileHeading}><h3>{trip.title}</h3><ArrowUpRight aria-hidden="true" /></div>
             <p>{trip.description}</p>
           </a>
-        )}</div>
+        )}
+          <article className={styles.featured}>
+            <a className={`${styles.tile} ${styles.featuredTile}`} href={northToSouth.path}>
+              <div className={`${styles.frame} ${styles.collage}`} role="img" aria-label="A woman rowing a sampan in the Mekong Delta, a busy street in Hanoi’s Old Quarter, and the illuminated Ho Chi Minh City skyline">
+                <div className={styles.collageLead}>
+                  <img src="/travel/mekong-delta-sampan-640.webp" srcSet={imageSet("mekong-delta-sampan")} sizes="(min-width: 760px) 26vw, 46vw" alt="" loading="lazy" />
+                </div>
+                <div>
+                  <img src="/travel/hanoi-old-quarter-640.webp" srcSet="/travel/hanoi-old-quarter-640.webp 640w, /travel/hanoi-old-quarter-1280.webp 1280w" sizes="(min-width: 760px) 24vw, 43vw" alt="" loading="lazy" />
+                </div>
+                <div>
+                  <img src="/travel/ho-chi-minh-city-640.webp" srcSet={imageSet("ho-chi-minh-city")} sizes="(min-width: 760px) 24vw, 43vw" alt="" loading="lazy" />
+                </div>
+              </div>
+              <div>
+                <span className={styles.route}>Hanoi to Ho Chi Minh City · 14 days</span>
+                <div className={styles.tileHeading}><h3>{northToSouth.title}</h3><ArrowUpRight aria-hidden="true" /></div>
+                <p>Cruise Lan Ha Bay, cross the former DMZ, and share lunch in a Mekong Delta home.</p>
+              </div>
+            </a>
+            <p className={styles.featuredCredits}>
+              Photos by <a href="https://www.pexels.com/photo/vietnamese-woman-rowing-boat-in-mekong-delta-36714001/">Vitaly Gariev</a>,{" "}
+              <a href="https://www.pexels.com/photo/busy-street-scene-in-hanoi-s-old-quarter-vietnam-31833269/">Nguyen Duc Toan</a>, and{" "}
+              <a href="https://unsplash.com/photos/ho-chi-minh-city-skyline-at-night-2z35CUCEg-Y">Tat Linh Nguyen</a>.
+            </p>
+          </article>
+        </div>
       </section>
     </main>
     <footer className={styles.footer}><BrandLogo footer surface="light" homeHref="/" />
