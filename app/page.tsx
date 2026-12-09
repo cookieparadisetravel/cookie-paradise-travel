@@ -109,6 +109,27 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
               <a href="https://unsplash.com/photos/ho-chi-minh-city-skyline-at-night-2z35CUCEg-Y">Tat Linh Nguyen</a>.
             </p>
           </article>
+          <article className={styles.featured}>
+            <a className={`${styles.tile} ${styles.featuredTile}`} href={pandawPath}>
+              <div className={styles.frame}>
+                <img
+                  src="/pandaw/mekong-daylight-960.webp"
+                  srcSet="/pandaw/mekong-daylight-640.webp 640w, /pandaw/mekong-daylight-960.webp 960w, /pandaw/mekong-daylight-1440.webp 1440w, /pandaw/mekong-daylight-1920.webp 1920w"
+                  sizes="(min-width: 1600px) 880px, (min-width: 760px) 55vw, 100vw"
+                  width={960}
+                  height={640}
+                  alt="The RV Mekong Pandaw and a small boat on the river"
+                  loading="lazy"
+                />
+              </div>
+              <div>
+                <span className={styles.route}>Vietnam · Cambodia · Laos · Thailand</span>
+                <div className={styles.tileHeading}><h3>Pandaw River Cruises</h3><ArrowUpRight aria-hidden="true" /></div>
+                <p>Explore floating villages, riverside markets, and temples on a small-ship Mekong cruise operated by Pandaw.</p>
+              </div>
+            </a>
+            <p className={styles.featuredCredits}>Photo courtesy of Pandaw.</p>
+          </article>
         </div>
       </section>
     </main>
