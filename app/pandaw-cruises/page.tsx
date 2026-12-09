@@ -9,12 +9,14 @@ import { pandawAwardsPath, pandawPath } from "./cruises";
 import { PandawHeader } from "./pandaw-brand";
 import styles from "./pandaw.module.css";
 
+const heroAlt = "A Pandaw river ship on the Mekong at sunset";
+
 export const metadata = publicPageMetadata({
   title: "Pandaw River Cruises in Vietnam & Cambodia | Cookie Paradise Travel",
   description: "Compare five Pandaw Mekong River cruises from Vietnam and Cambodia to Laos and Thailand. Schedule a call with Trung or request a booking.",
   path: pandawPath,
-  image: "/pandaw/mekong-hero.webp",
-  imageAlt: "Pandaw small ship on the Mekong River",
+  image: "/pandaw/mekong-hero-mobile-960.webp",
+  imageAlt: heroAlt,
 });
 
 const awards = [
@@ -48,7 +50,24 @@ export default function PandawCruisesPage() {
             <a href="#cruises" className={styles.textLink}>Compare the five cruises <ArrowDown size={15} aria-hidden="true" /></a>
           </div>
           <figure className={styles.heroPhoto}>
-            <img src="/pandaw/mekong-hero.webp" width={768} height={510} alt="The RV Bassac Pandaw on the river" fetchPriority="high" />
+            <picture>
+              <source
+                media="(max-width: 800px)"
+                srcSet="/pandaw/mekong-hero-mobile-480.webp 480w, /pandaw/mekong-hero-mobile-960.webp 960w"
+                sizes="100vw"
+                width={960}
+                height={640}
+              />
+              <img
+                src="/pandaw/mekong-hero.webp"
+                srcSet="/pandaw/mekong-hero.webp 800w, /pandaw/mekong-hero-1200.webp 1200w, /pandaw/mekong-hero-1600.webp 1600w"
+                sizes="(max-width: 900px) 50vw, (max-width: 1600px) 53vw, 840px"
+                width={800}
+                height={800}
+                alt={heroAlt}
+                fetchPriority="high"
+              />
+            </picture>
             <figcaption>Photo courtesy of Pandaw</figcaption>
           </figure>
         </section>
