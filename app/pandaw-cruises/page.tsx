@@ -1,11 +1,12 @@
 /* The partner images and awards are locally hosted assets. */
 /* eslint-disable @next/next/no-img-element */
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import { consultationBookingUrl } from "@/lib/consultation";
 import { publicPageMetadata } from "@/lib/public-page-metadata";
 import { BrandLogo } from "../components/brand-logo";
 import { CruiseCatalog } from "./cruise-catalog";
-import { pandawPath } from "./cruises";
+import { pandawAwardsPath, pandawPath } from "./cruises";
+import { PandawHeader } from "./pandaw-brand";
 import styles from "./pandaw.module.css";
 
 export const metadata = publicPageMetadata({
@@ -28,19 +29,11 @@ export default function PandawCruisesPage() {
   return (
     <div className={styles.page}>
       <a className={styles.skip} href="#pandaw-main">Skip to content</a>
-      <header className={styles.header}>
-        <div className={`${styles.wrap} ${styles.headerInner}`}>
-          <div className={styles.brands} aria-label="Cookie Paradise Travel Company and Pandaw">
-            <BrandLogo homeHref="/" />
-            <img className={styles.pandawLogo} src="/pandaw/logo.png" alt="Pandaw River Expeditions" width={1170} height={420} />
-          </div>
-          <nav aria-label="Pandaw cruise navigation">
-            <a href="#about-pandaw">About Pandaw</a>
-            <a href="#cruises">Compare cruises</a>
-            <a href="#request-booking">Request booking</a>
-          </nav>
-        </div>
-      </header>
+      <PandawHeader>
+        <a href="#about-pandaw">About Pandaw</a>
+        <a href="#cruises">Compare cruises</a>
+        <a href="#request-booking">Request booking</a>
+      </PandawHeader>
       <main id="pandaw-main">
         <section className={styles.hero} aria-labelledby="pandaw-title">
           <div className={styles.heroCopy}>
@@ -67,7 +60,7 @@ export default function PandawCruisesPage() {
             <ul aria-label="Pandaw awards" className={styles.awards}>
               {awards.map(([file, alt, width, height]) => <li key={file}><img src={`/pandaw/${file}`} alt={alt} width={width} height={height} loading="lazy" /></li>)}
             </ul>
-            <a href="https://www.pandaw.com/awards" className={styles.textLink} target="_blank" rel="noopener noreferrer">See Pandaw’s awards <ArrowUpRight size={15} aria-hidden="true" /></a>
+            <a href={pandawAwardsPath} className={styles.textLink}>See Pandaw’s awards <ArrowRight size={15} aria-hidden="true" /></a>
           </div>
         </section>
 
