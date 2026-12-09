@@ -10,9 +10,9 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: .45rem clamp(.5rem, 2.6vw, 1rem);
-    min-height: 4rem;
-    padding: .55rem var(--header-edge);
+    gap: .625rem clamp(.625rem, 3vw, 1.25rem);
+    min-height: 5rem;
+    padding: 1.125rem var(--header-edge);
     background: var(--header-paper);
     color: var(--header-ink);
     font-family: "Valley Sans", Arial, sans-serif;
@@ -21,11 +21,12 @@
     width: max-content;
     max-width: 100%;
     grid-template-columns: clamp(5.5rem, 30vw, 8rem) minmax(0, 7.5rem);
-    gap: clamp(.35rem, 1.5vw, .65rem);
+    gap: clamp(.5rem, 1.8vw, .875rem);
   }
   .header :global(.brand-signature__tagline) {
-    padding-inline-start: clamp(.35rem, 1.5vw, .65rem);
+    padding-inline-start: clamp(.5rem, 1.8vw, .875rem);
     font-size: clamp(.6875rem, 2.9vw, .875rem);
+    line-height: 1.35;
     color: var(--header-ink);
   }
   .partner { grid-column: 1 / -1; }
