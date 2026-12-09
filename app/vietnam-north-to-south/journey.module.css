@@ -100,6 +100,12 @@
 }
 .culture p { margin-top: .9rem; max-width: 34rem; }
 
+.routeMap { max-width: 44rem; margin: 0 auto 2.1rem; }
+.routeMap > a { display: block; overflow: hidden; border-radius: 1rem; border: 1px solid var(--line); }
+.routeMap img { display: block; width: 100%; height: auto; }
+.routeMap figcaption { display: flex; flex-wrap: wrap; gap: .3rem .9rem; justify-content: space-between; margin-top: .65rem; color: var(--muted); font-size: .84rem; }
+.routeMap figcaption a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: .23em; }
+
 .itinerary { border-top: 1px solid var(--line); }
 .day { border-bottom: 1px solid var(--line); }
 .day summary {

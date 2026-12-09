@@ -8,6 +8,7 @@ import { days, trip } from "./itinerary";
 import styles from "./journey.module.css";
 
 const tripDescription = "Travel from Hanoi to Ho Chi Minh City on a 14-day small-group journey through Vietnam’s wartime history, with the former DMZ, Vinh Moc, Ky Anh, Cu Chi, and a night on Lan Ha Bay.";
+const routeMap = "/travel/vietnam-north-to-south-route.svg";
 const departureDates = ["May 1–14", "June 12–25", "July 10–23", "August 7–20"];
 
 export const metadata = publicPageMetadata({
@@ -126,6 +127,23 @@ export default function VietnamNorthToSouthPage() {
             <h2 id="itinerary-title">Your day-by-day itinerary</h2>
             <p>Open each day for the planned activities, included meals, and overnight stop.</p>
           </div>
+          <figure className={styles.routeMap}>
+            <a href={routeMap} target="_blank" rel="noopener noreferrer" aria-label="Open the North to South Vietnam route map at full size">
+              {/* eslint-disable-next-line @next/next/no-img-element -- Locally hosted SVG works at any resolution. */}
+              <img
+                src={routeMap}
+                width={1000}
+                height={1450}
+                loading="lazy"
+                decoding="async"
+                alt="Start in Hanoi and cruise Lan Ha Bay and Cat Ba Island via Tuan Chau Port. Return to Hanoi and fly to Dong Hoi. Drive via Phong Nha, the former DMZ, Hue and Hoi An. Fly from Da Nang to Ho Chi Minh City for day trips to the Mekong Delta and Cu Chi tunnels."
+              />
+            </a>
+            <figcaption>
+              <span>Hanoi → Lan Ha Bay → Phong Nha → Hue → Hoi An → Ho Chi Minh City</span>
+              <a href={routeMap} download>Download the route map</a>
+            </figcaption>
+          </figure>
           <div className={styles.itinerary}>
             {days.map((day, index) => (
               <details className={styles.day} key={day.title} open={index === 0}>
