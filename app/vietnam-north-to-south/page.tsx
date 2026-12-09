@@ -158,6 +158,7 @@ export default function VietnamNorthToSouthPage() {
                     <div><dt>Included meals</dt><dd>{day.meals}</dd></div>
                     {"overnight" in day && <div><dt>Overnight</dt><dd>{day.overnight}</dd></div>}
                   </dl>
+                  {"photo" in day && <JourneyPhoto photo={day.photo} className={styles.dayPhoto} sizes="(min-width: 760px) 34rem, 80vw" />}
                 </div>
               </details>
             ))}

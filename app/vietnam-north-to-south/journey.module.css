@@ -126,6 +126,9 @@
 .dayDetails { padding: 1rem clamp(.6rem, 7vw, 8rem) 1.2rem; }
 .dayDetails p { max-width: 50rem; }
 .dayDetails dl { display: flex; flex-wrap: wrap; gap: .6rem 2.2rem; margin-top: .7rem; }
+.dayPhoto { max-width: 34rem; margin-top: 1.2rem; }
+.dayPhoto img { height: auto; border-radius: .75rem; }
+.dayPhoto figcaption a { text-decoration: underline; text-underline-offset: .2em; }
 
 .practical { background: #e8ebdf; }
 .priceGrid, .inclusionGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 3rem; }

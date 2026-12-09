@@ -72,6 +72,7 @@ export const days = [
   {
     place: "Ky Anh tunnels & Hoi An",
     title: "Listen to a village’s wartime story",
+    photo: "sedgeWeaving",
     description: "Meet a local resident at the Ky Anh tunnels, try traditional sedge-mat weaving, and share a home-hosted lunch. Back in Hoi An, walk the old trading town, including the Japanese Bridge and a Chinese assembly hall.",
     meals: "Breakfast, lunch, and dinner",
     overnight: "Hoi An",
@@ -93,6 +94,7 @@ export const days = [
   {
     place: "Mekong Delta",
     title: "Share lunch with a family in the delta",
+    photo: "mekongSampan",
     description: "Visit the Tan My floating community, take a sampan ride, and explore local farms and orchards. Try beeswax candle-making, share a family-hosted lunch, and learn how a local household makes rice wine.",
     meals: "Breakfast, lunch, and dinner",
     overnight: "Ho Chi Minh City",

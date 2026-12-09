@@ -11,6 +11,12 @@ export const photographs = {
     place: "Mekong Delta", detail: "Life along the waterways",
     photographer: "Jil Beckmann", source: "https://unsplash.com/photos/eXF6L4RGjyU",
   },
+  mekongSampan: {
+    file: "mekong-delta-sampan", width: 1800, height: 1201,
+    alt: "A woman in a conical hat rows a wooden sampan on a palm-lined Mekong Delta waterway",
+    place: "Mekong Delta", detail: "A sampan on the delta’s waterways",
+    photographer: "Vitaly Gariev", source: "https://www.pexels.com/photo/vietnamese-woman-rowing-boat-in-mekong-delta-36714001/",
+  },
   hue: {
     file: "hue-citadel", width: 1800, height: 1200,
     alt: "The Imperial Citadel in Hue, with tiled roofs above its stone walls and moat",
@@ -28,6 +34,13 @@ export const photographs = {
     alt: "Colorful traditional lanterns hanging above a street in Hoi An at dusk",
     place: "Hoi An", detail: "A little lantern magic",
     photographer: "Kyle Thacker", source: "https://unsplash.com/photos/IeCSFQLc-Fs",
+  },
+  sedgeWeaving: {
+    file: "hoi-an-sedge-weaving", width: 1800, height: 1200,
+    alt: "Hands at a loom weaving sedge into a patterned mat in Hoi An",
+    place: "Hoi An", detail: "Traditional sedge-mat weaving",
+    photographer: "Proxodimec", source: "https://commons.wikimedia.org/wiki/File:Sedge_mat_manufacture_03.jpg",
+    license: { label: "CC BY-SA 4.0 (cropped)", url: "https://creativecommons.org/licenses/by-sa/4.0/" },
   },
   fitBay: {
     file: "fit-ha-long-bay", width: 1800, height: 1218,
@@ -67,7 +80,10 @@ export function JourneyPhoto({ photo, className = "", sizes = "(min-width: 1024p
     </div>
     <figcaption>
       <span><strong>{image.place}</strong><span className="journey-photo-detail">{image.detail}</span></span>
-      <a href={image.source} target="_blank" rel="noopener noreferrer" aria-label={`Photo by ${image.photographer} on Unsplash (opens in a new tab)`}>Photo: {image.photographer}</a>
+      <span>
+        <a href={image.source} target="_blank" rel="noopener noreferrer" aria-label={`Photo by ${image.photographer} (opens in a new tab)`}>Photo: {image.photographer}</a>
+        {"license" in image && <> · <a href={image.license.url} rel="license">{image.license.label}</a></>}
+      </span>
     </figcaption>
   </figure>;
 }
