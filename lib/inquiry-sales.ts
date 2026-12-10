@@ -156,15 +156,21 @@ export async function saveSalesNote(sale: SalesProcess, note: { id: string; body
   return saved;
 }
 
-// A new public booking can continue an unconverted, active guide inquiry. Existing
-// bookings and their financial records are never merged or reassigned by email.
+// A new public booking can continue an unconverted, active guide inquiry, but not
+// while that inquiry still has an open booking invitation. Email alone does not
+// prove the sender holds the emailed link. Existing bookings and their financial
+// records are never merged or reassigned by email.
+const openBookingInvitation=(salesId:string)=>`EXISTS (SELECT 1 FROM inquiry_booking_invitations i
+  WHERE i.sales_id=${salesId} AND i.revoked_at IS NULL AND i.completed_at IS NULL AND julianday(i.expires_at)>julianday(?))`;
 export async function connectNewBookingToSales(bookingId: number) {
   await ensureInquirySalesStorage();
   const db=env.DB!;
   const booking=await db.prepare("SELECT email,square_environment,trip_slug FROM booking_requests WHERE id=?").bind(bookingId).first<{email:string;square_environment:string;trip_slug:string}>();
   if (!booking || booking.square_environment!=="production" || booking.trip_slug!=="vietnam-southern-charms-central-heritage") return;
+  const now=new Date().toISOString();
   const unconverted=await db.prepare(`SELECT p.id FROM inquiry_sales p JOIN trip_guide_leads l ON l.id=p.guide_lead_id
-    WHERE p.booking_request_id IS NULL AND p.archived_at IS NULL AND l.email=? AND l.status NOT IN ('closed','waitlist','reserved')`).bind(booking.email.trim().toLowerCase()).first<{id:string}>();
+    WHERE p.booking_request_id IS NULL AND p.archived_at IS NULL AND l.email=? AND l.status NOT IN ('closed','waitlist','reserved')
+    AND NOT ${openBookingInvitation("p.id")}`).bind(booking.email.trim().toLowerCase(),now).first<{id:string}>();
   if (!unconverted) {
     const linked=await getSalesForBooking(bookingId);
     if (linked?.guideId && linked.referralCode) await db.prepare("UPDATE booking_requests SET referral_code=? WHERE id=? AND referral_code IS NULL")
@@ -172,14 +178,21 @@ export async function connectNewBookingToSales(bookingId: number) {
     return linked?.referralCode;
   }
   // Bootstrap made a booking-only record. It has no customer history yet.
+  // Delete it only when the guide inquiry can still accept this booking, so an
+  // invitation that appears after the read above leaves both records in place.
+  const bootstrapId=`b_${bookingId}`;
   await db.batch([
     db.prepare(`DELETE FROM inquiry_sales WHERE id=? AND guide_lead_id IS NULL
       AND NOT EXISTS (SELECT 1 FROM inquiry_sales_notes WHERE sales_id=inquiry_sales.id)
-      AND NOT EXISTS (SELECT 1 FROM inquiry_booking_invitations WHERE sales_id=inquiry_sales.id)`)
-      .bind(`b_${bookingId}`),
+      AND NOT EXISTS (SELECT 1 FROM inquiry_booking_invitations WHERE sales_id=inquiry_sales.id)
+      AND EXISTS (SELECT 1 FROM inquiry_sales target WHERE target.id=? AND target.booking_request_id IS NULL
+        AND NOT EXISTS (SELECT 1 FROM inquiry_sales other WHERE other.booking_request_id=? AND other.id!=?)
+        AND NOT ${openBookingInvitation("target.id")})`)
+      .bind(bootstrapId,unconverted.id,bookingId,bootstrapId,now),
     db.prepare(`UPDATE inquiry_sales SET booking_request_id=?,updated_at=? WHERE id=? AND booking_request_id IS NULL
-      AND NOT EXISTS (SELECT 1 FROM inquiry_sales other WHERE other.booking_request_id=?)`)
-      .bind(bookingId,new Date().toISOString(),unconverted.id,bookingId),
+      AND NOT EXISTS (SELECT 1 FROM inquiry_sales other WHERE other.booking_request_id=?)
+      AND NOT ${openBookingInvitation("inquiry_sales.id")}`)
+      .bind(bookingId,now,unconverted.id,bookingId,now),
   ]);
   const linked=await getSalesForBooking(bookingId);
   if (linked?.guideId && linked.referralCode) await db.prepare("UPDATE booking_requests SET referral_code=? WHERE id=? AND referral_code IS NULL")

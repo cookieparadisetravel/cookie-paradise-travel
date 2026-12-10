@@ -167,6 +167,42 @@ test("normal website booking attaches to unconverted interest without merging ot
   assert.equal(f.sqlite.prepare("SELECT count(*) n FROM booking_requests").get()!.n,2);
 });
 
+test("a spoofed public booking cannot claim an inquiry or invalidate its open booking invitation",async()=>{
+  for (const intent of ["ready_to_book","needs_information"]) {
+    const f=await fixture(),guideId=f.guide();const sale=await f.sales.getSalesForGuide(guideId);assert.ok(sale);
+    const {token}=await f.invite(sale.id);
+    const attacker=Number(f.sqlite.prepare(`INSERT INTO booking_requests (trip_slug,full_name,email,phone,departure,room_preference,party_size,booking_intent,contact_consent,square_environment,created_at)
+      VALUES ('vietnam-southern-charms-central-heritage','Mallory Attacker','traveler@example.test','5559999','2027-06-01','private',4,?,1,'production','2026-11-03T12:00:00Z') RETURNING id`).get(intent)!.id);
+    await f.sales.connectNewBookingToSales(attacker);
+    const guideSale=await f.sales.getSalesProcess(sale.id);assert.ok(guideSale);
+    assert.equal(guideSale.bookingId,null,intent);assert.equal(guideSale.name,"Alex Traveler",intent);assert.equal(guideSale.phone,"5551234",intent);
+    assert.equal(f.sqlite.prepare("SELECT referral_code FROM booking_requests WHERE id=?").get(attacker)!.referral_code,null,intent);
+    const invitation=await f.invitations.getSalesBookingInvitation(token);assert.ok(invitation,intent);
+    assert.equal(invitation.sale.bookingId,null,intent);
+    const completed=await f.invitations.completeSalesBookingInvitation(invitation,input);
+    assert.equal(completed.started,true,intent);assert.notEqual(completed.bookingId,attacker,intent);
+    assert.equal((await f.sales.getSalesForBooking(completed.bookingId))!.id,sale.id,intent);
+    const separate=await f.sales.getSalesForBooking(attacker);assert.ok(separate);assert.equal(separate.guideId,null,intent);
+    const handoff=f.sqlite.prepare("SELECT full_name,phone,party_size,referral_code FROM booking_requests WHERE id=?").get(completed.bookingId)!;
+    assert.equal(handoff.full_name,"Alex Traveler",intent);assert.equal(handoff.phone,"5551234",intent);assert.equal(handoff.party_size,1,intent);
+    assert.equal(handoff.referral_code,"columbus-uppercuts",intent);
+    const spoofed=f.sqlite.prepare("SELECT full_name,phone,party_size FROM booking_requests WHERE id=?").get(attacker)!;
+    assert.equal(spoofed.full_name,"Mallory Attacker",intent);assert.equal(spoofed.phone,"5559999",intent);assert.equal(spoofed.party_size,4,intent);
+  }
+});
+
+test("website booking still continues an inquiry after its invitation expires or is revoked",async()=>{
+  for (const stop of ["none","expired","revoked"]) {
+    const f=await fixture(),guideId=f.guide();const sale=await f.sales.getSalesForGuide(guideId);assert.ok(sale);
+    if(stop!=="none") await f.invite(sale.id);
+    if(stop==="expired") f.sqlite.exec("UPDATE inquiry_booking_invitations SET expires_at='2026-01-01T00:00:00Z'");
+    if(stop==="revoked") f.sqlite.exec("UPDATE inquiry_booking_invitations SET revoked_at='2026-11-02T00:00:00Z'");
+    const booked=f.booking();await f.sales.connectNewBookingToSales(booked);
+    assert.equal((await f.sales.getSalesForBooking(booked))!.id,sale.id,stop);
+    assert.equal(f.sqlite.prepare("SELECT referral_code FROM booking_requests WHERE id=?").get(booked)!.referral_code,"columbus-uppercuts",stop);
+  }
+});
+
 test("sales runtime setup and migration are additive, idempotent and safe in either order",async()=>{
   const f=await fixture();f.guide();await f.salesStorage.ensureInquirySalesStorage();
   const migration=readFileSync(new URL("../drizzle/0026_mean_natasha_romanoff.sql",import.meta.url),"utf8");
