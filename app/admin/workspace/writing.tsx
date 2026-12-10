@@ -24,8 +24,8 @@ function WritingForm({ children, label, getPayload, onSave }: {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error ?? "Your changes could not be saved.");
+      const result = await response.json() as { ok?: boolean; error?: string };
+      if (!response.ok || !result.ok) throw new Error(result.error ?? "Your changes could not be saved.");
       onSave(payload, form);
       setMessage("Saved.");
     } catch (error) {
