@@ -6,9 +6,10 @@ import { requireOwner } from "@/lib/owner-auth";
 import { dateInPilot, pilotLastDay, referralCommissionPlans, referralEarnings, salonPartners } from "@/lib/salon-referrals";
 import { ensureReferralRecipientStorage } from "@/lib/referral-recipient-storage";
 import { todayInIndiana } from "@/lib/payment-schedule";
+import { pandawPath } from "../../pandaw-river-cruises/cruises";
 import { ReferralControl } from "./referral-controls";
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Partner referral pilot | Owner dashboard", robots: { index: false, follow: false } };
+export const metadata = { title: "Partnerships | Owner dashboard", robots: { index: false, follow: false } };
 const dollars = (cents: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(cents / 100);
 export default async function ReferralDashboard() {
   const owner = await requireOwner("/admin/referrals");
@@ -27,8 +28,23 @@ export default async function ReferralDashboard() {
   return <main className="ws-legacy-page"><div className="mx-auto max-w-6xl">
     <p className="ws-eyebrow">GROWING TOGETHER</p>
     <h1 className="font-serif text-4xl">Partnerships.</h1>
-    <p className="mt-3 max-w-3xl text-sm leading-7 text-[var(--muted-ink)]">The relationships bringing more people to Vietnam. Open a partner to manage their referral materials, pilot dates, and commission reviews.</p>
-    <div className="mt-8 grid gap-6 lg:grid-cols-2">{salonPartners.map((partner) => {
+    <section className="mt-8" aria-labelledby="tour-operators-title">
+      <h2 id="tour-operators-title" className="font-serif text-2xl font-bold">Tour Operators</h2>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <article className="rounded-2xl border border-[var(--line)] bg-white p-5">
+          <h3 className="font-serif text-xl font-bold">EXO Travel</h3>
+          <a href="https://www.exotravel.com/contact-us" className="mt-2 inline-block text-sm font-semibold">EXO contact details ↗</a>
+        </article>
+        <article className="rounded-2xl border border-[var(--line)] bg-white p-5">
+          <h3 className="font-serif text-xl font-bold">Pandaw</h3>
+          <a href={pandawPath} className="mt-2 inline-block text-sm font-semibold">Pandaw River Cruises ↗</a>
+        </article>
+      </div>
+    </section>
+    <details className="mt-8 rounded-2xl border border-[var(--line)] bg-white p-5 sm:p-6">
+      <summary className="cursor-pointer"><h2 className="inline font-serif text-2xl font-bold">Referral Partners</h2></summary>
+      <p className="mt-3 max-w-3xl text-sm leading-7 text-[var(--muted-ink)]">Open a partner to manage their referral materials, pilot dates, and commission reviews.</p>
+      <div className="mt-4 grid gap-6 lg:grid-cols-2">{salonPartners.map((partner) => {
       const pilot = pilots.find((p) => p.code === partner.code);
       const referred = inquiries.filter((i) => i.referralCode === partner.code);
       const travelerRows = rows.filter((r) => r.inquiry.referralCode === partner.code);
@@ -38,7 +54,7 @@ export default async function ReferralDashboard() {
     const isChumleysLogo = partner.code === "chumleys-dog-house";
       const earnings = referralEarnings(partner, successfulRows.map((r) => r.recipient?.referrerName ?? null));
       return <section key={partner.code} className="rounded-2xl border border-[var(--line)] bg-white p-5 sm:p-6">
-        <div className="flex items-center gap-4"><div className={`flex h-20 w-28 items-center justify-center rounded-xl p-2 ${partner.creamSurface ? "bg-[var(--cream)]" : "bg-white"}`}><img alt={`${partner.name} logo`} src={partner.logo} className={`max-h-full max-w-full object-contain ${isChumleysLogo ? "brightness-0" : ""}`} /></div><div><h2 className="font-serif text-2xl font-bold">{partner.name}</h2><p className="mt-1 text-xs font-semibold text-[var(--muted-ink)]">{pilot ? `${pilot.materialsReceivedOn} through ${pilotLastDay(pilot.materialsReceivedOn)}` : "Pilot has not started"}</p></div></div>
+        <div className="flex items-center gap-4"><div className={`flex h-20 w-28 items-center justify-center rounded-xl p-2 ${partner.creamSurface ? "bg-[var(--cream)]" : "bg-white"}`}><img alt={`${partner.name} logo`} src={partner.logo} className={`max-h-full max-w-full object-contain ${isChumleysLogo ? "brightness-0" : ""}`} /></div><div><h3 className="font-serif text-2xl font-bold">{partner.name}</h3><p className="mt-1 text-xs font-semibold text-[var(--muted-ink)]">{pilot ? `${pilot.materialsReceivedOn} through ${pilotLastDay(pilot.materialsReceivedOn)}` : "Pilot has not started"}</p></div></div>
         <div className="mt-5 flex gap-8 text-sm"><div><strong className="block text-2xl font-medium">{referred.length}</strong><span className="text-xs text-[var(--muted-ink)]">Attributed inquiries</span></div><div><strong className="block text-2xl font-medium">{successful}</strong><span className="text-xs text-[var(--muted-ink)]">Successful travelers</span></div></div>
         <details className="ws-partner-details"><summary>Referral materials & commission details</summary>
         <p className="mt-4 rounded-xl bg-[var(--cream)] p-4 text-sm leading-6">{plan.terms}</p>
@@ -59,12 +75,13 @@ export default async function ReferralDashboard() {
           <thead><tr className="border-b border-[var(--line)]"><th scope="col" className="py-2 pr-3">Person</th><th scope="col" className="py-2 pr-3">Successful referrals</th><th scope="col" className="py-2 pr-3">Base</th>{plan.bonusEvery > 0 && <th scope="col" className="py-2 pr-3">Bonus</th>}<th scope="col" className="py-2">Total</th></tr></thead>
           <tbody>{earnings.referrers.map((person) => <tr key={person.name.toLowerCase()} className="border-b border-[var(--line)]"><th scope="row" className="py-2 pr-3 font-semibold">{person.name}</th><td className="py-2 pr-3">{person.successfulTravelers}</td><td className="py-2 pr-3">{dollars(person.baseCents)}</td>{plan.bonusEvery > 0 && <td className="py-2 pr-3">{dollars(person.bonusCents)}</td>}<td className="py-2 font-bold">{dollars(person.totalCents)}</td></tr>)}</tbody>
         </table></div>}
-        <h3 className="mt-6 text-lg font-bold">Referred inquiries</h3>
+        <h4 className="mt-6 text-lg font-bold">Referred inquiries</h4>
         {referred.length ? <ul className="mt-2 space-y-2 text-sm">{referred.map((i) => <li key={i.id}><a href={`/admin/inquiries/${i.id}`} className="font-semibold underline">#{i.id} · {i.fullName}</a></li>)}</ul> : <p className="mt-2 text-sm text-[var(--muted-ink)]">No attributed inquiries yet.</p>}
-        <h3 className="mt-6 text-lg font-bold">Traveler commission reviews</h3>
+        <h4 className="mt-6 text-lg font-bold">Traveler commission reviews</h4>
         <div className="mt-3 space-y-4">{travelerRows.map((r) => <article key={r.traveler.id} className="rounded-xl border border-[var(--line)] p-4"><p className="font-bold">{r.traveler.firstName} {r.traveler.lastName}</p><p className="mb-3 mt-1 text-xs text-[var(--muted-ink)]">Inquiry #{r.inquiry.id} · Square {r.inquiry.environment} · Invoice {r.inquiry.invoiceStatus} · {r.completion?.successful ? "Confirmed successful" : "Not confirmed successful"}</p><ReferralControl travelerId={r.traveler.id} successful={r.completion?.successful ?? false} qualifiedOn={r.completion?.qualifiedOn} referrerName={r.recipient?.referrerName} referrerLabel={plan.referrerLabel} today={today} />{r.recipient && <p className="mt-2 text-xs text-[var(--muted-ink)]">Referrer last updated {r.recipient.updatedAt} by {r.recipient.updatedBy}</p>}{r.completion && <p className="mt-2 text-xs text-[var(--muted-ink)]">Last reviewed {r.completion.reviewedAt} by {r.completion.reviewedBy}</p>}</article>)}</div>
         </details>
       </section>;
-    })}</div>
+      })}</div>
+    </details>
   </div></main>;
 }
