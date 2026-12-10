@@ -1,13 +1,15 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import type { WorkspaceIdea } from "@/lib/workspace-writing";
 
+type WritingResult = { ok?: boolean; error?: string; idea?: WorkspaceIdea };
 function WritingForm({ children, label, getPayload, onSave }: {
   children: ReactNode;
   label: string;
   getPayload: (fields: FormData) => Record<string, unknown>;
-  onSave: (payload: Record<string, unknown>, form: HTMLFormElement) => void;
+  onSave: (result: WritingResult, form: HTMLFormElement) => void;
 }) {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -24,9 +26,9 @@ function WritingForm({ children, label, getPayload, onSave }: {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const result = await response.json() as { ok?: boolean; error?: string };
+      const result = await response.json() as WritingResult;
       if (!response.ok || !result.ok) throw new Error(result.error ?? "Your changes could not be saved.");
-      onSave(payload, form);
+      onSave(result, form);
       setMessage("Saved.");
     } catch (error) {
       setMessage(error instanceof Error && !(error instanceof SyntaxError) ? error.message : "Your changes could not be saved. Check that you’re signed in.");
@@ -42,28 +44,78 @@ function WritingForm({ children, label, getPayload, onSave }: {
   </form>;
 }
 
-export function IdeasPanel({ initialIdeas }: { initialIdeas: string | null }) {
-  const [ideas, setIdeas] = useState(initialIdeas);
+const ideaDate = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "America/Indiana/Indianapolis",
+});
 
-  return <section id="ideas" className="ws-agenda ws-writing" aria-labelledby="ws-ideas-title">
-    <div className="ws-panel-heading"><h2 id="ws-ideas-title">Idea</h2></div>
+function IdeaEntry({ idea, onEdit, onDelete }: {
+  idea: WorkspaceIdea;
+  onEdit: (idea: WorkspaceIdea) => void;
+  onDelete: () => void;
+}) {
+  return <article className="ws-idea-entry">
+    <header className="ws-idea-dates ws-muted">
+      {idea.id === "ideas" ? "Imported " : "Saved "}
+      <time dateTime={idea.createdAt}>{ideaDate.format(new Date(idea.createdAt))}</time>
+      {idea.updatedAt !== idea.createdAt && <> · Edited <time dateTime={idea.updatedAt}>{ideaDate.format(new Date(idea.updatedAt))}</time></>}
+    </header>
+    <p className="ws-writing-text">{idea.body}</p>
+    <details>
+      <summary className="ws-text-button">Edit idea</summary>
+      <WritingForm label="Save changes" getPayload={fields => ({
+        kind: "idea-edit", id: idea.id, revision: idea.revision, body: fields.get("ideas"),
+      })} onSave={(result, form) => {
+        if (result.idea) onEdit(result.idea);
+        form.closest("details")?.removeAttribute("open");
+      }}>
+        <label>Idea notes<textarea name="ideas" defaultValue={idea.body} maxLength={12000} rows={6} required/></label>
+      </WritingForm>
+    </details>
+    <details>
+      <summary className="ws-text-button">Delete idea</summary>
+      <WritingForm label="Confirm deletion" getPayload={() => ({
+        kind: "idea-delete", id: idea.id, revision: idea.revision,
+      })} onSave={onDelete}>
+        <p>Delete this idea?</p>
+      </WritingForm>
+    </details>
+  </article>;
+}
+
+export function IdeasPanel({ initialIdeas }: { initialIdeas: WorkspaceIdea[] | null }) {
+  const [ideas, setIdeas] = useState(initialIdeas);
+  const submission = useRef<{ id: string; body: string } | null>(null);
+
+  return <details id="ideas" className="ws-agenda ws-writing" aria-labelledby="ws-ideas-title">
+    <summary className="ws-panel-heading ws-ideas-toggle"><h2 id="ws-ideas-title">Idea</h2></summary>
     <div className="ws-writing-content">
       {ideas === null ? <p className="ws-muted">Your ideas could not be loaded. Refresh to try again.</p> : <>
-        {ideas ? <p className="ws-writing-text">{ideas}</p> : <p className="ws-muted">No ideas saved yet.</p>}
-        <details>
-          <summary className="ws-text-button">{ideas ? "Edit ideas" : "Add ideas"}</summary>
-          <WritingForm label="Save ideas" getPayload={fields => ({
-            kind: "ideas", body: fields.get("ideas"), previous: ideas,
-          })} onSave={(payload, form) => {
-            setIdeas(String(payload.body).trim());
+        {ideas.length === 0 && <p className="ws-muted">No ideas saved yet.</p>}
+        <details className="ws-idea-add">
+          <summary className="ws-text-button">Add an idea</summary>
+          <WritingForm label="Save idea" getPayload={fields => {
+            const body = String(fields.get("ideas")).trim();
+            if (submission.current?.body !== body) submission.current = { id: crypto.randomUUID(), body };
+            return { kind: "idea-create", ...submission.current };
+          }} onSave={(result, form) => {
+            const saved = result.idea;
+            if (saved) setIdeas(current => [saved, ...(current ?? []).filter(item => item.id !== saved.id)]);
+            submission.current = null;
+            form.reset();
             form.closest("details")?.removeAttribute("open");
           }}>
-            <label>Idea notes<textarea name="ideas" defaultValue={ideas} maxLength={12000} rows={8}/></label>
+            <label>Idea notes<textarea name="ideas" maxLength={12000} rows={6} required/></label>
           </WritingForm>
         </details>
+        {ideas.map(idea => <IdeaEntry key={idea.id} idea={idea}
+          onEdit={saved => setIdeas(current => current?.map(item => item.id === saved.id ? saved : item) ?? null)}
+          onDelete={() => setIdeas(current => current?.filter(item => item.id !== idea.id) ?? null)}
+        />)}
       </>}
     </div>
-  </section>;
+  </details>;
 }
 
 export function QuoteEditor() {

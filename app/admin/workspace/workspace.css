@@ -146,6 +146,12 @@ select.lead-select { appearance:none; padding-right:2.4rem; background: white ur
 .ws-writing { margin-top: 25px; }
 .ws-writing-content { padding: 18px 21px; }
 .ws-writing-content > p + details { margin-top: 14px; }
+.ws-ideas-toggle { display: list-item; cursor: pointer; }
+.ws-ideas-toggle h2 { display: inline; }
+#ideas:not([open]) .ws-ideas-toggle { border-bottom: 0; }
+.ws-idea-entry { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 14px; min-width: 0; }
+.ws-idea-entry .ws-idea-dates { font-size: .875rem; margin-bottom: 5px; }
+.ws-idea-entry details { margin-top: 8px; }
 .ws-writing-text, .ws-quote blockquote { white-space: pre-wrap; overflow-wrap: anywhere; }
 .ws-writing-text, .ws-writing-form textarea[name="ideas"] {
   font: 500 clamp(1.35rem, 1.25rem + .5vw, 1.75rem)/1.45 "Caveat", cursive;

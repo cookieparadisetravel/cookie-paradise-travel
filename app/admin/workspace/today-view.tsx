@@ -3,7 +3,8 @@ import { FlightWatchCard } from "./flight-watch";
 import { PersonalizeButton, PhotoSlideshow, QuoteSlideshow } from "./inspiration";
 import { IdeasPanel } from "./writing";
 import type { workspaceOverview } from "@/lib/admin-overview";
-export function TodayView({overview,date,ideas}:{overview:ReturnType<typeof workspaceOverview>;date:string;ideas:string|null}){
+import type { WorkspaceIdea } from "@/lib/workspace-writing";
+export function TodayView({overview,date,ideas}:{overview:ReturnType<typeof workspaceOverview>;date:string;ideas:WorkspaceIdea[]|null}){
   const {metrics,actions,guideReview}=overview;
   const dayLabel=(day:string)=>new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"America/Indiana/Indianapolis"});
   return <main className="ws-page"><div className="ws-heading"><div><p className="ws-eyebrow">{date}</p><h1>Good to see you, Trung.</h1><p className="ws-muted">A clear mind. A meaningful day. One step closer.</p></div><PersonalizeButton/></div><PhotoSlideshow/>
