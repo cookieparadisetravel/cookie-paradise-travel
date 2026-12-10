@@ -142,3 +142,15 @@
 .lead-disclosure > summary::after { content:"+"; font-size:1.15rem; color:var(--muted-ink); }
 .lead-disclosure[open] > summary::after { content:"−"; }
 select.lead-select { appearance:none; padding-right:2.4rem; background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23566a60' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right .8rem center; }
+
+.ws-writing { margin-top: 25px; }
+.ws-writing-content { padding: 18px 21px; }
+.ws-writing-content > p + details { margin-top: 14px; }
+.ws-writing-text, .ws-quote blockquote { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ws-writing-form { margin-top: 14px; max-width: 44rem; display: grid; gap: 12px; }
+.ws-writing-form label { display: grid; gap: 4px; }
+.ws-writing-form :is(input, textarea, select) { min-width: 0; width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; background: white; }
+.ws-writing-form textarea { resize: vertical; }
+.ws-writing-form button { justify-self: start; }
+.ws-writing-form [role=status]:empty { display: none; }
+.ws-quote-bottom > div:first-child { min-width: 0; overflow-wrap: anywhere; }

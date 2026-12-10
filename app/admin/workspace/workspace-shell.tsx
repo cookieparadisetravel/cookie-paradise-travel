@@ -4,9 +4,10 @@ import { usePathname } from "next/navigation";
 import { ClipboardList, Compass, ExternalLink, Focus, Gift, Globe, ImageIcon, Inbox, LayoutDashboard, Leaf, LogOut, Menu, Plane, Search, Settings2, Users, X } from "lucide-react";
 import { WorkspaceProvider, useWorkspace } from "./inspiration";
 import type { WorkspacePhoto } from "./content";
+import type { WorkspaceQuote } from "@/lib/workspace-writing";
 
 const links=[{href:"/admin/today",label:"Today",icon:LayoutDashboard},{href:"/admin/inquiries",label:"Inquiries",icon:Inbox},{href:"/admin/bookings",label:"Bookings",icon:ClipboardList},{href:"/admin/flight-watch",label:"Vietnam flight watch",icon:Plane},{href:"/admin/referrals",label:"Partnerships",icon:Users},{href:"/admin/advisor-networks",label:"Travel advisor networks",icon:Globe},{href:"/admin/prospects",label:"Web prospects",icon:Compass},{href:"/admin/welcome-credits",label:"Welcome credits",icon:Gift},{href:"/admin/inspiration",label:"Inspiration",icon:ImageIcon},{href:"/admin/tools",label:"Tools & integrations",icon:Settings2}];
-export function WorkspaceShell({children,photos}:{children:ReactNode;photos:WorkspacePhoto[]}){return <div className="owner-workspace"><WorkspaceProvider initialPhotos={photos}><Shell>{children}</Shell></WorkspaceProvider></div>;}
+export function WorkspaceShell({children,photos,quotes}:{children:ReactNode;photos:WorkspacePhoto[];quotes:WorkspaceQuote[]}){return <div className="owner-workspace"><WorkspaceProvider initialPhotos={photos} savedQuotes={quotes}><Shell>{children}</Shell></WorkspaceProvider></div>;}
 function Shell({children}:{children:ReactNode}){
   const pathname=usePathname(),{focus,toggleFocus}=useWorkspace(),[open,setOpen]=useState(false),menuButton=useRef<HTMLButtonElement>(null),sidebar=useRef<HTMLElement>(null);
   const current=links.find(link=>link.href==="/admin/today"?pathname==="/admin"||pathname==="/admin/"||pathname==="/admin/today":pathname===link.href||pathname.startsWith(link.href+"/"))??links[links.length-1];
