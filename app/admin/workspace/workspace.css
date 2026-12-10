@@ -147,6 +147,9 @@ select.lead-select { appearance:none; padding-right:2.4rem; background: white ur
 .ws-writing-content { padding: 18px 21px; }
 .ws-writing-content > p + details { margin-top: 14px; }
 .ws-writing-text, .ws-quote blockquote { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ws-writing-text, .ws-writing-form textarea[name="ideas"] {
+  font: 500 clamp(1.35rem, 1.25rem + .5vw, 1.75rem)/1.45 "Caveat", cursive;
+}
 .ws-writing-form { margin-top: 14px; max-width: 44rem; display: grid; gap: 12px; }
 .ws-writing-form label { display: grid; gap: 4px; }
 .ws-writing-form :is(input, textarea, select) { min-width: 0; width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; background: white; }
