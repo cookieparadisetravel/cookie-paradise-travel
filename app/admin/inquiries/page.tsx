@@ -7,6 +7,7 @@ import { loadLeadInbox } from "@/lib/lead-inbox";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
+  title: "Leads | Cookie Paradise Travel",
   robots: {
     index: false,
     follow: false,

@@ -139,12 +139,16 @@ export async function completeSalesConsultation(sale: SalesProcess) {
   if (changed) await recordSalesEvent(sale,"consultation_completed",{},now);
 }
 
-export async function loadSalesNotes(sale: SalesProcess) {
+export async function loadSalesNotes(sale: SalesProcess, { includeMetaFormAnswers = false } = {}) {
   const { results } = await env.DB!.prepare(`SELECT id,body,created_by AS createdBy,created_at AS createdAt
     FROM inquiry_sales_notes WHERE sales_id=? OR sales_id IN (SELECT id FROM inquiry_sales WHERE guide_lead_id=?)
     UNION ALL SELECT id,body,created_by AS createdBy,created_at AS createdAt FROM inquiry_owner_notes
     WHERE booking_request_id=? OR booking_request_id IN (SELECT booking_request_id FROM inquiry_sales WHERE guide_lead_id=?) ORDER BY createdAt DESC,id DESC`).bind(sale.id,sale.guideId,sale.bookingId,sale.guideId).all<InquiryNote>();
-  return results;
+  if (!includeMetaFormAnswers || !sale.guideId) return results;
+  const { results: formNotes } = await env.DB!.prepare(`SELECT s.id,n.body,'Facebook' AS createdBy,s.created_at AS createdAt
+    FROM trip_guide_submissions s JOIN meta_lead_form_notes n ON n.submission_id=s.id
+    WHERE s.lead_id=?`).bind(sale.guideId).all<InquiryNote>();
+  return [...results, ...formNotes].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.id.localeCompare(a.id));
 }
 export async function saveSalesNote(sale: SalesProcess, note: { id: string; body: string }, owner: string) {
   if (!note.body.trim() || note.body.length>MAX_INQUIRY_NOTE_LENGTH) throw new Error("Enter a valid note.");

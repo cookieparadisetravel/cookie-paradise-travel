@@ -33,5 +33,6 @@ export function mapMetaLead(raw: unknown, expected: { id: string; formId: string
   const city = boundedText(fields.get("city"), 80) || "Not provided";
   return { firstName, email, phone: boundedText(fields.get("phone_number"), 40), city, timing, contactConsent: permission === "yes", marketingConsent: false,
     source: "meta" as const, submissionId: `meta:${lead.id}`, formId: lead.form_id, submittedAt: new Date(lead.created_time).toISOString(), referralCode: null,
+    metaFormAnswers: lead.field_data,
     attribution: { ...emptyAttribution, utmSource: "facebook", utmMedium: "paid_social", adId: lead.ad_id ?? "" } };
 }

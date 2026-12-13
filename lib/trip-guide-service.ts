@@ -11,6 +11,7 @@ export type TripGuideInput = {
   marketingConsent: boolean; referralCode: string | null; source: LeadSource;
   submissionId: string; formId?: string; submittedAt?: string; attribution: CampaignAttribution;
   contactConsent?: boolean; followupMode?: "manual" | "guide_only";
+  metaFormAnswers?: ReadonlyArray<{ name: string; values: string[] }>;
 };
 // Cutover prevents historical recovery from emailing an old, previously unseen lead.
 export const metaGuideAutomationStartsAt = "2026-11-10T20:06:16Z";
@@ -36,6 +37,11 @@ export async function saveTripGuideLead(input: TripGuideInput) {
   // Restrict this exception to the approved Meta guide intake, not other forms.
   const followupMode = input.source === "meta" && input.followupMode === "guide_only"
     ? "guide_only" : !contactConsent ? "manual" : input.followupMode ?? "automatic";
+  const answerLines = input.source === "meta" ? input.metaFormAnswers?.flatMap(({ name, values }) =>
+    values.filter(value => value.trim()).map(value => `${name}: ${value}`)) : undefined;
+  const answerNote = answerLines?.length
+    ? [`Facebook lead form answers · Lead ${input.submissionId.replace(/^meta:/, "")}`, ...answerLines].join("\n")
+    : null;
   // One lead per normalized email, with an immutable record of each source submission.
   // Only a distinct new submission can reopen a closed lead; delivery replays remain inert.
   const batch = await db.batch([
@@ -51,6 +57,10 @@ export async function saveTripGuideLead(input: TripGuideInput) {
       SELECT s.id,?,? FROM trip_guide_submissions s JOIN trip_guide_leads l ON l.id=s.lead_id
       WHERE s.id=? AND l.email=? ON CONFLICT(submission_id) DO NOTHING`)
       .bind(contactConsent ? 1 : 0,followupMode,input.submissionId,email),
+    ...(answerNote ? [db.prepare(`INSERT INTO meta_lead_form_notes (submission_id,body)
+      SELECT s.id,? FROM trip_guide_submissions s JOIN trip_guide_leads l ON l.id=s.lead_id
+      WHERE s.id=? AND s.source='meta' AND l.email=? ON CONFLICT(submission_id) DO NOTHING`)
+      .bind(answerNote,input.submissionId,email)] : []),
   ]);
   const created = Boolean(batch[0].results?.length);
   const submission = await db.prepare(`SELECT l.id,l.email,l.stop_token FROM trip_guide_submissions s JOIN trip_guide_leads l ON l.id=s.lead_id WHERE s.id=?`).bind(input.submissionId).first<{ id: string; email: string; stop_token: string }>();

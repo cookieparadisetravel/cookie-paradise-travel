@@ -280,7 +280,7 @@ export function InquiryDashboardClient({ inquiries, bookingsOnly = false, initia
 
   return (
     <main className="ws-workflow-page">
-      <div className="ws-workflow-heading"><div><p className="ws-eyebrow">{bookingsOnly ? "YOUR TRAVELERS" : "YOUR CONVERSATIONS"}</p><h1>{selectedInquiry ? "Booking details" : bookingsOnly ? "Bookings" : "Inquiries"}</h1><p>{selectedInquiry ? "Everything you need for the next step." : bookingsOnly ? "Travelers with signed agreements and a paid deposit." : "Follow up with leads and move them toward a signed agreement and deposit."}</p></div><div><small title={`Signed in as ${ownerEmail}`}>Square {squareMode === "sandbox" ? "Sandbox" : "Production"}</small>{!bookingsOnly && !selectedInquiry && <ManualLeadForm />}<button aria-label="Refresh inquiries" className="ws-button" onClick={refresh} type="button"><RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} /><span>Refresh</span></button></div></div>
+      <div className="ws-workflow-heading"><div><p className="ws-eyebrow">{bookingsOnly ? "YOUR TRAVELERS" : "YOUR CONVERSATIONS"}</p><h1>{selectedInquiry ? "Booking details" : bookingsOnly ? "Bookings" : "Leads"}</h1><p>{selectedInquiry ? "Everything you need for the next step." : bookingsOnly ? "Travelers with signed agreements and a paid deposit." : "Follow up with leads and move them toward a signed agreement and deposit."}</p></div><div><small title={`Signed in as ${ownerEmail}`}>Square {squareMode === "sandbox" ? "Sandbox" : "Production"}</small>{!bookingsOnly && !selectedInquiry && <ManualLeadForm />}<button aria-label="Refresh leads" className="ws-button" onClick={refresh} type="button"><RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} /><span>Refresh</span></button></div></div>
 
       {selectedInquiry ? (
         <InquiryDetail
@@ -305,7 +305,7 @@ export function InquiryDashboardClient({ inquiries, bookingsOnly = false, initia
           <a className="ws-text-button px-3" href="/admin/bookings">Confirmed bookings →</a>
         </nav>}
         {!bookingsOnly && <div className="ws-inquiry-filters" aria-label="Attention filters">
-          {([['new','New inquiries'],['missing_travelers','Missing traveler details'],['agreements','Agreements incomplete'],['invoice_issues','Invoice issues']] as const).map(([key,label])=><button type="button" className="ws-filter-pill" key={key} aria-pressed={attentionFilter===key} onClick={()=>selectAttention(key)}>{label} <span>{attentionCounts[key]}</span></button>)}
+          {([['new','New leads'],['missing_travelers','Missing traveler details'],['agreements','Agreements incomplete'],['invoice_issues','Invoice issues']] as const).map(([key,label])=><button type="button" className="ws-filter-pill" key={key} aria-pressed={attentionFilter===key} onClick={()=>selectAttention(key)}>{label} <span>{attentionCounts[key]}</span></button>)}
         </div>}
         {!bookingsOnly && <details className="ws-guide-queue"><summary>Trip guide emails · {feed.filter(entry=>entry.guide && ['needs_guide','guide_review'].includes(guideEmailState(entry.guide).bucket)).length} to review</summary><p className="ws-muted" style={{marginTop:10}}>Review requested guides and record emails sent outside the dashboard.</p><div className="ws-inquiry-filters">{([['needs_guide','Needs guide'],['guide_sent','Sent'],['guide_review','Check status'],['guide_inactive','No email action']] as const).map(([key,label])=><button type="button" className="ws-filter-pill" key={key} aria-pressed={attentionFilter===key} onClick={()=>selectAttention(key)}>{label} <span>{feed.filter(entry=>entry.guide && guideEmailState(entry.guide).bucket===key).length}</span></button>)}</div></details>}
         {!bookingsOnly && <details className="ws-reports"><summary>Sales overview & source conversions</summary><SalesOverview processes={salesProcesses}/></details>}
@@ -314,7 +314,7 @@ export function InquiryDashboardClient({ inquiries, bookingsOnly = false, initia
           <div className="border-b border-[var(--line)] p-4 sm:p-5">
             <div className="grid gap-3 lg:grid-cols-[minmax(240px,1fr)_180px_190px_180px]">
               <label className="relative block">
-                <span className="sr-only">{bookingsOnly ? "Search all bookings" : "Search all inquiries and bookings"}</span>
+                <span className="sr-only">{bookingsOnly ? "Search all bookings" : "Search all leads and bookings"}</span>
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted-ink)]" />
                 <input id="inquiry-search" className="min-h-11 w-full rounded-xl border border-[var(--input)] bg-white pl-10 pr-3 text-sm outline-none focus:border-[var(--orange)] focus:ring-4 focus:ring-[var(--gold)]/25" onChange={(event) => changeSearch(event.target.value)} placeholder="Contact or traveler name, email, phone, ID" type="search" value={search} />
               </label>
@@ -337,8 +337,8 @@ export function InquiryDashboardClient({ inquiries, bookingsOnly = false, initia
             </div>
           </div>
 
-          {search.trim() && <p className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] px-5 py-3 text-sm" role="status"><span>{visibleEntries.length} match{visibleEntries.length === 1 ? "" : "es"} across all {bookingsOnly ? "bookings" : "inquiries and bookings"}, including closed records.</span><button type="button" className="ws-text-button" onClick={() => changeSearch("")}>Clear search</button></p>}
-          {bookingsOnly ? <p className="px-5 py-3 text-sm font-bold">{feed.length} confirmed {feed.length === 1 ? "booking" : "bookings"}</p> : <nav aria-label="Inquiry groups" className="flex overflow-x-auto border-b border-[var(--line)] px-3 sm:px-5">
+          {search.trim() && <p className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] px-5 py-3 text-sm" role="status"><span>{visibleEntries.length} match{visibleEntries.length === 1 ? "" : "es"} across all {bookingsOnly ? "bookings" : "leads and bookings"}, including closed records.</span><button type="button" className="ws-text-button" onClick={() => changeSearch("")}>Clear search</button></p>}
+          {bookingsOnly ? <p className="px-5 py-3 text-sm font-bold">{feed.length} confirmed {feed.length === 1 ? "booking" : "bookings"}</p> : <nav aria-label="Lead groups" className="flex overflow-x-auto border-b border-[var(--line)] px-3 sm:px-5">
             {(["active", "all", "waitlist", "closed"] as const).map((tab) => (
               <button disabled={Boolean(search.trim())} key={tab} className={`min-h-12 whitespace-nowrap border-b-2 px-4 text-sm font-bold capitalize focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--gold)]/30 ${mainTab === tab ? "border-[var(--gold)] text-[var(--ink)]" : "border-transparent text-[var(--muted-ink)] hover:text-[var(--ink)]"}`} onClick={() => { setMainTab(tab); setAttentionFilter(null); setStage("all"); }} type="button">
                 {tab} ({tabCounts[tab]})
@@ -383,7 +383,7 @@ function FilterSelect({ children, disabled, icon: Icon, label, onChange, value }
 
 function InquiryList({ salesProcesses, bookingsOnly, entries, onOpen, onOpenGuide }: { salesProcesses: SalesProcess[]; bookingsOnly: boolean; entries: InquiryFeedEntry[]; onOpen: (inquiry: DashboardInquiry, section?: DetailSection) => void; onOpenGuide: (lead: GuideLeadRow) => void }) {
   if (entries.length === 0) {
-    return <div className="p-10 text-center"><ClipboardList className="mx-auto h-9 w-9 text-[var(--muted-ink)]" /><h3 className="mt-3 font-serif text-2xl font-bold">No matching {bookingsOnly ? "bookings" : "inquiries"}</h3><p className="mt-1 text-sm text-[var(--muted-ink)]">Try a different tab or clear a filter.</p></div>;
+    return <div className="p-10 text-center"><ClipboardList className="mx-auto h-9 w-9 text-[var(--muted-ink)]" /><h3 className="mt-3 font-serif text-2xl font-bold">No matching {bookingsOnly ? "bookings" : "leads"}</h3><p className="mt-1 text-sm text-[var(--muted-ink)]">Try a different tab or clear a filter.</p></div>;
   }
 
   return (
@@ -467,7 +467,7 @@ function InquiryDetail({ acceptanceDate, backButtonRef, inquiry, guideRequest, s
 
           <InquiryProgressChecklist inquiry={inquiry} onSectionChange={onSectionChange} />
 
-          <nav aria-label="Inquiry detail sections" className="mt-4 flex overflow-x-auto border-t border-[var(--line)]" role="tablist">
+          <nav aria-label="Lead detail sections" className="mt-4 flex overflow-x-auto border-t border-[var(--line)]" role="tablist">
             {(["overview", "travelers", "visa", "flights", "preparation", "payments", "activity"] as const).map((value) => (
               <button aria-controls={`inquiry-panel-${value}`} aria-selected={section === value} id={`inquiry-tab-${value}`} key={value} className={`min-h-12 whitespace-nowrap border-b-2 px-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--gold)]/30 sm:px-5 ${section === value ? "border-[var(--gold)] text-[var(--ink)]" : "border-transparent text-[var(--muted-ink)]"}`} onClick={() => onSectionChange(value)} role="tab" type="button">{detailSectionLabel(value)}</button>
             ))}
@@ -822,7 +822,7 @@ function detailSectionLabel(section: DetailSection) { return section === "visa" 
 function attentionFilterLabel(filter: Exclude<AttentionFilter, null>) {
   const guideLabels: Record<string,string> = { needs_guide: 'Needs guide · no send recorded', guide_sent: 'Guide sent', guide_review: 'Check email status or permission', guide_inactive: 'No email action' };
   if (guideLabels[filter]) return guideLabels[filter];
-  return filter === "new" ? "New inquiries" : filter === "missing_travelers" ? "Missing traveler details" : filter === "agreements" ? "Agreements incomplete" : "Invoice issues"; }
+  return filter === "new" ? "New leads" : filter === "missing_travelers" ? "Missing traveler details" : filter === "agreements" ? "Agreements incomplete" : "Invoice issues"; }
 function compareFeedEntries(a: InquiryFeedEntry, b: InquiryFeedEntry, sort: SortOption) {
   if (sort === "attention") {
     const priority = (entry: InquiryFeedEntry) => entry.guide ? ({ needs_guide: 2, guide_review: 1, guide_sent: 0, guide_inactive: 0 }[guideEmailState(entry.guide).bucket]) : 0;
