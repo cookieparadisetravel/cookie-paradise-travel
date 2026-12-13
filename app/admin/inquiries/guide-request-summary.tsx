@@ -16,7 +16,7 @@ export function GuideRequestSummary({ lead, showContact = true, manageStage = tr
   const manual = isManualLead(lead.source);
   const [confirmSent, setConfirmSent] = useState(false);
   const history: { event: string; status: string; createdAt: string; sentAt: string | null }[] = JSON.parse(lead.followup_history || "[]");
-  const historyLabel: Record<string,string> = { lead_source_updated:"Lead source updated", manual_lead_created: "Lead added manually", manual_guide_sent: "Guide sent externally (owner recorded)", reopened: "New request reopened this inquiry", closed: "Request closed", guide_email: "Guide email", owner_notification: "Owner notification", reminder_3: "Day 3 consultation reminder", reminder_7: "Day 7 consultation reminder", stage_changed:"Inquiry stage updated", follow_up_saved:"Follow-up action saved", consultation_booked:"Consultation booked", consultation_completed:"Consultation completed", booking_invitation:"Booking invitation email", booking_started:"Booking started" };
+  const historyLabel: Record<string,string> = { lead_source_updated:"Lead source updated", manual_lead_created: "Lead added manually", manual_guide_sent: "Guide sent externally (owner recorded)", reopened: "New request reopened this inquiry", closed: "Request closed", guide_email: "Guide email", owner_notification: "Owner notification", reminder_3: "Day 3 consultation reminder", reminder_7: "Day 7 consultation reminder", stage_changed:"Lead stage updated", follow_up_saved:"Follow-up action saved", consultation_booked:"Consultation booked", consultation_completed:"Consultation completed", booking_invitation:"Booking invitation email", booking_started:"Booking started" };
   const [status, setStatus] = useState(normalizeInquiryStage(lead.status));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -40,7 +40,7 @@ export function GuideRequestSummary({ lead, showContact = true, manageStage = tr
   }
   return <section className="rounded-2xl border border-[var(--line)] bg-white p-5 sm:p-6" aria-label="Trip guide request">
     <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-extrabold uppercase tracking-widest text-[var(--orange)]">{manual ? "Manual lead" : "Guide request"}</p><h2 className="mt-2 font-serif text-2xl font-bold">{showContact ? lead.first_name : "Trip guide and follow-up"}</h2></div>
-      {showContact && manageStage && <label className="text-sm font-bold">Inquiry stage<select className="mt-2 block min-h-11 rounded-xl border border-[var(--line)] bg-white px-3 font-normal" value={status} disabled={busy} onChange={event => { void changeStatus(event.target.value); }}>{inquiryStageOptions.map(([value,label]) => <option key={value} value={value} disabled={value==="reserved" && !lead.booking_id}>{label}</option>)}</select></label>}
+      {showContact && manageStage && <label className="text-sm font-bold">Lead stage<select className="mt-2 block min-h-11 rounded-xl border border-[var(--line)] bg-white px-3 font-normal" value={status} disabled={busy} onChange={event => { void changeStatus(event.target.value); }}>{inquiryStageOptions.map(([value,label]) => <option key={value} value={value} disabled={value==="reserved" && !lead.booking_id}>{label}</option>)}</select></label>}
     </div>
     {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-900">{error}</p>}
     <div className="mt-5 rounded-xl border border-[var(--line)] p-4">

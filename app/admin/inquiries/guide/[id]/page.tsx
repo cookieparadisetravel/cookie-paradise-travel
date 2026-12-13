@@ -10,7 +10,7 @@ import { CoupleEditor } from "../../couple-editor";
 import { GuideRequestSummary } from "../../guide-request-summary";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Inquiry details | Cookie Paradise Travel", robots: { index: false, follow: false } };
+export const metadata = { title: "Lead details | Cookie Paradise Travel", robots: { index: false, follow: false } };
 
 export default async function GuideInquiryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -28,7 +28,7 @@ export default async function GuideInquiryPage({ params }: { params: Promise<{ i
   const candidates=allLeads.filter(item=>item.id!==id && !item.couple_primary_id).map(item=>({id:item.id,name:item.first_name,contact:item.email||item.phone}));
   return <main className="ws-legacy-page"><div className="mx-auto max-w-[1500px]">
     {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Native navigation avoids the deployed vinext Link failure. */}
-    <a className="inline-flex min-h-11 items-center rounded-full border border-[var(--line)] bg-white px-4 text-sm font-bold" href="/admin/inquiries">← Back to inquiries</a>
+    <a className="inline-flex min-h-11 items-center rounded-full border border-[var(--line)] bg-white px-4 text-sm font-bold" href="/admin/inquiries">← Back to leads</a>
     <p className="mt-7 text-xs font-extrabold uppercase tracking-widest text-[var(--orange)]">Owner dashboard</p><h1 className="mt-2 mb-6 font-serif text-3xl font-bold">{lead.first_name}{partner && ` & ${partner.first_name}`}</h1>
 
     {contacts.map(({lead:contact,sale:contactSale})=><section key={contact.id} className="mb-8" aria-label={contact.first_name}>

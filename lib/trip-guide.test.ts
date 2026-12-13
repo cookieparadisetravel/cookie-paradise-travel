@@ -25,7 +25,7 @@ async function fixture() {
   let emailFails = false, calendarFails = false;
   const booked = new Set<string>();
   let onCalendar: (() => void) | undefined;
-  type Input = ReturnType<typeof leadInput> & { submittedAt?: string; contactConsent?: boolean; formId?: string };
+  type Input = ReturnType<typeof leadInput> & Pick<import("./trip-guide-service").TripGuideInput, "submittedAt" | "contactConsent" | "formId" | "metaFormAnswers">;
   type Save = (input: Input) => Promise<{ created: boolean; emailStatus: string }>;
   const service = await loadModule<{ saveTripGuideLead: Save; saveMetaDashboardLead: Save }>("lib/trip-guide-service.ts", {
     "cloudflare:workers": { env: runtime }, "./trip-guide-storage": storage, "./followup-history": history, "./trip-guide": guide,
@@ -84,6 +84,30 @@ test("Facebook dashboard intake saves Yes and No without sending any messages or
     const saved=(await inbox.loadLeadInbox()).leads[0];
     assert.equal(saved.contact_permission,consent ? 1 : 0); assert.equal(saved.followup_mode,"manual");
   }
+});
+test("a replay backfills Facebook form answers once in private Notes without changing an existing lead", async () => {
+  const f = await fixture();
+  const input = { ...leadInput(), source: "meta" as const, contactConsent: false,
+    submittedAt: "2026-12-01T12:00:00Z", submissionId: "meta:123" };
+  await f.saveMeta(input);
+  const [sale] = await f.sales.loadSalesProcesses();
+  const ownerNote = await f.sales.saveSalesNote(sale, { id: uuid(), body: "Owner note" }, "owner@example.test");
+  await f.sales.setSalesStage(sale, "closed");
+
+  const answers = [{ name: "preferred_regions", values: ["Northern Vietnam", "Central Vietnam"] },
+    { name: "other", values: [""] }];
+  assert.equal((await f.saveMeta({ ...input, metaFormAnswers: answers })).created, false);
+  await f.saveMeta({ ...input, metaFormAnswers: [{ name: "preferred_regions", values: ["Different"] }] });
+
+  assert.deepEqual(await f.sales.loadSalesNotes(sale), [ownerNote]);
+  const notes = await f.sales.loadSalesNotes(sale, { includeMetaFormAnswers: true });
+  assert.deepEqual(notes.map(note => ({ ...note })), [{ ...ownerNote }, {
+    id: "meta:123", body: "Facebook lead form answers · Lead 123\npreferred_regions: Northern Vietnam\npreferred_regions: Central Vietnam",
+    createdBy: "Facebook", createdAt: "2026-12-01T12:00:00.000Z",
+  }]);
+  assert.equal((await f.sales.getSalesProcess(sale.id))?.stage, "closed");
+  assert.equal(f.emails.length, 1);
+  assert.equal(f.subscriptions.length, 0);
 });
 test("a returning Facebook lead receives its requested guide and a later No stops website reminders",async()=>{
   const f=await ready(); f.runtime.ADMIN_OWNER_EMAIL="owner@example.test";
