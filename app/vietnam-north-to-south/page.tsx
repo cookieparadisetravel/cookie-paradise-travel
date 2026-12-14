@@ -1,5 +1,6 @@
 import { TravelMobileHeader } from "../components/travel-mobile-header";
 import Link from "next/link";
+import { Fragment } from "react";
 import { ArrowDown, ArrowUpRight, Plus } from "lucide-react";
 import { consultationBookingUrl } from "@/lib/consultation";
 import { publicPageMetadata } from "@/lib/public-page-metadata";
@@ -10,7 +11,6 @@ import styles from "./journey.module.css";
 
 const tripDescription = "Travel from Hanoi to Ho Chi Minh City on a 14-day small-group journey through Vietnam’s wartime history, with the former DMZ, Vinh Moc, Ky Anh, Cu Chi, and a night on Lan Ha Bay.";
 const routeMap = "/travel/vietnam-north-to-south-route.svg";
-const routePhotoSizes = "(max-width: 740px) 88vw, (max-width: 1600px) 38vw, 600px";
 const departureDates = ["May 1–14", "June 12–25", "July 10–23", "August 7–20"];
 
 export const metadata = publicPageMetadata({
@@ -106,8 +106,11 @@ export default function VietnamNorthToSouthPage() {
 
         <section id="history" className={styles.section} aria-labelledby="history-title">
           <div className={styles.sectionIntro}>
-            <h2 id="history-title">Hear the history where it happened.</h2>
-            <p>Local guides take you from colonial-era Hanoi through the former dividing line between North and South Vietnam to the sites that tell the story of the war and reunification.</p>
+            <div>
+              <h2 id="history-title">Hear the history where it happened.</h2>
+              <p>Local guides take you from colonial-era Hanoi through the former dividing line between North and South Vietnam to the sites that tell the story of the war and reunification.</p>
+            </div>
+            <JourneyPhoto photo="longBienDay" className={styles.routePhoto} sizes="(max-width: 740px) 88vw, (max-width: 1600px) 40vw, 640px" />
           </div>
           <div className={styles.historyGrid}>
             {historyStops.map(stop => (
@@ -130,11 +133,12 @@ export default function VietnamNorthToSouthPage() {
         </section>
 
         <section id="itinerary" className={styles.section} aria-labelledby="itinerary-title">
-          <div className={styles.sectionIntro}>
-            <h2 id="itinerary-title">Your day-by-day itinerary</h2>
-            <p>Open each day for the planned activities, included meals, and overnight stop.</p>
-          </div>
           <div className={styles.routeOverview}>
+            <div className={styles.routeIntro}>
+              <h2 id="itinerary-title">Your day-by-day itinerary</h2>
+              <p>Open each day for the planned activities, included meals, and overnight stop.</p>
+              <JourneyPhoto photo="phongNhaValley" className={styles.routePhoto} sizes="(max-width: 740px) 88vw, (max-width: 1600px) 45vw, 700px" />
+            </div>
             <figure className={styles.routeMap}>
               <a href={routeMap} target="_blank" rel="noopener noreferrer" aria-label="Open the North to South Vietnam route map at full size">
                 {/* eslint-disable-next-line @next/next/no-img-element -- Locally hosted SVG works at any resolution. */}
@@ -152,29 +156,29 @@ export default function VietnamNorthToSouthPage() {
                 <a href={routeMap} download>Download the route map</a>
               </figcaption>
             </figure>
-            <div className={styles.routePhotos}>
-              <JourneyPhoto photo="longBienDay" className={styles.routePhoto} sizes={routePhotoSizes} />
-              <JourneyPhoto photo="phongNhaValley" className={styles.routePhoto} sizes={routePhotoSizes} />
-              <JourneyPhoto photo="hienLuong" className={styles.routePhoto} sizes={routePhotoSizes} />
-            </div>
           </div>
           <div className={styles.itinerary}>
             {days.map((day, index) => (
-              <details className={styles.day} key={day.title} open={index === 0}>
-                <summary>
-                  <span className={styles.dayNumber}>Day {index + 1}</span>
-                  <span className={styles.dayHeading}><strong>{day.title}</strong><span>{day.place}</span></span>
-                  <Plus aria-hidden="true" size={21} />
-                </summary>
-                <div className={styles.dayDetails}>
-                  <p>{day.description}</p>
-                  <dl>
-                    <div><dt>Included meals</dt><dd>{day.meals}</dd></div>
-                    {"overnight" in day && <div><dt>Overnight</dt><dd>{day.overnight}</dd></div>}
-                  </dl>
-                  {"photo" in day && <JourneyPhoto photo={day.photo} className={styles.dayPhoto} sizes="(min-width: 760px) 34rem, 80vw" />}
-                </div>
-              </details>
+              <Fragment key={day.title}>
+                {"featurePhoto" in day && (
+                  <JourneyPhoto photo={day.featurePhoto} className={`${styles.routePhoto} ${styles.dayPanorama}`} sizes="(max-width: 1200px) 88vw, 1056px" />
+                )}
+                <details className={styles.day} open={index === 0}>
+                  <summary>
+                    <span className={styles.dayNumber}>Day {index + 1}</span>
+                    <span className={styles.dayHeading}><strong>{day.title}</strong><span>{day.place}</span></span>
+                    <Plus aria-hidden="true" size={21} />
+                  </summary>
+                  <div className={styles.dayDetails}>
+                    <p>{day.description}</p>
+                    <dl>
+                      <div><dt>Included meals</dt><dd>{day.meals}</dd></div>
+                      {"overnight" in day && <div><dt>Overnight</dt><dd>{day.overnight}</dd></div>}
+                    </dl>
+                    {"photo" in day && <JourneyPhoto photo={day.photo} className={styles.dayPhoto} sizes="(min-width: 760px) 34rem, 80vw" />}
+                  </div>
+                </details>
+              </Fragment>
             ))}
           </div>
         </section>

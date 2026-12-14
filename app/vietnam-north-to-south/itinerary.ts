@@ -58,6 +58,7 @@ export const days = [
   {
     place: "Quang Tri DMZ → Hue",
     title: "Cross the former divide at the 17th Parallel",
+    featurePhoto: "hienLuong",
     description: "Visit the Vinh Moc tunnels, where villagers sheltered underground, and cross Hien Luong Bridge over the Ben Hai River. Stop at Doc Mieu Firebase, explore Quang Tri Citadel, and visit La Vang Cathedral before continuing to Hue.",
     meals: "Breakfast, lunch, and dinner",
     overnight: "Hue",
