@@ -1,4 +1,29 @@
 export const photographs = {
+  longBienDusk: {
+    file: "long-bien-dusk", width: 1280, height: 1920,
+    alt: "Motorcyclists cross Hanoi’s Long Bien Bridge under glowing streetlights at dusk.",
+    place: "Hanoi", detail: "Long Bien Bridge at dusk",
+    photographer: "Hạnh Kiều", source: "https://unsplash.com/photos/motorcyclists-on-long-bien-bridge-hanoi-Faaqgps74u8",
+  },
+  longBienDay: {
+    file: "long-bien-day", width: 1280, height: 960,
+    alt: "The red steel spans of Long Bien Bridge rise above the trees and rooftops of Hanoi.",
+    place: "Day 2 · Hanoi", detail: "Long Bien Bridge",
+    photographer: "Easy Lee", source: "https://unsplash.com/photos/long-bien-bridge-in-hanoi-vietnam-on-a-sunny-day-lv8HdNRQR8U",
+  },
+  phongNhaValley: {
+    file: "phong-nha-valley", width: 1280, height: 960,
+    alt: "A river winds past farms and steep limestone hills in the Phong Nha valley.",
+    place: "Day 5 · Phong Nha", detail: "Farms along the river",
+    photographer: "Florian Delée", source: "https://unsplash.com/photos/river-flows-through-a-lush-green-valley-with-mountains-4GvrRCL0OZU",
+  },
+  hienLuong: {
+    file: "hien-luong-bridge", width: 1280, height: 802,
+    alt: "Hien Luong Bridge stretches across the Ben Hai River at Vietnam’s former dividing line.",
+    place: "Day 7 · Quang Tri", detail: "Hien Luong Bridge",
+    photographer: "Rolf Müller", source: "https://commons.wikimedia.org/wiki/File:Benhairiver1.jpg",
+    license: { label: "CC BY-SA 2.5 (cropped)", url: "https://creativecommons.org/licenses/by-sa/2.5/" },
+  },
   skyline: {
     file: "ho-chi-minh-city", width: 1800, height: 1200,
     alt: "Ho Chi Minh City's illuminated waterfront skyline reflected in the river at night",
@@ -74,7 +99,7 @@ export function JourneyPhoto({ photo, className = "", sizes = "(min-width: 1024p
       {/* Pre-sized local WebP files supply responsive images without a runtime image service. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={`/travel/${image.file}-1280.webp`}
-        srcSet={[640, 1280, 1800].map(width => `/travel/${image.file}-${width}.webp ${width}w`).join(", ")}
+        srcSet={[640, 1280, 1800].filter(width => width <= image.width).map(width => `/travel/${image.file}-${width}.webp ${width}w`).join(", ")}
         sizes={sizes} width={image.width} height={image.height}
         alt={image.alt} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} decoding="async" />
     </div>
