@@ -158,7 +158,23 @@ export default async function NorthernVietnamPage() {
     </div></section>
 
     <section className="north-wrap north-section north-intro" aria-labelledby="north-intro-title">
-      <div><p className="north-kicker">From city streets to mountain paths</p><h2 id="north-intro-title">See the north<br />{" "}<em>at ground level.</em></h2></div>
+      <div>
+        <p className="north-kicker">From city streets to mountain paths</p>
+        <h2 id="north-intro-title">See the north<br />{" "}<em>at ground level.</em></h2>
+        <figure>
+          <img
+            src="/travel/quang-phu-cau-incense-1080.webp"
+            srcSet="/travel/quang-phu-cau-incense-600.webp 600w, /travel/quang-phu-cau-incense-1080.webp 1080w"
+            sizes="(max-width: 720px) calc(100vw - 40px), (max-width: 1000px) calc(45vw - 49px), (max-width: 1264px) calc(45vw - 69px), 500px"
+            width={1080} height={720}
+            alt="An artisan arranges fans of bright pink incense sticks to dry in Quang Phu Cau."
+            loading="lazy" decoding="async"
+          />
+          <figcaption>
+            Quang Phu Cau · <a href="https://commons.wikimedia.org/wiki/File:Incense_in_Vietnam.jpg" target="_blank" rel="noopener noreferrer">Photo: Tran Tuan Viet</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noopener noreferrer">CC BY-SA 4.0</a>
+          </figcaption>
+        </figure>
+      </div>
       <div><p className="north-lead">Sip egg coffee in Hanoi. Roll tea leaves with a Muong family. Follow the paths through Mu Cang Chai’s rice terraces, then share lunch and try batik in a Hmong home.</p><p>This eight-day journey pairs hands-on cultural visits with time outdoors, finishing with a night on Lan Ha Bay. Your hotels, local guide, transport and scheduled experiences are arranged, with free evenings along the way.</p><p className="north-route">Hanoi · Long Coc · Nghia Lo · Tu Le · Mu Cang Chai · Lan Ha Bay</p></div>
     </section>
 
