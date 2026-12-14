@@ -55,15 +55,18 @@ export async function ensureInquirySalesStorage(seed=true) {
   try {await initialized;} catch(error) {initialized=undefined;throw error;}
   if (!seed) return;
   const db = env.DB!;
-  await db.batch([
-    db.prepare(`UPDATE inquiry_sales SET guide_lead_id=(SELECT l.id FROM trip_guide_leads l
+  // Keep the guard and assignment in sync so unmatched bookings are never rewritten as NULL.
+  const matchingLeadId = `SELECT l.id FROM trip_guide_leads l
       JOIN booking_requests b ON lower(trim(b.email))=l.email WHERE b.id=inquiry_sales.booking_request_id
       AND b.square_environment='production' AND b.trip_slug='vietnam-southern-charms-central-heritage'
       AND (b.status!='closed' OR julianday(l.created_at)<=julianday(b.created_at))
       AND NOT EXISTS (SELECT 1 FROM inquiry_sales other WHERE other.guide_lead_id=l.id)
       AND (SELECT count(*) FROM booking_requests same WHERE lower(trim(same.email))=l.email
-        AND same.square_environment='production' AND same.trip_slug=b.trip_slug)=1)
-      WHERE guide_lead_id IS NULL AND booking_request_id IS NOT NULL`),
+        AND same.square_environment='production' AND same.trip_slug=b.trip_slug)=1`;
+  await db.batch([
+    db.prepare(`UPDATE inquiry_sales SET guide_lead_id=(${matchingLeadId})
+      WHERE guide_lead_id IS NULL AND booking_request_id IS NOT NULL
+      AND (${matchingLeadId}) IS NOT NULL`),
     db.prepare(`INSERT INTO inquiry_sales (id,guide_lead_id,booking_request_id,consultation_booked_at,created_at,updated_at)
       SELECT 'g_'||l.id,l.id,
         (SELECT b.id FROM booking_requests b WHERE lower(trim(b.email))=l.email AND b.square_environment='production'
