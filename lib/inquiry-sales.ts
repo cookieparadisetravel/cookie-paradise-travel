@@ -35,14 +35,17 @@ export const salesSelect = `SELECT p.id,p.guide_lead_id AS guideId,p.booking_req
   LEFT JOIN inquiry_booking_invitations i ON i.id=(SELECT id FROM inquiry_booking_invitations
     WHERE sales_id=p.id ORDER BY julianday(created_at) DESC,rowid DESC LIMIT 1)`;
 
-export async function loadSalesProcesses(id?: string) {
-  await ensureInquirySalesStorage();
+type SalesLoadOptions = { seed?: boolean };
+
+export async function loadSalesProcesses(id?: string, { seed = true }: SalesLoadOptions = {}) {
+  // The hourly calendar batch initializes and seeds storage before loading individual leads.
+  if (seed) await ensureInquirySalesStorage();
   const query = env.DB!.prepare(`${salesSelect}${id ? " WHERE p.id=?" : ""} ORDER BY julianday(p.updated_at) DESC`);
   const { results } = await (id ? query.bind(id) : query).all<SalesProcess>();
   return results.map(sale=>({ ...sale,stage:salesStage(sale.stage) }));
 }
-export async function getSalesProcess(id: string) {
-  return (await loadSalesProcesses(id))[0] ?? null;
+export async function getSalesProcess(id: string, options: SalesLoadOptions = {}) {
+  return (await loadSalesProcesses(id, options))[0] ?? null;
 }
 export async function recordSalesEvent(sale: SalesProcess, event: string, details: unknown, at = new Date().toISOString()) {
   await env.DB!.prepare(`INSERT INTO inquiry_followup_history
