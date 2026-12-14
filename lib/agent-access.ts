@@ -56,11 +56,41 @@ export async function allowAgentRequest(agent: AgentIdentity) {
     .bind(agent.id, window).first<{ attempts: number }>();
   return !!row && row.attempts <= 60;
 }
-export async function agentAudit(agent: AgentIdentity, tool: string, target: string, outcome: string) {
-  const db = await agentDb(), now = new Date().toISOString();
-  // Store metadata only: never credentials, request bodies, customer notes or documents.
-  await db.batch([
-    db.prepare("INSERT INTO agent_activity VALUES (?,?,?,?,?,?)").bind(crypto.randomUUID(), agent.id, tool, target.slice(0, 100), outcome, now),
-    db.prepare("UPDATE agent_credentials SET last_used_at=? WHERE id=?").bind(now, agent.id),
+let cleanupAttempted = false;
+export async function agentAudit(agent: AgentIdentity, tool: string, target: string) {
+  const db = await agentDb();
+  const id = crypto.randomUUID(), now = Date.now();
+  const timestamp = new Date(now).toISOString();
+  const lastUsedCutoff = new Date(now - 10 * 60 * 1000).toISOString();
+  // Store metadata only. Confirm the start record before allowing the tool to run.
+  const [started] = await db.batch<{ id: string }>([
+    db.prepare(`INSERT INTO agent_activity (id,credential_id,tool,target,outcome,created_at)
+      VALUES (?,?,?,?,'started',?) RETURNING id`).bind(id, agent.id, tool, target.slice(0, 100), timestamp),
+    db.prepare(`UPDATE agent_credentials SET last_used_at=?
+      WHERE id=? AND (last_used_at IS NULL OR last_used_at < ?)`).bind(timestamp, agent.id, lastUsedCutoff),
   ]);
+  if (started.results[0]?.id !== id) throw new Error("Agent activity could not be recorded.");
+
+  // Claim cleanup before awaiting D1 so concurrent calls share the same per-isolate cap.
+  if (!cleanupAttempted) {
+    cleanupAttempted = true;
+    const cutoff = new Date(now - 90 * 86400000).toISOString();
+    try {
+      await db.prepare(`DELETE FROM agent_activity WHERE id IN (
+        SELECT id FROM agent_activity WHERE created_at < ? ORDER BY created_at LIMIT 500
+      )`).bind(cutoff).run();
+    } catch {
+      // A retention failure must not invalidate an already recorded start.
+      console.warn("Agent activity cleanup failed.");
+    }
+  }
+  return id;
+}
+
+export async function finishAgentAudit(agent: AgentIdentity, id: string, outcome: "succeeded" | "failed") {
+  const db = await agentDb();
+  const updated = await db.prepare(`UPDATE agent_activity SET outcome=?
+    WHERE id=? AND credential_id=? AND outcome='started' RETURNING id`)
+    .bind(outcome, id, agent.id).first<{ id: string }>();
+  if (updated?.id !== id) throw new Error("Agent activity could not be finalized.");
 }
