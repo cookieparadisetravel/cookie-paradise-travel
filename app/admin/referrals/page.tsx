@@ -41,6 +41,25 @@ export default async function ReferralDashboard() {
         </article>
       </div>
     </section>
+    <section className="mt-8" aria-labelledby="sales-agents-title">
+      <h2 id="sales-agents-title" className="font-serif text-2xl font-bold">Sales Agents</h2>
+      <article id="liz-medley" className="mt-4 scroll-mt-24 rounded-2xl border border-[var(--line)] bg-white p-5 sm:p-6">
+        <h3 className="font-serif text-2xl font-bold">Liz Medley</h3>
+        <p className="mt-1 text-sm text-[var(--muted-ink)]">Local creator · Vietnam trip consultations and Facebook videos</p>
+        <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold">
+          <a className="underline" href="https://docs.google.com/document/d/165O4OsZO5TLkFJX6E2SUyW9AQ_Li3-BlQORZABKHmpQ/edit" target="_blank" rel="noopener noreferrer">Private notes &amp; next steps ↗</a>
+          <a className="underline" href="https://docs.google.com/document/d/1Kg2kp_HxjRwZ0NE5MVWU_4E0M_mwzGcmtQTctEQUF2w/edit" target="_blank" rel="noopener noreferrer">Tour Vietnam in Columbus script ↗</a>
+        </div>
+        <details className="ws-partner-details">
+          <summary>Sales agent materials &amp; commission</summary>
+          <p className="mt-3 text-sm leading-6">Use the sales agent policy for commission, deposit payments, bonuses and cancellations.</p>
+          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold">
+            <a className="underline" href="https://drive.google.com/file/d/1VI9r2xFhVF-dsirRskcpsHMSOJZG-DfU/view" target="_blank" rel="noopener noreferrer">Commission &amp; marketing policy ↗</a>
+            <a className="underline" href="https://drive.google.com/drive/folders/1Uxrs1nlZvZNrbEVUjwUEFD_RQcFuod1X" target="_blank" rel="noopener noreferrer">Sales agent kit ↗</a>
+          </div>
+        </details>
+      </article>
+    </section>
     <details className="mt-8 rounded-2xl border border-[var(--line)] bg-white p-5 sm:p-6">
       <summary className="cursor-pointer"><h2 className="inline font-serif text-2xl font-bold">Referral Partners</h2></summary>
       <p className="mt-3 max-w-3xl text-sm leading-7 text-[var(--muted-ink)]">Open a partner to manage their referral materials, pilot dates, and commission reviews.</p>
