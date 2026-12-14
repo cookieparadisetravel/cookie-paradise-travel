@@ -38,7 +38,7 @@ export const tripGuideLeads = sqliteTable("trip_guide_leads", {
   guideEmailClaimedAt: text("guide_email_claimed_at"), guideEmailSentAt: text("guide_email_sent_at"), guideEmailMessageId: text("guide_email_message_id"),
   ownerNotificationStatus: text("owner_notification_status").notNull().default("pending"), mailerLiteStatus: text("mailerlite_status").notNull().default("not_requested"),
   contactedAt: text("contacted_at"), consultationBookedAt: text("consultation_booked_at"), stopToken: text("stop_token").notNull(), createdAt: text("created_at").notNull(),
-}, table => [uniqueIndex("trip_guide_leads_email_unique").on(table.email).where(sql`${table.email} <> ''`), uniqueIndex("trip_guide_leads_stop_token_unique").on(table.stopToken), index("trip_guide_leads_created_idx").on(table.createdAt)]);
+}, table => [uniqueIndex("trip_guide_leads_email_unique").on(table.email).where(sql`${table.email} <> ''`), uniqueIndex("trip_guide_leads_stop_token_unique").on(table.stopToken)]);
 
 export const tripGuideSubmissions = sqliteTable("trip_guide_submissions", {
   id: text("id").primaryKey(), leadId: text("lead_id").notNull().references(() => tripGuideLeads.id, { onDelete: "cascade" }),
@@ -66,7 +66,7 @@ export const inquirySales = sqliteTable("inquiry_sales", {
   consultationBookedAt: text("consultation_booked_at"), consultationStartsAt: text("consultation_starts_at"),
   consultationCompletedAt: text("consultation_completed_at"), calendarCheckedAt: text("calendar_checked_at"),
   createdAt: text("created_at").notNull(), updatedAt: text("updated_at").notNull(),
-}, table => [uniqueIndex("inquiry_sales_guide_cycle_unique").on(table.guideLeadId,table.cycleId),uniqueIndex("inquiry_sales_booking_unique").on(table.bookingRequestId),index("inquiry_sales_follow_up_idx").on(table.followUpDate)]);
+}, table => [uniqueIndex("inquiry_sales_guide_cycle_unique").on(table.guideLeadId,table.cycleId),uniqueIndex("inquiry_sales_booking_unique").on(table.bookingRequestId)]);
 export const inquirySalesNotes = sqliteTable("inquiry_sales_notes", {
   id: text("id").primaryKey(), salesId: text("sales_id").notNull().references(() => inquirySales.id, { onDelete: "cascade" }),
   body: text("body").notNull(), createdBy: text("created_by").notNull(), createdAt: text("created_at").notNull(),
