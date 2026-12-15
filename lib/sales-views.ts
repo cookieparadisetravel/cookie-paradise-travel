@@ -1,3 +1,4 @@
+import { edition, readingStyle } from "./travel-week.ts";
 import { todayPanel, todayScript, todayStyle, type SavedSpace } from "./agent-today.ts";
 import { type Agent, type Case, levels, stages } from "./sales-workspace.ts";
 import { normalizeInquiryStage } from "./inquiry-stage.ts";
@@ -24,7 +25,7 @@ export function page(title:string,body:string,actions="",status=200,todayMode:"a
   const nonce=todayMode==="agent"?crypto.randomUUID():"";
   const media=todayMode?"img-src 'self' data: blob:; ":"img-src 'self'; ";
   const scripts=nonce?`script-src 'nonce-${nonce}'; connect-src 'self'; `:"";
-  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" type="image/png" sizes="64x64" href="/cookie-non-la.png" /><link rel="apple-touch-icon" sizes="256x256" href="/favicon.png?v=nonla" /><title>${esc(title)} · Cookie Paradise Travel</title><style>${style}${todayMode?todayStyle:""}</style></head>
+  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" type="image/png" sizes="64x64" href="/cookie-non-la.png" /><link rel="apple-touch-icon" sizes="256x256" href="/favicon.png?v=nonla" /><title>${esc(title)} · Cookie Paradise Travel</title><style>${style}${todayMode?todayStyle+readingStyle:""}</style></head>
     <body><header><div><strong>Cookie Paradise Travel Company</strong>${actions}</div></header><main>${body}</main>${nonce?`<script nonce="${nonce}">${todayScript}</script>`:""}</body></html>`,
     {status,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"private, no-store","Referrer-Policy":"no-referrer","X-Robots-Tag":"noindex, nofollow",
     "X-Content-Type-Options":"nosniff","Content-Security-Policy":`default-src 'none'; ${media}${scripts}style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`}});
@@ -79,6 +80,20 @@ function card(r:Case,notes:Note[],preview:boolean) {
     ${editForm}${notes.length?`<details><summary>${preview?"Agent notes":"Your notes"} (${notes.length})</summary>${notes.map(n=>`<div class="note"><small>${esc(n.created_at.slice(0,10))} UTC</small><br>${esc(n.body)}</div>`).join("")}</details>`:""}
     ${preview?`<a href="${esc(ownerUrl)}">Open as owner</a>`:""}</article>`;
 }
+function weeklyReading() {
+  if (!edition) return "";
+  return `<section class="cpt-week" id="weekly-reading" aria-labelledby="weekly-heading">
+    <div class="week-heading"><h2 id="weekly-heading">This week in travel</h2><span>Week of ${esc(edition.date)}</span></div>
+    <div class="week-grid">${edition.cards.map(item=>`<article class="week-${item.key}">
+      <span class="week-category">${esc(item.label)}</span>
+      <h3>${esc(item.title)}</h3><p>${esc(item.summary)}</p>
+      <p class="week-action">${esc(item.takeaway)}</p>
+      <div><a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="Read ${esc(item.title)} at ${esc(item.source)} (opens in a new tab)">${esc(item.source)} <span aria-hidden="true">↗</span></a>
+      <small>${esc(item.published)}</small></div>
+    </article>`).join("")}</div>
+  </section>`;
+}
+
 export function workspace(agent:Pick<Agent,"id"|"name"|"horizon">,rows:Case[],notes:Note[],today:string,tab:string,notice:string,mode:"agent"|"owner-preview"="agent",personal?:SavedSpace) {
   const preview=mode==="owner-preview";
   const base=preview?`/admin/sales-agents?preview=${encodeURIComponent(agent.id)}&amp;`:"/sales-agent?";
@@ -91,7 +106,8 @@ export function workspace(agent:Pick<Agent,"id"|"name"|"horizon">,rows:Case[],no
   return page(preview?agent.name+" · "+tab:tab,`${banner}${tab==="Today"?"":`<div class="label">${esc(agent.name)} · ${esc(today)} · Indiana</div><h1>${tab}</h1>`}
     <nav>${Object.entries(views).map(([key,list])=>`<a class="tab" href="${base}view=${key}" ${tab===key?'aria-current="page"':""}>${key} · ${list.length}</a>`).join("")}</nav>
     ${notice?`<p class="note" role="status">${esc(notice)}</p>`:""}
-    ${tab==="Today"?`${todayPanel(agent,today,preview,personal,esc)}<div class="todo"><h2>Today’s follow-ups</h2><p class="muted">New leads without a due date and follow-ups through ${cutoff}, including overdue items.</p></div>`:""}
+    ${tab==="Today"?`${todayPanel(agent,today,preview,personal,esc)}<div class="todo"><div class="bar"><h2>Today’s follow-ups</h2>${edition?'<a href="#weekly-reading">This week in travel ↓</a>':""}</div><p class="muted">New leads without a due date and follow-ups through ${cutoff}, including overdue items.</p></div>`:""}
     ${tab==="Today"&&!preview?`<details><summary>Follow-up settings</summary>${form("horizon",`<div class="bar"><label>Follow-ups<select name="days">${[0,3,7].map(n=>option(String(n),n?"Through the next "+n+" days":"Through today",n===agent.horizon)).join("")}</select></label><button>Save view</button></div>`)}</details>`:""}
-    ${views[tab].map(r=>card(r,notes.filter(n=>n.sales_id===r.id),preview)).join("")||'<article>No matching assignments in this view.</article>'}`,actions,200,tab==="Today"?mode:null);
+    ${views[tab].map(r=>card(r,notes.filter(n=>n.sales_id===r.id),preview)).join("")||'<article>No matching assignments in this view.</article>'}
+    ${tab==="Today"?weeklyReading():""}`,actions,200,tab==="Today"?mode:null);
 }
