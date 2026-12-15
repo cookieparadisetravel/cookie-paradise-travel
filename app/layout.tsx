@@ -39,11 +39,6 @@ export const metadata: Metadata = {
     description: "Small-group tours and private trips to Vietnam, planned with Trung Le in Columbus, Indiana. Explore local food, culture and everyday life at a pace that fits you.",
     images: ["/travel/social-preview-hue-v3.jpg"],
   },
-  icons: {
-    icon: [{ url: "/favicon.png", type: "image/png", sizes: "256x256" }],
-    shortcut: "/favicon.png",
-    apple: "/favicon.png",
-  },
 };
 
 export default function RootLayout({
@@ -54,6 +49,8 @@ export default function RootLayout({
   return (
     <html lang="en-US">
       <head>
+        <link rel="icon" type="image/png" sizes="64x64" href="/cookie-non-la.png" />
+        <link rel="apple-touch-icon" sizes="256x256" href="/favicon.png?v=nonla" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* The App Router root layout is the document-wide location for this stylesheet. */}

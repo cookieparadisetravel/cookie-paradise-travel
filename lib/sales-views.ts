@@ -22,9 +22,9 @@ nav{justify-content:flex-start;margin:20px 0;gap:8px}.tab{color:#185750;backgrou
 @media(max-width:540px){h1{font-size:31px}article,.panel{padding:16px}.tab{font-size:14px;padding:9px}header{font-size:14px}}`;
 export function page(title:string,body:string,actions="",status=200,todayMode:"agent"|"owner-preview"|null=null) {
   const nonce=todayMode==="agent"?crypto.randomUUID():"";
-  const media=todayMode?"img-src 'self' data: blob:; ":"";
+  const media=todayMode?"img-src 'self' data: blob:; ":"img-src 'self'; ";
   const scripts=nonce?`script-src 'nonce-${nonce}'; connect-src 'self'; `:"";
-  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)} · Cookie Paradise Travel</title><style>${style}${todayMode?todayStyle:""}</style></head>
+  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" type="image/png" sizes="64x64" href="/cookie-non-la.png" /><link rel="apple-touch-icon" sizes="256x256" href="/favicon.png?v=nonla" /><title>${esc(title)} · Cookie Paradise Travel</title><style>${style}${todayMode?todayStyle:""}</style></head>
     <body><header><div><strong>Cookie Paradise Travel Company</strong>${actions}</div></header><main>${body}</main>${nonce?`<script nonce="${nonce}">${todayScript}</script>`:""}</body></html>`,
     {status,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"private, no-store","Referrer-Policy":"no-referrer","X-Robots-Tag":"noindex, nofollow",
     "X-Content-Type-Options":"nosniff","Content-Security-Policy":`default-src 'none'; ${media}${scripts}style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`}});
