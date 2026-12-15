@@ -3,6 +3,7 @@ import { sameOrigin, boundedBody } from "@/lib/lead-request";
 import { sendPreparationEmail } from "@/lib/mailersend-transactional";
 import { todayInIndiana } from "@/lib/payment-schedule";
 import { assignedRows, digest, edit, issue, notes, session, verify } from "@/lib/sales-workspace";
+import { loadSpace, parseSpace, saveSpace } from "@/lib/agent-inspiration";
 import { page, redirect, signIn, workspace } from "@/lib/sales-views";
 
 export const dynamic="force-dynamic";
@@ -24,12 +25,26 @@ export async function GET(req:Request) {
     const db=env.DB!,agent=await session(db,token);
     if(!agent) return set(signIn(),login,"",0);
     const query=new URL(req.url).searchParams;
-    return workspace(agent,await assignedRows(db,agent.id),await notes(db,agent.id),todayInIndiana(),query.get("view")||"Today",
-      query.get("saved")==="lead"?"Lead saved.":query.get("saved")==="view"?"Today view updated.":"");
+    const view=query.get("view")||"Today";
+    const personal=view==="Leads"||view==="Bookings"?undefined:await loadSpace(db,agent.id);
+    return workspace(agent,await assignedRows(db,agent.id),await notes(db,agent.id),todayInIndiana(),view,
+      query.get("saved")==="lead"?"Lead saved.":query.get("saved")==="view"?"Today view updated.":query.get("saved")==="space"?"Your changes are saved.":"","agent",personal);
   } catch {return failure(503);}
 }
 export async function POST(req:Request) {
-  if(!sameOrigin(req)||!req.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded")) return failure(403);
+  if(!sameOrigin(req)) return failure(403);
+  const media=req.headers.get("content-type")?.split(";")[0].trim();
+  if(media==="application/json") {
+    const db=env.DB!,agent=await session(db,cookie(req,login));
+    if(!agent) return failure(401);
+    try {
+      const body=JSON.parse(await boundedBody(req,1250000));
+      if(body.account!==agent.id || !Number.isSafeInteger(body.revision) || body.revision<0) return failure(409);
+      const saved=await saveSpace(db,agent.id,body.revision,parseSpace(body.space));
+      return saved?new Response(null,{status:204}):failure(409);
+    } catch { return failure(); }
+  }
+  if(media!=="application/x-www-form-urlencoded") return failure(403);
   try {
     const db=env.DB!,data=new URLSearchParams(await boundedBody(req,66000));
     const value=(key:string)=>(data.get(key)||"").trim(),action=value("action");

@@ -113,6 +113,7 @@ test("Booking, archived and stale records refuse writes",async()=>{
 });
 
 import { loadModule } from "../test-support/lead-fixture.ts";
+import * as inspiration from "./agent-inspiration.ts";
 import * as views from "./sales-views.ts";
 import { z } from "zod";
 test("Owner provisions silently. Session determines assignments and cannot be used as an owner",async()=>{
@@ -125,7 +126,7 @@ test("Owner provisions silently. Session determines assignments and cannot be us
     "@/lib/inquiry-sales-storage":{ensureInquirySalesStorage:async()=>{}},
     "@/lib/payment-schedule":{todayInIndiana:()=>"2026-12-15"},
     "@/lib/lead-request":{boundedBody:(r:Request)=>r.text(),sameOrigin:(r:Request)=>r.headers.get("origin")===new URL(r.url).origin},
-    "@/lib/sales-workspace":sales,"@/lib/sales-views":views,zod:{z},
+    "@/lib/agent-inspiration":inspiration,"@/lib/sales-workspace":sales,"@/lib/sales-views":views,zod:{z},
     "@/lib/mailersend-transactional":{transactionalEmailConfigured:()=>true,sendPreparationEmail:async(m:{text:string})=>{sent.push(m.text);}}
   };
   const admin=await loadModule<typeof import("../app/admin/sales-agents/route.ts")>("app/admin/sales-agents/route.ts",stubs);
@@ -152,7 +153,35 @@ test("Owner provisions silently. Session determines assignments and cannot be us
   assert.equal((await user.POST(post({action:"save",agent:"any"},cookie))).status,400);
   assert.equal((await user.POST(post({action:"horizon",days:"7"},cookie))).status,303);
   assert.match(await (await user.GET(get())).text(),/2026-12-22/);
+  const dashboard=await user.GET(get());
+  assert.match(dashboard.headers.get("content-security-policy")!,/script-src 'nonce-/);
+  assert.match(await dashboard.text(),/id="personalize"/);
+  const agent=(await db.prepare("SELECT id FROM sales_agents").first<{id:string}>())!;
+  const space=inspiration.initialSpace("My name");
+  space.focus="My private focus";
+  space.slides[0].quote="</blockquote><script>evil()</script>";
+  const save=(account:string,revision:number,token=cookie,origin=host)=>user.POST(new Request(host+"/sales-agent",{
+    method:"POST",headers:{cookie:token,origin,"content-type":"application/json"},
+    body:JSON.stringify({space,account,revision})
+  }));
+  assert.equal((await save(agent.id,0,"")).status,401);
+  assert.equal((await save(agent.id,0,cookie,"https://other.example.com")).status,403);
+  assert.equal((await save("other-agent",0)).status,409);
+  assert.equal((await save(agent.id,0)).status,204);
+  assert.equal((await save(agent.id,0)).status,409);
+  const personal=await (await user.GET(get())).text();
+  assert.match(personal,/My private focus/);
+  assert.match(personal,/&lt;script&gt;evil/);
+  assert.doesNotMatch(personal,/<script>evil/);
+  assert.doesNotMatch(await (await user.GET(new Request(host+"/sales-agent?view=Leads",{headers:{cookie}}))).text(),/My private focus/);
+  owner=true;
+  const ownerPreview=await admin.GET(new Request(host+"/admin/sales-agents?preview="+agent.id));
+  assert.equal(ownerPreview.status,200);
+  assert.doesNotMatch(await ownerPreview.text(),/My private focus|<script|<dialog/);
+  owner=false;
+  assert.equal((await save(agent.id,1)).status,204);
   await user.POST(post({action:"logout"},cookie));
+  assert.equal((await save(agent.id,2)).status,401);
   assert.doesNotMatch(await (await user.GET(get())).text(),/Test Agent/);
 });
 
@@ -165,7 +194,7 @@ test("Only the owner can preview an active agent, with assigned records, saved d
     "@/lib/inquiry-sales-storage":{ensureInquirySalesStorage:async()=>{}},
     "@/lib/payment-schedule":{todayInIndiana:()=>"2026-12-15"},
     "@/lib/lead-request":{sameOrigin:()=>true,boundedBody:(r:Request)=>r.text()},
-    "@/lib/sales-workspace":sales,"@/lib/sales-views":views,zod:{z},
+    "@/lib/agent-inspiration":inspiration,"@/lib/sales-workspace":sales,"@/lib/sales-views":views,zod:{z},
     "@/lib/mailersend-transactional":{transactionalEmailConfigured:()=>true}
   });
   const path="https://example.org/admin/sales-agents";
@@ -202,4 +231,27 @@ test("Only the owner can preview an active agent, with assigned records, saved d
   await sales.disable(db,a);
   assert.equal((await preview(a)).status,404);
   assert.doesNotMatch(await (await admin.GET(new Request(path))).text(),new RegExp("preview="+a));
+});
+
+test("Personal slides are bounded and independent across agents, with private photo removal",async()=>{
+  const {db,a,b}=await fixture();
+  const space=inspiration.initialSpace("Agent A");
+  const photo="data:image/jpeg;base64,"+btoa("\xff\xd8\xff"+"x".repeat(50)+"\xff\xd9");
+  space.slides.push({...space.slides[0],quote:"For family",photo});
+  assert.equal(await inspiration.loadSpace(db,a),undefined);
+  assert.equal(await inspiration.saveSpace(db,a,0,inspiration.parseSpace(space)),true);
+  assert.deepEqual((await inspiration.loadSpace(db,a))?.space,space);
+  assert.equal(await inspiration.loadSpace(db,b),undefined);
+  assert.equal(await inspiration.saveSpace(db,b,1,space),false);
+  assert.throws(()=>inspiration.parseSpace({...space,slides:[]}));
+  assert.throws(()=>inspiration.parseSpace({...space,slides:[...space.slides,...space.slides]}));
+  for(const value of [{photo:"https://example.com/image"},{photo:"data:image/svg+xml,<svg/>"},{photo:"a".repeat(400001)},
+    {quote:"a".repeat(181)},{scene:"constructor"},{scene:"../private"}]){
+    assert.throws(()=>inspiration.parseSpace({...space,slides:[{...space.slides[0],...value}]}));
+  }
+  space.slides.pop();
+  assert.equal(await inspiration.saveSpace(db,a,1,space),true);
+  assert.equal((await inspiration.loadSpace(db,a))?.space.slides.length,1);
+  await sales.disable(db,a);
+  assert.equal(await inspiration.saveSpace(db,a,2,space),false);
 });

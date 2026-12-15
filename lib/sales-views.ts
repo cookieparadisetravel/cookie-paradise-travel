@@ -1,3 +1,4 @@
+import { todayPanel, todayScript, todayStyle, type SavedSpace } from "./agent-today.ts";
 import { type Agent, type Case, levels, stages } from "./sales-workspace.ts";
 import { normalizeInquiryStage } from "./inquiry-stage.ts";
 
@@ -19,11 +20,14 @@ a{color:#075a51}summary{cursor:pointer;color:#075a51;font-weight:650;padding:8px
 nav{justify-content:flex-start;margin:20px 0;gap:8px}.tab{color:#185750;background:#e6efea}.tab[aria-current=page]{background:#155c53;color:white}
 .narrow{max-width:500px;margin:6vh auto}.narrow button{width:100%;margin:16px 0}.danger{color:#87260e;background:#fff3ea}
 @media(max-width:540px){h1{font-size:31px}article,.panel{padding:16px}.tab{font-size:14px;padding:9px}header{font-size:14px}}`;
-export function page(title:string,body:string,actions="",status=200) {
-  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)} · Cookie Paradise Travel</title><style>${style}</style></head>
-    <body><header><div><strong>Cookie Paradise Travel Company</strong>${actions}</div></header><main>${body}</main></body></html>`,
+export function page(title:string,body:string,actions="",status=200,todayMode:"agent"|"owner-preview"|null=null) {
+  const nonce=todayMode==="agent"?crypto.randomUUID():"";
+  const media=todayMode?"img-src 'self' data: blob:; ":"";
+  const scripts=nonce?`script-src 'nonce-${nonce}'; connect-src 'self'; `:"";
+  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)} · Cookie Paradise Travel</title><style>${style}${todayMode?todayStyle:""}</style></head>
+    <body><header><div><strong>Cookie Paradise Travel Company</strong>${actions}</div></header><main>${body}</main>${nonce?`<script nonce="${nonce}">${todayScript}</script>`:""}</body></html>`,
     {status,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"private, no-store","Referrer-Policy":"no-referrer","X-Robots-Tag":"noindex, nofollow",
-    "X-Content-Type-Options":"nosniff","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"}});
+    "X-Content-Type-Options":"nosniff","Content-Security-Policy":`default-src 'none'; ${media}${scripts}style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`}});
 }
 export function redirect(path:string) {
   return new Response(null,{status:303,headers:{Location:path,"Cache-Control":"private, no-store","Referrer-Policy":"no-referrer"}});
@@ -75,19 +79,19 @@ function card(r:Case,notes:Note[],preview:boolean) {
     ${editForm}${notes.length?`<details><summary>${preview?"Agent notes":"Your notes"} (${notes.length})</summary>${notes.map(n=>`<div class="note"><small>${esc(n.created_at.slice(0,10))} UTC</small><br>${esc(n.body)}</div>`).join("")}</details>`:""}
     ${preview?`<a href="${esc(ownerUrl)}">Open as owner</a>`:""}</article>`;
 }
-export function workspace(agent:Pick<Agent,"id"|"name"|"horizon">,rows:Case[],notes:Note[],today:string,tab:string,notice:string,mode:"agent"|"owner-preview"="agent") {
+export function workspace(agent:Pick<Agent,"id"|"name"|"horizon">,rows:Case[],notes:Note[],today:string,tab:string,notice:string,mode:"agent"|"owner-preview"="agent",personal?:SavedSpace) {
   const preview=mode==="owner-preview";
   const base=preview?`/admin/sales-agents?preview=${encodeURIComponent(agent.id)}&amp;`:"/sales-agent?";
-  const actions=preview?'<a href="/admin/sales-agents">Back to sales agents</a>':form("logout","<button>Sign out</button>");
+  const actions=preview?'<a href="/admin/sales-agents">Back to sales agents</a>':`<div class="bar"><span>${esc(agent.name)}</span>${form("logout","<button>Sign out</button>")}</div>`;
   const banner=preview?`<p class="note"><strong>Owner preview · ${esc(agent.name)}</strong><br>This view is read-only. Choose “Open as owner” to make changes under your own account.</p>`:"";
   const cutoff=new Date(Date.parse(today)+agent.horizon*86400000).toISOString().slice(0,10);
   const leads=rows.filter(r=>!r.booking),bookings=rows.filter(r=>r.booking);
   const views:Record<string,Case[]>={Today:leads.filter(r=>r.due?r.due<=cutoff:r.stage==="new"),Leads:leads,Bookings:bookings};
   if(!Object.hasOwn(views,tab)) tab="Today";
-  return page(preview?agent.name+" · "+tab:tab,`${banner}<div class="label">${esc(agent.name)} · ${esc(today)} · Indiana</div><h1>${tab}</h1>
+  return page(preview?agent.name+" · "+tab:tab,`${banner}${tab==="Today"?"":`<div class="label">${esc(agent.name)} · ${esc(today)} · Indiana</div><h1>${tab}</h1>`}
     <nav>${Object.entries(views).map(([key,list])=>`<a class="tab" href="${base}view=${key}" ${tab===key?'aria-current="page"':""}>${key} · ${list.length}</a>`).join("")}</nav>
     ${notice?`<p class="note" role="status">${esc(notice)}</p>`:""}
-    ${tab==="Today"?`<p>New leads without a due date and follow-ups through ${cutoff}, including overdue items.</p>`:""}
-    ${tab==="Today"&&!preview?`<details><summary>Personalize Today</summary>${form("horizon",`<div class="bar"><label>Follow-ups<select name="days">${[0,3,7].map(n=>option(String(n),n?"Through the next "+n+" days":"Through today",n===agent.horizon)).join("")}</select></label><button>Save view</button></div>`)}</details>`:""}
-    ${views[tab].map(r=>card(r,notes.filter(n=>n.sales_id===r.id),preview)).join("")||'<article>No matching assignments in this view.</article>'}`,actions);
+    ${tab==="Today"?`${todayPanel(agent,today,preview,personal,esc)}<div class="todo"><h2>Today’s follow-ups</h2><p class="muted">New leads without a due date and follow-ups through ${cutoff}, including overdue items.</p></div>`:""}
+    ${tab==="Today"&&!preview?`<details><summary>Follow-up settings</summary>${form("horizon",`<div class="bar"><label>Follow-ups<select name="days">${[0,3,7].map(n=>option(String(n),n?"Through the next "+n+" days":"Through today",n===agent.horizon)).join("")}</select></label><button>Save view</button></div>`)}</details>`:""}
+    ${views[tab].map(r=>card(r,notes.filter(n=>n.sales_id===r.id),preview)).join("")||'<article>No matching assignments in this view.</article>'}`,actions,200,tab==="Today"?mode:null);
 }
