@@ -20,7 +20,7 @@ export const schema = [
 export type Agent = {id:string; name:string; email:string; phone:string; enabled:number; horizon:number};
 export type Case = {
   id:string; name:string; email:string; phone:string; stage:string; updated:string;
-  booking:number|null; departure:string|null; accepted:string|null; due:string|null;
+  guideId:string|null; booking:number|null; departure:string|null; accepted:string|null; due:string|null;
   action:string; agent:string|null; interest:string; signed:number; travelers:number;
   submitted:number; locked:number;
 };
@@ -100,7 +100,7 @@ export async function session(db:D1Database,token:string,now=Date.now()) {
     WHERE s.digest=? AND s.expires>? AND a.enabled=1`).bind(await digest(token),now).first<Agent>();
 }
 // Do not select owner notes, marketing permissions, payment details or traveler documents.
-const projection=`SELECT p.id,p.booking_request_id AS booking,p.updated_at AS updated,
+const projection=`SELECT p.id,p.guide_lead_id AS guideId,p.booking_request_id AS booking,p.updated_at AS updated,
   coalesce(b.full_name,l.first_name) AS name,coalesce(b.email,l.email) AS email,coalesce(b.phone,l.phone,'') AS phone,
   coalesce(b.status,l.status) AS stage,p.follow_up_date AS due,p.next_action AS action,
   a.agent,b.departure,b.company_accepted_at AS accepted,coalesce(i.level,'Unknown') AS interest,

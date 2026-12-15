@@ -4,8 +4,9 @@ import { requireOwner } from "@/lib/owner-auth";
 import { ensureInquirySalesStorage } from "@/lib/inquiry-sales-storage";
 import { transactionalEmailConfigured } from "@/lib/mailersend-transactional";
 import { sameOrigin, boundedBody } from "@/lib/lead-request";
-import { type Agent, prepareWorkspace, addAgent, disable, assign, ownerRows } from "@/lib/sales-workspace";
-import { ownerView, page, redirect } from "@/lib/sales-views";
+import { todayInIndiana } from "@/lib/payment-schedule";
+import { type Agent, prepareWorkspace, addAgent, disable, assign, ownerRows, assignedRows, notes } from "@/lib/sales-workspace";
+import { ownerView, page, redirect, workspace } from "@/lib/sales-views";
 
 export const dynamic="force-dynamic";
 const path="/admin/sales-agents";
@@ -20,14 +21,23 @@ export async function GET(request:Request) {
   if(!await requireOwner(path)) return error(403);
   try {
     const db=await database();
+    const query=new URL(request.url).searchParams;
+    if(query.has("preview")) {
+      const id=z.string().uuid().safeParse(query.get("preview"));
+      if(!id.success) return error(404);
+      const agent=await db.prepare("SELECT id,name,horizon FROM sales_agents WHERE id=? AND enabled=1")
+        .bind(id.data).first<Pick<Agent,"id"|"name"|"horizon">>();
+      if(!agent) return error(404);
+      return workspace(agent,await assignedRows(db,agent.id),await notes(db,agent.id),todayInIndiana(),query.get("view")||"Today","","owner-preview");
+    }
     const list=await db.prepare("SELECT id,name,email,phone,enabled FROM sales_agents ORDER BY name").all<Agent>();
-    const state=new URL(request.url).searchParams.get("result");
+    const state=query.get("result");
     return ownerView(list.results,await ownerRows(db),state==="created"?"Account created. No invitation sent.":
       state==="exists"?"That email already has an account. No changes made.":state==="saved"?"Changes saved.":"",transactionalEmailConfigured());
   } catch { return error(503); }
 }
 export async function POST(request:Request) {
-  if(!sameOrigin(request)) return error(403);
+  if(!sameOrigin(request)||new URL(request.url).searchParams.has("preview")) return error(403);
   const owner=await requireOwner(path);
   if(!owner) return error(403);
   try {

@@ -41,6 +41,7 @@ export function signIn(code=false,error=false) {
 }
 export function ownerView(agents:Agent[],rows:Case[],notice:string,mail:boolean) {
   const roster=agents.map(a=>`<article class="bar"><div><strong>${esc(a.name)}</strong> · ${a.enabled?"Active":"Disabled"}<br>${esc(a.email)} · ${esc(a.phone)}<br><small>${rows.filter(r=>r.agent===a.id).length} current assignments</small></div>
+    ${a.enabled?`<a class="tab" href="/admin/sales-agents?preview=${encodeURIComponent(a.id)}" aria-label="View as agent · ${esc(a.name)}">View as agent</a>`:""}
     ${a.enabled?form("disable",field("id",a.id)+'<label><span><input style="width:auto" type="checkbox" required name="confirm" value="yes"> End access and unassign leads</span></label><button class="danger">Disable account</button>'):
       form("enable",field("id",a.id)+'<button>Restore access</button>')}</article>`).join("");
   return page("Sales agents",`<h1>Sales agents</h1><p>Only you can create accounts and assign records. New accounts start empty. No invitations are sent.</p>
@@ -54,9 +55,9 @@ export function ownerView(agents:Agent[],rows:Case[],notice:string,mail:boolean)
     '<a href="/admin/referrals">Back to Partnerships</a>');
 }
 type Note={sales_id:string; body:string; created_at:string};
-function card(r:Case,notes:Note[]) {
+function card(r:Case,notes:Note[],preview:boolean) {
   const stage=normalizeInquiryStage(r.stage);
-  const canEdit=!r.booking && stages.includes(stage);
+  const canEdit=!preview && !r.booking && stages.includes(stage);
   const lock=r.locked?"readonly":"";
   const editForm=canEdit?`<details><summary>Edit lead or add a note</summary>
     ${form("save",field("id",r.id)+field("updated",r.updated)+`<div class="grid">${entry("Name","name",r.name,"required maxlength=120 "+lock)}${entry("Phone","phone",r.phone,"type=tel maxlength=40 "+lock)}
@@ -65,21 +66,28 @@ function card(r:Case,notes:Note[]) {
       <div class="grid">${entry("Next action","next",r.action,"maxlength=400")}${entry("Follow-up date","due",r.due||"","type=date")}</div>
       <label>New note for you and Trung<textarea name="note" rows="3" maxlength="5000"></textarea></label>
       <p><small>Ask Trung for email corrections${r.locked?" or changes to this returning traveler’s contact details":""}. Keep payment and identity documents out of notes.</small></p><button>Save lead</button>`)}</details>`:"";
+  const ownerUrl=r.booking?`/admin/inquiries/${r.booking}?section=overview`:
+    r.guideId?`/admin/inquiries/guide/${encodeURIComponent(r.guideId)}`:"/admin/inquiries";
   return `<article><div class="bar"><h2>${esc(r.name)}</h2><span class="pill">${esc(readable(stage))}</span></div>
     <p>${esc(r.email)} ${r.phone?" · "+esc(r.phone):""}</p>
     ${r.booking?`<p>Departure · ${esc(r.departure)}<br>${r.signed?esc(r.signed)+" of "+esc(r.travelers)+" agreements signed":r.submitted?"Agreement sent":"Awaiting agreement"}${r.accepted?" · Company accepted":""}</p>`:
       `<p>Interest · ${esc(r.interest)}</p>${r.due||r.action?`<p class="note">${esc(r.due)} ${esc(r.action)}</p>`:""}`}
-    ${editForm}${notes.length?`<details><summary>Your notes (${notes.length})</summary>${notes.map(n=>`<div class="note"><small>${esc(n.created_at.slice(0,10))} UTC</small><br>${esc(n.body)}</div>`).join("")}</details>`:""}</article>`;
+    ${editForm}${notes.length?`<details><summary>${preview?"Agent notes":"Your notes"} (${notes.length})</summary>${notes.map(n=>`<div class="note"><small>${esc(n.created_at.slice(0,10))} UTC</small><br>${esc(n.body)}</div>`).join("")}</details>`:""}
+    ${preview?`<a href="${esc(ownerUrl)}">Open as owner</a>`:""}</article>`;
 }
-export function workspace(agent:Agent,rows:Case[],notes:Note[],today:string,tab:string,notice:string) {
+export function workspace(agent:Pick<Agent,"id"|"name"|"horizon">,rows:Case[],notes:Note[],today:string,tab:string,notice:string,mode:"agent"|"owner-preview"="agent") {
+  const preview=mode==="owner-preview";
+  const base=preview?`/admin/sales-agents?preview=${encodeURIComponent(agent.id)}&amp;`:"/sales-agent?";
+  const actions=preview?'<a href="/admin/sales-agents">Back to sales agents</a>':form("logout","<button>Sign out</button>");
+  const banner=preview?`<p class="note"><strong>Owner preview · ${esc(agent.name)}</strong><br>This view is read-only. Choose “Open as owner” to make changes under your own account.</p>`:"";
   const cutoff=new Date(Date.parse(today)+agent.horizon*86400000).toISOString().slice(0,10);
   const leads=rows.filter(r=>!r.booking),bookings=rows.filter(r=>r.booking);
   const views:Record<string,Case[]>={Today:leads.filter(r=>r.due?r.due<=cutoff:r.stage==="new"),Leads:leads,Bookings:bookings};
   if(!Object.hasOwn(views,tab)) tab="Today";
-  return page(tab,`<div class="label">${esc(agent.name)} · ${esc(today)} · Indiana</div><h1>${tab}</h1>
-    <nav>${Object.entries(views).map(([key,list])=>`<a class="tab" href="/sales-agent?view=${key}" ${tab===key?'aria-current="page"':""}>${key} · ${list.length}</a>`).join("")}</nav>
+  return page(preview?agent.name+" · "+tab:tab,`${banner}<div class="label">${esc(agent.name)} · ${esc(today)} · Indiana</div><h1>${tab}</h1>
+    <nav>${Object.entries(views).map(([key,list])=>`<a class="tab" href="${base}view=${key}" ${tab===key?'aria-current="page"':""}>${key} · ${list.length}</a>`).join("")}</nav>
     ${notice?`<p class="note" role="status">${esc(notice)}</p>`:""}
-    ${tab==="Today"?`<p>New leads without a due date and follow-ups through ${cutoff}, including overdue items.</p>
-      <details><summary>Personalize Today</summary>${form("horizon",`<div class="bar"><label>Follow-ups<select name="days">${[0,3,7].map(n=>option(String(n),n?"Through the next "+n+" days":"Through today",n===agent.horizon)).join("")}</select></label><button>Save view</button></div>`)}</details>`:""}
-    ${views[tab].map(r=>card(r,notes.filter(n=>n.sales_id===r.id))).join("")||'<article>Nothing to show here yet. Only records assigned to you appear in this workspace.</article>'}`,form("logout","<button>Sign out</button>"));
+    ${tab==="Today"?`<p>New leads without a due date and follow-ups through ${cutoff}, including overdue items.</p>`:""}
+    ${tab==="Today"&&!preview?`<details><summary>Personalize Today</summary>${form("horizon",`<div class="bar"><label>Follow-ups<select name="days">${[0,3,7].map(n=>option(String(n),n?"Through the next "+n+" days":"Through today",n===agent.horizon)).join("")}</select></label><button>Save view</button></div>`)}</details>`:""}
+    ${views[tab].map(r=>card(r,notes.filter(n=>n.sales_id===r.id),preview)).join("")||'<article>No matching assignments in this view.</article>'}`,actions);
 }

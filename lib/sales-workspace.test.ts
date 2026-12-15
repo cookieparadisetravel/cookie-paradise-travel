@@ -63,7 +63,7 @@ test("Only assigned leads can be read and edited. Owner notes and other agents' 
   assert.equal((await sales.ownerRows(db)).length,2);
   const notes=await sales.notes(db,a);
   assert.deepEqual(notes.map(n=>n.body),["test note"]);
-  const page=await workspace({id:a,name:"A",email:"",phone:"",horizon:0,enabled:1},mine,notes,"2027-01-02","Today","").text();
+  const page=await workspace({id:a,name:"A",horizon:0},mine,notes,"2027-01-02","Today","").text();
   assert.match(page,/&lt;script&gt;/);assert.doesNotMatch(page,/<script>|private note|b@example.com/);
   await sales.assign(db,"a",b,"owner");
   assert.equal(await sales.edit(db,a,"a",mine[0].updated,edit),false);
@@ -154,4 +154,52 @@ test("Owner provisions silently. Session determines assignments and cannot be us
   assert.match(await (await user.GET(get())).text(),/2026-12-22/);
   await user.POST(post({action:"logout"},cookie));
   assert.doesNotMatch(await (await user.GET(get())).text(),/Test Agent/);
+});
+
+test("Only the owner can preview an active agent, with assigned records, saved dates and no session changes",async()=>{
+  const {db,sql,a,b}=await fixture();
+  let owner=false;
+  const admin=await loadModule<typeof import("../app/admin/sales-agents/route.ts")>("app/admin/sales-agents/route.ts",{
+    "cloudflare:workers":{env:{DB:db}},
+    "@/lib/owner-auth":{requireOwner:async()=>owner?{email:"owner@example.org"}:null},
+    "@/lib/inquiry-sales-storage":{ensureInquirySalesStorage:async()=>{}},
+    "@/lib/payment-schedule":{todayInIndiana:()=>"2026-12-15"},
+    "@/lib/lead-request":{sameOrigin:()=>true,boundedBody:(r:Request)=>r.text()},
+    "@/lib/sales-workspace":sales,"@/lib/sales-views":views,zod:{z},
+    "@/lib/mailersend-transactional":{transactionalEmailConfigured:()=>true}
+  });
+  const path="https://example.org/admin/sales-agents";
+  const preview=(id:string,view="Today")=>admin.GET(new Request(path+"?preview="+id+"&view="+view));
+  assert.equal((await preview(a)).status,403);
+  owner=true;
+  assert.match(await (await admin.GET(new Request(path))).text(),new RegExp("preview="+a));
+  assert.equal((await preview("invalid")).status,404);
+  assert.equal((await preview(crypto.randomUUID())).status,404);
+  assert.match(await (await preview(a)).text(),/Leads · 0/);
+  sql.exec("UPDATE inquiry_sales SET follow_up_date='2026-12-20',id='different' WHERE id='a'");
+  await sales.assign(db,"different",a,"owner");
+  await sales.assign(db,"b",b,"owner");
+  sql.prepare("UPDATE sales_agents SET horizon=7 WHERE id=?").run(a);
+  const response=await preview(a);
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get("set-cookie"),null);
+  assert.match(response.headers.get("cache-control")!,/no-store/);
+  const html=await response.text();
+  assert.match(html,/Owner preview · a/);
+  assert.match(html,/through 2026-12-22/);
+  assert.match(html,/a@example.com/);
+  assert.match(html,/href="\/admin\/inquiries\/guide\/a"/);
+  assert.match(html,new RegExp("preview="+a+"&amp;view=Bookings"));
+  assert.doesNotMatch(html,/b@example.com|<form|Sign out|Personalize Today/);
+  assert.doesNotMatch(await (await preview(b,"Leads")).text(),/a@example.com/);
+  assert.equal((await admin.POST(new Request(path+"?preview="+a,{method:"POST",body:"action=disable&confirm=yes&id="+a}))).status,403);
+  sql.exec(`INSERT INTO booking_requests(id,trip_slug,full_name,email,departure,room_preference,party_size,square_environment)
+    VALUES(1,'demo','Traveler','a@example.com','2027','twin',1,'production');
+    UPDATE inquiry_sales SET booking_request_id=1 WHERE guide_lead_id='a'`);
+  assert.match(await (await preview(a,"Bookings")).text(),/href="\/admin\/inquiries\/1\?section=overview"/);
+  assert.doesNotMatch(await (await preview(b,"Bookings")).text(),/a@example.com/);
+  assert.equal(sql.prepare("SELECT count(*) AS n FROM sales_agent_sessions").get()?.n,0);
+  await sales.disable(db,a);
+  assert.equal((await preview(a)).status,404);
+  assert.doesNotMatch(await (await admin.GET(new Request(path))).text(),new RegExp("preview="+a));
 });
