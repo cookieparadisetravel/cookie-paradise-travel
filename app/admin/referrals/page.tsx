@@ -43,6 +43,7 @@ export default async function ReferralDashboard() {
     </section>
     <section className="mt-8" aria-labelledby="sales-agents-title">
       <h2 id="sales-agents-title" className="font-serif text-2xl font-bold">Sales Agents</h2>
+      <a className="inline-block mt-3 rounded-full bg-[#133e3b] px-5 py-3 font-semibold text-white" href="/admin/sales-agents">Manage agent accounts &amp; assignments</a>
       <article id="liz-medley" className="mt-4 scroll-mt-24 rounded-2xl border border-[var(--line)] bg-white p-5 sm:p-6">
         <h3 className="font-serif text-2xl font-bold">Liz Medley</h3>
         <p className="mt-1 text-sm text-[var(--muted-ink)]">Local creator · Vietnam trip consultations and Facebook videos</p>
@@ -104,3 +105,4 @@ export default async function ReferralDashboard() {
     </details>
   </div></main>;
 }
+
