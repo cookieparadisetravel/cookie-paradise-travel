@@ -103,7 +103,7 @@ export default async function FitTravelPage() {
       <div className="fit-wrap fit-section fit-planner-grid">
         <div className="fit-planner-image">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/about-trung.jpg" alt="Trung Le, founder of Cookie Paradise Travel Company, at his Columbus bakery trailer" width={960} height={1280} loading="lazy" />
+          <img src="/trung-le.webp" alt="Trung Le, founder of Cookie Paradise Travel Company, at his Columbus bakery trailer" width={960} height={1280} loading="lazy" />
           <p className="fit-small">Trung Le · Founder &amp; Vietnam trip planner</p>
         </div>
         <div><p className="fit-kicker"><MapPin size={14} aria-hidden="true" /> Columbus, Indiana</p><h2 id="fit-planner-title">Meet Trung</h2><p className="fit-body">I spent the first 16 years of my life in Vietnam, growing up in Yen Bai in the north and Binh Duong in the south. I later lived in Ho Chi Minh City for seven years. If this is your first visit, you can ask me the small questions too, like what to order at a breakfast stall or what to wear to a pagoda.</p></div>

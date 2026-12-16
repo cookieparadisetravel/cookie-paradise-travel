@@ -113,7 +113,7 @@ export function DecemberLandingPage({ campaign }: { campaign: DecemberCampaign }
 
     <section className="december-local-strip" aria-labelledby="local-connection-title">
       <div className="december-local-inner">
-        <img src="/about-trung.jpg" width={120} height={120} alt="Trung Le, founder of Cookie Paradise Travel Company" />
+        <img src="/trung-le-avatar.webp" width={120} height={120} alt="Trung Le, founder of Cookie Paradise Travel Company" />
         <div className="december-local-copy">
           <p className="december-eyebrow">Your local connection</p>
           <h2 id="local-connection-title">Your Vietnam trip starts with someone local.</h2>
@@ -192,7 +192,7 @@ export function DecemberLandingPage({ campaign }: { campaign: DecemberCampaign }
 
     <section id="meet-trung" className="december-founder">
       <div className="december-section december-founder-grid">
-        <img src="/about-trung.jpg" width={960} height={1280} alt="Trung Le in front of his Cookie Paradise bakery trailer" loading="lazy" />
+        <img src="/trung-le.webp" width={960} height={1280} alt="Trung Le in front of his Cookie Paradise bakery trailer" loading="lazy" />
         <div>
           <p className="december-eyebrow">From Columbus, Indiana, to Vietnam</p>
           <h2>Meet Trung Le.<br /><em>Your local trip planner.</em></h2>

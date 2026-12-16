@@ -123,7 +123,7 @@ export default async function VietnamTrip() {
       <section aria-label="Get the itinerary and meet your trip planner" className="border-y border-black/10 bg-white py-12 sm:py-16">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-[.9fr_1.1fr] lg:gap-16">
           <div>
-            <img src="/about-trung.jpg" alt="Trung Le seated in front of the yellow Cookie Paradise bakery trailer" width={960} height={1280} loading="lazy" className="mb-6 aspect-square w-40 rounded-full object-cover object-center sm:w-48" />
+            <img src="/trung-le-avatar.webp" alt="Trung Le, founder of Cookie Paradise Travel Company" width={480} height={480} loading="lazy" className="mb-6 aspect-square w-40 rounded-full object-cover object-center sm:w-48" />
             <p className="text-sm font-semibold uppercase tracking-[.12em] text-[#805018]">A local connection to Vietnam</p>
             <h2 className="mt-3 font-serif text-4xl leading-tight">Meet Trung, your trip planner.</h2>
             <p className="mt-5 max-w-lg text-lg leading-8">Born in Vietnam and based in Columbus, Indiana, Trung Le spent seven years living in Ho Chi Minh City. He created this trip to share its food, everyday life and places he knows.</p>

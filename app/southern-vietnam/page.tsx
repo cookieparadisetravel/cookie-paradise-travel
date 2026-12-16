@@ -314,7 +314,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
         <div className="mx-auto grid max-w-7xl items-start gap-10 px-5 sm:px-8 lg:grid-cols-[.65fr_1.35fr] lg:gap-8 xl:grid-cols-[.65fr_1fr_.9fr] xl:gap-10">
           <div className="relative mx-auto w-full max-w-sm pr-4">
             <div className="absolute bottom-0 right-0 top-4 w-[92%] rounded-[2rem] bg-[var(--gold)]" aria-hidden="true" />
-            <img src="/about-trung.jpg" alt="Trung Le seated in front of the yellow Cookie Paradise bakery trailer" className="relative aspect-[4/5] w-full rounded-[2rem] object-cover object-center shadow-lg" width={960} height={1280} loading="lazy" />
+            <img src="/trung-le.webp" alt="Trung Le seated in front of the yellow Cookie Paradise bakery trailer" className="relative aspect-[4/5] w-full rounded-[2rem] object-cover object-center shadow-lg" width={960} height={1280} loading="lazy" />
           </div>
           <div>
             <p className="eyebrow">A local connection to Vietnam</p>
