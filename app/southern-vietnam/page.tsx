@@ -320,7 +320,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
             <p className="eyebrow">A local connection to Vietnam</p>
             <h2 className="mt-3 font-serif text-3xl leading-tight sm:text-4xl">Meet Trung, your Vietnam trip planner.</h2>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-[var(--muted-ink)]">Born in Vietnam and now based in Columbus, Indiana, Trung Le spent seven years living in Ho Chi Minh City. He is the founder of Cookie Paradise Travel Company and co-owner of the local Cookie Paradise bakery.</p>
-            <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--muted-ink)]">Trung created this itinerary to share the food, everyday life and places he knows. Summer departures are hosted by Trung or another carefully selected Cookie Paradise host. On December 27, 2027, a Cookie Paradise host and English-speaking local guides accompany the group. Trung plans that departure and is your contact before you go.</p>
+            <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--muted-ink)]">Trung created this itinerary to share the food, everyday life and places he knows. Summer departures are hosted by Trung or another carefully selected Cookie Paradise Travel Company host. On December 27, 2027, a Cookie Paradise Travel Company host and English-speaking local guides accompany the group. Trung plans that departure and is your contact before you go.</p>
             <details className="mt-6 max-w-2xl rounded-2xl border border-[var(--line)] px-5 py-4">
               <summary className="cursor-pointer font-semibold">More about Trung</summary>
               <div className="mt-7 space-y-5 text-lg leading-8 text-[var(--muted-ink)]">
