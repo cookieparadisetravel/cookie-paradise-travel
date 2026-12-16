@@ -38,6 +38,11 @@ export function GoogleTagManager({ gtmId }: { gtmId: string | null }) {
     const trackable = shouldTrackPage(pagePath(pathname || "/"));
     // GA4's own opt-out flag stops page_view on private pages after a client-side navigation.
     window[`ga-disable-${GA4_MEASUREMENT_ID}`] = !trackable;
+    if (!trackable && document.querySelector("script[data-cookie-paradise-gtm]")) {
+      // A fresh private page has no GTM script, so it won't reload again.
+      window.location.reload();
+      return;
+    }
     if (trackable) installGtm(id);
   }, [id, pathname]);
   return null;
