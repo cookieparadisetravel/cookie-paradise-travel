@@ -18,6 +18,7 @@ import { DestinationSlideshow } from "../components/destination-slideshow";
 import { LegacyJourneyCleanup, TripSectionLink } from "../components/trip-section-link";
 import { ConsultationLink } from "../components/consultation-link";
 import { consultationBookingUrl } from "@/lib/consultation";
+import { FooterPhone } from "@/app/components/footer-phone";
 import { BrandLogo } from "../components/brand-logo";
 import { TripGuideForm } from "../components/trip-guide-form";
 import { tripGuideUrl } from "@/lib/trip-guide";
@@ -386,7 +387,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
             <BrandLogo footer surface="dark" />
             <p className="mt-3 text-sm">Small-group tours and private trips to Vietnam.</p>
           </div>
-          <div className="text-sm sm:text-right"><p>cookieparadisetravel.com</p><p className="mt-2"><a className="underline hover:text-white" href="mailto:trung@cookieparadise.co">trung@cookieparadise.co</a></p><p className="mt-2"><a className="underline hover:text-white" href="/private-vietnam-tours">Private Vietnam trips</a></p><p className="mt-2"><a className="underline hover:text-white" href="/vietnam-trip-planning">Vietnam trip planning guide</a></p><p className="mt-2"><a className="underline hover:text-white" href="/privacy">Privacy Policy</a></p><p className="mt-2">© 2026 Cookie Paradise Travel Company LLC</p></div>
+          <div className="text-sm sm:text-right"><p>cookieparadisetravel.com</p><p className="mt-2"><a className="underline hover:text-white" href="mailto:trung@cookieparadise.co">trung@cookieparadise.co</a></p><p className="mt-2"><FooterPhone /></p><p className="mt-2"><a className="underline hover:text-white" href="/private-vietnam-tours">Private Vietnam trips</a></p><p className="mt-2"><a className="underline hover:text-white" href="/vietnam-trip-planning">Vietnam trip planning guide</a></p><p className="mt-2"><a className="underline hover:text-white" href="/privacy">Privacy Policy</a></p><p className="mt-2">© 2026 Cookie Paradise Travel Company LLC</p></div>
         </div>
       </footer>
       <MobileBookBar availability={availabilities.every(item => item?.full) ? { booked: totalGuestCapacity, capacity: totalGuestCapacity, remaining: 0, full: true } : null} />

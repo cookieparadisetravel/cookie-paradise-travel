@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- Use native navigation consistently with the public trip pages. */
 import { TravelMobileHeader } from "../components/travel-mobile-header";
 import { ArrowRight } from "lucide-react";
+import { FooterPhone } from "@/app/components/footer-phone";
 import { BrandLogo } from "../components/brand-logo";
 import { ConsultationLink } from "../components/consultation-link";
 import { JourneyPhoto } from "../components/journey-photo";
@@ -104,7 +105,7 @@ export default function VietnamTripPlanningPage() {
       <footer className="border-t border-[var(--line)] px-5 py-8 text-base leading-7 sm:px-8">
         <div className="mx-auto max-w-5xl">
           <p className="font-semibold">Cookie Paradise Travel Company LLC · Columbus, Indiana</p>
-          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2"><a className="underline" href="/">Vietnam small-group tours</a><a className="underline" href="/private-vietnam-tours">Private Vietnam trips</a><a className="underline" href="mailto:trung@cookieparadise.co">Email Trung</a><a className="underline" href="/privacy">Privacy policy</a></div>
+          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2"><a className="underline" href="/">Vietnam small-group tours</a><a className="underline" href="/private-vietnam-tours">Private Vietnam trips</a><a className="underline" href="mailto:trung@cookieparadise.co">Email Trung</a><FooterPhone /><a className="underline" href="/privacy">Privacy policy</a></div>
         </div>
       </footer>
     </div>

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { consultationBookingUrl } from "@/lib/consultation";
 import { publicPageMetadata } from "@/lib/public-page-metadata";
 import { getSalonPartner, REFERRAL_COOKIE } from "@/lib/salon-referrals";
+import { FooterPhone } from "@/app/components/footer-phone";
 import { BrandLogo } from "./components/brand-logo";
 import { photographs } from "./components/journey-photo";
 import { TravelMobileHeader } from "./components/travel-mobile-header";
@@ -133,7 +134,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
         </div>
       </section>
     </main>
-    <footer className={styles.footer}><BrandLogo footer surface="light" homeHref="/" />
+    <footer className={styles.footer}>
+      <div className="flex max-w-full shrink-0 flex-col items-start gap-3 text-sm">
+        <BrandLogo footer surface="light" homeHref="/" />
+        <FooterPhone />
+      </div>
       <nav aria-label="Footer navigation"><a href="/why-vietnam">Why Vietnam?</a><a href="/vietnam-trip-planning">Travel planning guide</a><a href="/vietnam-tour-faq">Tour FAQ</a><a href="mailto:trung@cookieparadise.co">Email Trung</a><a href="/privacy">Privacy</a></nav>
     </footer>
   </div></ReferralProvider>;

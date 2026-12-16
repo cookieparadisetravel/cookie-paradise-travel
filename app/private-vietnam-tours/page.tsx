@@ -4,6 +4,7 @@ import { publicPageMetadata } from "@/lib/public-page-metadata";
 import { cookies } from "next/headers";
 import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
 import { ConsultationLink } from "../components/consultation-link";
+import { FooterPhone } from "@/app/components/footer-phone";
 import { BrandLogo } from "../components/brand-logo";
 import { JourneyPhoto } from "../components/journey-photo";
 import { ReferralBrand, ReferralProvider } from "../components/referral-brand";
@@ -157,6 +158,6 @@ export default async function FitTravelPage() {
       </div>
     </section>
 
-    <footer className="fit-wrap fit-footer"><div><p className="fit-footer-name">Cookie Paradise Travel Company</p><p>Small-group tours and private trips to Vietnam.</p></div><div><a href="/southern-vietnam">Discover Southern Vietnam group trip <ArrowUpRight size={14} aria-hidden="true" /></a><a href="/vietnam-trip-planning#travel-style">Compare group and private trips</a><a href="/privacy">Privacy policy</a><p>© {new Date().getFullYear()} Cookie Paradise Travel Company LLC · Columbus, Indiana</p></div></footer>
+    <footer className="fit-wrap fit-footer"><div><p className="fit-footer-name">Cookie Paradise Travel Company</p><p>Small-group tours and private trips to Vietnam.</p><FooterPhone /></div><div><a href="/southern-vietnam">Discover Southern Vietnam group trip <ArrowUpRight size={14} aria-hidden="true" /></a><a href="/vietnam-trip-planning#travel-style">Compare group and private trips</a><a href="/privacy">Privacy policy</a><p>© {new Date().getFullYear()} Cookie Paradise Travel Company LLC · Columbus, Indiana</p></div></footer>
   </main></ReferralProvider>;
 }

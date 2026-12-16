@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- Native navigation avoids the vinext client-router failure observed in production. */
+import { ContactFooter } from "@/app/components/footer-phone";
 import { ArrowLeft } from "lucide-react";
 
 export const metadata = {
@@ -34,6 +35,7 @@ export default function PrivacyPolicy() {
         <section><h2 className="font-serif text-3xl">Your choices</h2><p className="mt-3 text-[var(--muted-ink)]">You may ask to review, correct or delete inquiry information, subject to legal recordkeeping requirements. You can also withdraw marketing consent at any time by unsubscribing or contacting us.</p></section>
         <section><h2 className="font-serif text-3xl">Contact us</h2><p className="mt-3 text-[var(--muted-ink)]">For privacy questions or data requests, email <a className="font-semibold underline" href="mailto:trung@cookieparadise.co">trung@cookieparadise.co</a>.</p></section>
       </article>
+      <ContactFooter />
     </main>
   );
 }

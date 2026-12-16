@@ -7,6 +7,7 @@ import { SouthernRouteMap } from "../components/southern-route-map";
 import { publicPageMetadata } from "@/lib/public-page-metadata";
 import { cookies } from "next/headers";
 import { ArrowRight, ChevronDown, Plane, Users, Utensils } from "lucide-react";
+import { FooterPhone } from "@/app/components/footer-phone";
 import { BrandLogo } from "../components/brand-logo";
 import { TripGuideForm } from "../components/trip-guide-form";
 import { TripBudget } from "../components/trip-budget";
@@ -141,7 +142,7 @@ export default async function VietnamTrip() {
         <p className="mt-4 text-base leading-7">Looking for different dates or your own itinerary? <a href="/private-vietnam-tours" className="font-semibold underline underline-offset-4">Explore private Vietnam trips.</a></p>
       </section>
 
-      <footer className="border-t border-black/15 px-5 py-8 text-center text-sm leading-7">Cookie Paradise Travel Company LLC · Columbus, Indiana<br /><a className="underline" href="/southern-vietnam">Full Vietnam tour itinerary</a><span className="mx-3">·</span><a className="underline" href="/vietnam-trip-planning">Vietnam planning guide</a><span className="mx-3">·</span><a className="underline" href="/privacy">Privacy</a><span className="mx-3">·</span><a className="underline" href="mailto:trung@cookieparadise.co">Email Trung</a></footer>
+      <footer className="border-t border-black/15 px-5 py-8 text-center text-sm leading-7">Cookie Paradise Travel Company LLC · Columbus, Indiana<br /><FooterPhone /><br /><a className="underline" href="/southern-vietnam">Full Vietnam tour itinerary</a><span className="mx-3">·</span><a className="underline" href="/vietnam-trip-planning">Vietnam planning guide</a><span className="mx-3">·</span><a className="underline" href="/privacy">Privacy</a><span className="mx-3">·</span><a className="underline" href="mailto:trung@cookieparadise.co">Email Trung</a></footer>
     </main>
   </ReferralProvider>;
 }

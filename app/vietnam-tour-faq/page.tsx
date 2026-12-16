@@ -1,3 +1,4 @@
+import { ContactFooter } from "@/app/components/footer-phone";
 import { TravelMobileHeader } from "../components/travel-mobile-header";
 import { BrandLogo } from "@/app/components/brand-logo";
 import { consultationBookingUrl } from "@/lib/consultation";
@@ -45,5 +46,6 @@ export default function VietnamTourFaqPage() {
       </a>
     </div>
     </main>
+    <ContactFooter />
   </>;
 }

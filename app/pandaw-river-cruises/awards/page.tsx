@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- These are locally hosted partner images. */
+import { ContactFooter } from "@/app/components/footer-phone";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { publicPageMetadata } from "@/lib/public-page-metadata";
 import { pandawAwardsPath, pandawPath } from "../cruises";
@@ -100,6 +101,7 @@ export default function PandawAwardsPage() {
           </div>
         </section>
       </main>
+      <ContactFooter />
     </div>
   );
 }

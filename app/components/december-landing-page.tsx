@@ -2,6 +2,7 @@
 import { TravelMobileHeader } from "./travel-mobile-header";
 import { CalendarDays, Users, Check, ChevronDown } from "lucide-react";
 import { photographs } from "./journey-photo";
+import { FooterPhone } from "@/app/components/footer-phone";
 import { BrandLogo } from "./brand-logo";
 import { TripGuideForm } from "./trip-guide-form";
 import { BookingDialog } from "./booking-dialog";
@@ -232,6 +233,6 @@ export function DecemberLandingPage({ campaign }: { campaign: DecemberCampaign }
       </div>
     </section>
 
-    <footer className="december-footer"><BrandLogo homeHref="/" /><p>Cookie Paradise Travel Company LLC<br />Columbus, Indiana</p><nav aria-label="Footer navigation"><a href="/">Full website</a><a href="/privacy">Privacy</a><a href="/travel-disclosures">Travel disclosures</a><a href={emailHref}>Email Trung</a></nav></footer>
+    <footer className="december-footer"><BrandLogo homeHref="/" /><p>Cookie Paradise Travel Company LLC<br />Columbus, Indiana<br /><FooterPhone /></p><nav aria-label="Footer navigation"><a href="/">Full website</a><a href="/privacy">Privacy</a><a href="/travel-disclosures">Travel disclosures</a><a href={emailHref}>Email Trung</a></nav></footer>
   </main>;
 }

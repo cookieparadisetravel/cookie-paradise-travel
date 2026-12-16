@@ -4,6 +4,7 @@ import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import { consultationBookingUrl } from "@/lib/consultation";
 import { publicPageMetadata } from "@/lib/public-page-metadata";
 import { AboutTrung } from "../components/about-trung";
+import { FooterPhone } from "@/app/components/footer-phone";
 import { BrandLogo } from "../components/brand-logo";
 import { CruiseCatalog } from "./cruise-catalog";
 import { pandawAwardsPath, pandawPath } from "./cruises";
@@ -84,7 +85,7 @@ export default function PandawCruisesPage() {
         </CruiseCatalog>
       </main>
       <footer className={`${styles.wrap} ${styles.footer}`}>
-        <div><BrandLogo homeHref="/" /><p>Photos and maps courtesy of Pandaw.</p></div>
+        <div><BrandLogo homeHref="/" /><p>Photos and maps courtesy of Pandaw.</p><p><FooterPhone /></p></div>
         <nav aria-label="Company information"><a href="/travel-disclosures">Travel disclosures</a><a href="/privacy">Privacy</a><a href="mailto:trung@cookieparadise.co">Email Trung</a></nav>
       </footer>
     </div>

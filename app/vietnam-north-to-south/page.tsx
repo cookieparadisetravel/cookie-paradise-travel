@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUpRight, Plus } from "lucide-react";
 import { consultationBookingUrl } from "@/lib/consultation";
 import { publicPageMetadata } from "@/lib/public-page-metadata";
 import { AboutTrung } from "../components/about-trung";
+import { FooterPhone } from "@/app/components/footer-phone";
 import { BrandLogo } from "../components/brand-logo";
 import { JourneyPhoto, photographs } from "../components/journey-photo";
 import { days, trip } from "./itinerary";
@@ -234,7 +235,10 @@ export default function VietnamNorthToSouthPage() {
       </main>
 
       <footer className={styles.footer}>
-        <BrandLogo homeHref="/" />
+        <div className="flex max-w-full shrink-0 flex-col items-start gap-3 text-sm">
+          <BrandLogo homeHref="/" />
+          <FooterPhone />
+        </div>
         <nav aria-label="More from Cookie Paradise Travel">
           <Link href="/northern-vietnam">Discover Northern Vietnam</Link>
           <Link href="/southern-vietnam">Discover Southern Vietnam</Link>
