@@ -4,6 +4,7 @@ import "./globals.css";
 import { WelcomeCreditPopup } from "./components/welcome-credit-popup";
 import { SiteRegistration } from "./components/site-registration";
 import { MetaPixel } from "./components/meta-pixel";
+import { GoogleTagManager } from "./components/google-tag-manager";
 import { resolveMetaPixelId } from "@/lib/meta-pixel";
 
 function configuredMetaPixelId() {
@@ -14,6 +15,15 @@ function configuredMetaPixelId() {
     // Prerender has no Worker binding. The client can still use the build-time public variable.
   }
   return resolveMetaPixelId(process.env.NEXT_PUBLIC_META_PIXEL_ID);
+}
+
+function configuredGtmId() {
+  // GoogleTagManager validates the ID and falls back to the build-time value in the browser.
+  try {
+    return (env as { NEXT_PUBLIC_GTM_ID?: string }).NEXT_PUBLIC_GTM_ID ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export const metadata: Metadata = {
@@ -60,7 +70,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="antialiased"><MetaPixel pixelId={configuredMetaPixelId()} />{children}<SiteRegistration /><WelcomeCreditPopup /></body>
+      <body className="antialiased"><MetaPixel pixelId={configuredMetaPixelId()} /><GoogleTagManager gtmId={configuredGtmId()} />{children}<SiteRegistration /><WelcomeCreditPopup /></body>
     </html>
   );
 }
