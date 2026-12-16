@@ -36,8 +36,9 @@
   justify-content: space-between;
   gap: 1.1rem;
 }
-.headerInner svg[role="img"], .footer svg[role="img"] { width: clamp(8rem, 15vw, 12rem); height: auto; }
+.footer svg[role="img"] { width: clamp(8rem, 15vw, 12rem); height: auto; }
 .headerInner nav, .footer nav { display: flex; flex-wrap: wrap; gap: .8rem clamp(1rem, 3vw, 2.4rem); font-size: .92rem; }
+.headerInner nav a { white-space: nowrap; }
 .headerInner nav a:hover, .footer nav a:hover { text-decoration: underline; }
 .headerContact { display: inline-flex; align-items: center; gap: .4rem; font-weight: 650; white-space: nowrap; }
 

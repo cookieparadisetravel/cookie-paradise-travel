@@ -4,6 +4,7 @@ import { Fragment } from "react";
 import { ArrowDown, ArrowUpRight, Plus } from "lucide-react";
 import { consultationBookingUrl } from "@/lib/consultation";
 import { publicPageMetadata } from "@/lib/public-page-metadata";
+import { AboutTrung } from "../components/about-trung";
 import { BrandLogo } from "../components/brand-logo";
 import { JourneyPhoto, photographs } from "../components/journey-photo";
 import { days, trip } from "./itinerary";
@@ -66,6 +67,7 @@ const navigationLinks = <>
   <a href="#history">Wartime history</a>
   <a href="#itinerary">Itinerary</a>
   <a href="#inclusions">Price &amp; inclusions</a>
+  <a href="#about-trung">About Trung</a>
 </>;
 
 export default function VietnamNorthToSouthPage() {
@@ -210,6 +212,11 @@ export default function VietnamNorthToSouthPage() {
             </div>
           </div>
         </section>
+
+        <AboutTrung>
+          <p>I’m Trung Le. I grew up in Yên Bái in northern Vietnam and Bình Dương in the south. Later, I lived in Ho Chi Minh City for seven years.</p>
+          <p>As you travel south from Hanoi, listen for the way the accents change. I hope you’ll take the time to ask questions, too. At the Ky Anh tunnels, you’ll meet a local resident who can tell you how the war affected families here. In the Mekong Delta, you’ll sit down to lunch with a family in their home.</p>
+        </AboutTrung>
 
         <section id="contact" className={styles.contact} aria-labelledby="contact-title">
           <div className={styles.section}>

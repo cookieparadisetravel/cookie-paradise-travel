@@ -62,6 +62,21 @@ a { text-underline-offset: 4px; }
   line-height: 1.24; text-wrap: balance;
 }
 .brand-signature--light .brand-signature__tagline { color: var(--ink); border-color: #b8bfb3; }
+/* Keep the homepage wordmark, divider and two-line tagline together on every desktop header. */
+.travel-desktop-header {
+  --signature-width: 19rem;
+}
+.travel-desktop-header .brand-signature {
+  flex: none;
+  width: var(--signature-width);
+  max-width: none;
+}
+.travel-desktop-header .brand-signature--light .brand-signature__tagline {
+  color: #24332c;
+}
+.travel-desktop-header .site-header-brand {
+  flex-wrap: wrap;
+}
 @media (max-width: 759px) {
   .travel-desktop-header { display: none !important; }
 }
@@ -71,10 +86,10 @@ a { text-underline-offset: 4px; }
 }
 /* Reserve the desktop call button's column so it cannot wrap below the logo. */
 @media (min-width: 1280px) {
-  .site-header-bar { display: grid; grid-template-columns: 14rem minmax(0, 1fr) auto; gap: 1.25rem; }
-  .site-header-brand { min-width: 0; flex-wrap: wrap; }
+  .site-header-bar { display: grid; grid-template-columns: var(--signature-width, 19rem) minmax(0, 1fr) auto; gap: 1.25rem; }
+  .site-header-brand { min-width: 0; }
   .site-header-nav { flex-wrap: nowrap; gap: clamp(.625rem, 1vw, 1.25rem); white-space: nowrap; }
-  .site-header-call { justify-self: end; white-space: nowrap; }
+  .site-header-call { grid-column: 3; justify-self: end; white-space: nowrap; }
 }
 .site-header-logo { height: auto; width: 8rem; flex-shrink: 0; }
 @media (min-width: 640px) { .site-header-logo { height: 1.75rem; width: auto; } }

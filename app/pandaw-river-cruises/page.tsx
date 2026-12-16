@@ -3,6 +3,7 @@
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import { consultationBookingUrl } from "@/lib/consultation";
 import { publicPageMetadata } from "@/lib/public-page-metadata";
+import { AboutTrung } from "../components/about-trung";
 import { BrandLogo } from "../components/brand-logo";
 import { CruiseCatalog } from "./cruise-catalog";
 import { pandawAwardsPath, pandawPath } from "./cruises";
@@ -34,6 +35,7 @@ export default function PandawCruisesPage() {
       <PandawHeader>
         <a href="#about-pandaw">About Pandaw</a>
         <a href="#cruises">Compare cruises</a>
+        <a href="#about-trung">About Trung</a>
         <a href="#request-booking">Request booking</a>
       </PandawHeader>
       <main id="pandaw-main">
@@ -42,7 +44,7 @@ export default function PandawCruisesPage() {
             <p className={styles.eyebrow}>Vietnam &amp; Cambodia</p>
             <h1 id="pandaw-title">Mekong river cruises <em>with Pandaw.</em></h1>
             <p className={styles.heroDescription}>Sail past floating villages, explore riverside markets, and spend evenings on the deck of a small ship. Choose a three-night trip or follow the Mekong across four countries.</p>
-            <p className={styles.operator}><strong>Cruises are operated by Pandaw.</strong> Trung at Cookie Paradise Travel Company helps you choose and book your sailing.</p>
+            <p className={styles.operator}><strong>Pandaw plans and operates these cruises.</strong> Trung Le, your travel agent at Cookie Paradise Travel Company, helps you choose and book your sailing.</p>
             <div className={styles.heroActions}>
               <a href={consultationBookingUrl} className={styles.button} target="_blank" rel="noopener noreferrer">Schedule a call with Trung <ArrowUpRight size={17} aria-hidden="true" /></a>
               <a className={`${styles.button} ${styles.outline}`} href="#request-booking">Request booking</a>
@@ -74,7 +76,12 @@ export default function PandawCruisesPage() {
           </div>
         </section>
 
-        <CruiseCatalog />
+        <CruiseCatalog>
+          <AboutTrung>
+            <p>I’m Trung Le, your travel agent for Pandaw cruises at Cookie Paradise Travel Company. I lived in Ho Chi Minh City for seven years, and I can help you decide how a Mekong cruise fits into your time in Vietnam.</p>
+            <p>Wondering whether to sail for three nights to Phnom Penh or spend a week traveling between Ho Chi Minh City and Siem Reap? I’ll help you compare routes, check cabin availability and book your sailing. <strong>Pandaw plans and operates each cruise.</strong></p>
+          </AboutTrung>
+        </CruiseCatalog>
       </main>
       <footer className={`${styles.wrap} ${styles.footer}`}>
         <div><BrandLogo homeHref="/" /><p>Photos and maps courtesy of Pandaw.</p></div>

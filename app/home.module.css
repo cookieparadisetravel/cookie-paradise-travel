@@ -5,10 +5,10 @@
 .skip {position:absolute;left:1rem;top:-10rem;z-index:5;background:white;padding:.7rem;}
 .skip:focus {top:.5rem;}
 .bar,.footer {display:flex;align-items:center;justify-content:space-between;gap:1.5rem; padding:1.1rem var(--edge);max-width:100rem;margin:auto;}
+.brand {min-width:var(--signature-width);}
 .brand,.desktopNav,.footer nav {display:flex;align-items:center;flex-wrap:wrap;gap:clamp(1rem,2.6vw,2.6rem);}
 .footer svg[role="img"] {width:clamp(8rem,14vw,12rem);height:auto;}
 .desktopNav,.footer nav {font-size:.95rem;}
-.brand :global(.brand-signature) {width:clamp(14rem,23vw,19rem);}
 .bar a:hover,.footer a:hover,.signature:hover {text-decoration:underline;text-underline-offset:4px;}
 .call,.explore {display:inline-flex;align-items:center;justify-content:center;gap:.65rem;border-radius:2rem;}
 .call {border:1px solid #87938a;padding:.65rem 1.05rem;}

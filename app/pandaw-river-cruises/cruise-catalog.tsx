@@ -2,7 +2,7 @@
 
 /* The partner images and route maps are locally hosted and pre-optimized. */
 /* eslint-disable @next/next/no-img-element */
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ArrowRight, ChevronDown, Clock3, MapPin, Search } from "lucide-react";
 import { categories, cruises, cruiseDuration } from "./cruises";
 import { itineraries } from "./itineraries";
@@ -26,7 +26,7 @@ function matchesDuration(nights: readonly number[], duration: string) {
     || (duration === "medium" && count >= 8 && count <= 10) || (duration === "long" && count >= 11));
 }
 
-export function CruiseCatalog() {
+export function CruiseCatalog({ children }: { children: ReactNode }) {
   const [query, setQuery] = useState("");
   const [duration, setDuration] = useState("");
   const [category, setCategory] = useState("");
@@ -137,6 +137,8 @@ export function CruiseCatalog() {
       </section>
 
       <PandawGallery />
+
+      {children}
 
       <section id="request-booking" className={styles.requestSection} aria-labelledby="request-title">
         <div className={`${styles.wrap} ${styles.requestInner}`}>
