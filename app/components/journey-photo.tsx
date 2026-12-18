@@ -14,7 +14,7 @@ export const photographs = {
   phongNhaValley: {
     file: "phong-nha-valley", width: 1280, height: 960,
     alt: "A river winds past farms and steep limestone hills in the Phong Nha valley.",
-    place: "Day 5 · Phong Nha", detail: "Farms along the river",
+    place: "Day 5 · Phong Nha", detail: "The river and limestone hills",
     photographer: "Florian Delée", source: "https://unsplash.com/photos/river-flows-through-a-lush-green-valley-with-mountains-4GvrRCL0OZU",
   },
   hienLuong: {

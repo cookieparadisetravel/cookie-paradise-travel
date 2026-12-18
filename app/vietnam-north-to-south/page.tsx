@@ -42,7 +42,7 @@ const historyStops = [
 ];
 
 const included = [
-  "Twelve hotel nights and one night aboard a shared cruise on Lan Ha Bay.",
+  "Twelve nights on land, including two in a Ground Lodge at Auko Phong Nha Resort, plus one night aboard a shared cruise on Lan Ha Bay.",
   "Two domestic flights, Hanoi to Dong Hoi and Da Nang to Ho Chi Minh City.",
   "Vietnam e-visa fee and application assistance.",
   "Private ground transportation, scheduled airport transfers, and English-speaking local guides.",
@@ -130,7 +130,7 @@ export default function VietnamNorthToSouthPage() {
           <JourneyPhoto photo="fitBay" className={styles.culturePhoto} sizes="(min-width: 950px) 50vw, 100vw" />
           <div>
             <h2 id="culture-title">From a night on the bay to lunch in the delta.</h2>
-            <p>Wake up aboard a cruise in Lan Ha Bay. Walk through the limestone chambers of Paradise Cave, meet mat weavers near Hoi An, and spend a day on the Mekong Delta’s waterways.</p>
+            <p>Wake up on Lan Ha Bay. Choose how to spend your afternoon at Auko Phong Nha Resort, then explore the limestone chambers of Paradise Cave the next morning. Farther south, meet mat weavers near Hoi An and spend a day on the Mekong Delta’s waterways.</p>
             <p>There’s a full free day in Hoi An, with time for a slow morning, a walk through the old town, or an afternoon at the beach.</p>
           </div>
         </section>
