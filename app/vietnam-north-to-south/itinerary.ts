@@ -8,8 +8,8 @@ export const trip = {
   path: "/vietnam-north-to-south",
   year: 2027,
   maxGuests: 8,
-  sharedRoomPrice: 6767.50,
-  singleSupplement: 987,
+  sharedRoomPrice: 6965,
+  singleSupplement: 1075,
 } as const;
 
 export const days = [
