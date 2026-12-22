@@ -218,6 +218,13 @@
       "when": 1794268339305,
       "tag": "0031_tavily_discovery",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "6",
+      "when": 1797248747779,
+      "tag": "0038_drop_unused_indexes",
+      "breakpoints": true
     }
   ]
 }

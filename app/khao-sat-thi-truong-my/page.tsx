@@ -1,5 +1,7 @@
 /* eslint-disable @next/next/no-html-link-for-pages, @next/next/no-img-element -- Match native public-site navigation and responsive editorial imagery. */
+import { TravelMobileHeader } from "../components/travel-mobile-header";
 import { publicPageMetadata } from "@/lib/public-page-metadata";
+import { FooterPhone } from "@/app/components/footer-phone";
 import { BrandLogo } from "../components/brand-logo";
 import { BusinessBrief } from "./business-brief";
 import "./business-travel.css";
@@ -34,12 +36,19 @@ function Reference({ href, children }: { href: string; children: React.ReactNode
   return <a href={href} target="_blank" rel="noopener noreferrer">{children}<span className="sr-only"> (mở trong thẻ mới)</span></a>;
 }
 
+const navigationLinks = <>
+  <a href="/why-vietnam">Du lịch Việt Nam</a>
+  <a href="/khao-sat-thi-truong-my" aria-current="page">Khảo sát thị trường Mỹ</a>
+  <a href="#trao-doi">Trao đổi với Trung</a>
+</>;
+
 export default function UsBusinessTravelPage() {
   return <main lang="vi" className="us-business-page">
     <a className="us-skip" href="#us-content">Đến nội dung chính</a>
-    <header className="us-header"><div className="us-wrap us-header-inner">
-      <a href="/" aria-label="Trang chủ Cookie Paradise Travel Company"><BrandLogo /></a>
-      <nav aria-label="Điều hướng"><a href="/why-vietnam">Du lịch Việt Nam</a><a href="/khao-sat-thi-truong-my" aria-current="page">Khảo sát thị trường Mỹ</a><a href="#trao-doi">Trao đổi với Trung</a></nav>
+    <TravelMobileHeader label="Điều hướng">{navigationLinks}</TravelMobileHeader>
+    <header className="us-header travel-desktop-header"><div className="us-wrap us-header-inner">
+      <BrandLogo homeHref="/" tagline />
+      <nav aria-label="Điều hướng">{navigationLinks}</nav>
     </div></header>
 
     <section id="us-content" className="us-wrap us-hero">
@@ -100,6 +109,6 @@ export default function UsBusinessTravelPage() {
     </section>
 
     <section id="trao-doi" className="us-contact us-section" aria-labelledby="us-contact-title"><div className="us-wrap us-contact-grid"><div><p className="us-eyebrow">Bắt đầu bằng một cuộc trao đổi</p><h2 id="us-contact-title">Bạn muốn tìm câu trả lời gì<br /><em>tại Mỹ?</em></h2><p>Chia sẻ sản phẩm, mục tiêu và khoảng thời gian dự kiến. Tôi sẽ trao đổi với bạn về hướng khảo sát và phạm vi hỗ trợ phù hợp.</p><a className="us-contact-email" href="mailto:trung@cookieparadise.co">trung@cookieparadise.co</a><p className="us-small">Trung Lê · Cookie Paradise Travel Company<br />Columbus, Indiana, Mỹ</p></div><BusinessBrief /></div></section>
-    <footer className="us-wrap us-footer"><p>© {new Date().getFullYear()} Cookie Paradise Travel Company LLC</p><nav aria-label="Thông tin cuối trang"><a href="/">Du lịch Việt Nam</a><a href="/privacy">Chính sách bảo mật</a><a href="mailto:trung@cookieparadise.co">Liên hệ Trung</a></nav></footer>
+    <footer className="us-wrap us-footer"><p>© {new Date().getFullYear()} Cookie Paradise Travel Company LLC</p><nav aria-label="Thông tin cuối trang"><a href="/">Du lịch Việt Nam</a><a href="/privacy">Chính sách bảo mật</a><a href="mailto:trung@cookieparadise.co">Liên hệ Trung</a><FooterPhone /></nav></footer>
   </main>;
 }

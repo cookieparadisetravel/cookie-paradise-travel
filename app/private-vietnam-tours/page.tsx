@@ -1,8 +1,10 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- Native navigation avoids the vinext client-router failure observed in production. */
+import { TravelMobileHeader } from "../components/travel-mobile-header";
 import { publicPageMetadata } from "@/lib/public-page-metadata";
 import { cookies } from "next/headers";
 import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
 import { ConsultationLink } from "../components/consultation-link";
+import { FooterPhone } from "@/app/components/footer-phone";
 import { BrandLogo } from "../components/brand-logo";
 import { JourneyPhoto } from "../components/journey-photo";
 import { ReferralBrand, ReferralProvider } from "../components/referral-brand";
@@ -14,7 +16,7 @@ export const dynamic = "force-dynamic";
 export const metadata = publicPageMetadata({
   title: "Private Vietnam Trips & Custom Tours | Cookie Paradise Travel",
   description: "Spend less time planning your private Vietnam trip. Trung Le can design your itinerary and book flights, hotels, private guides and transfers.",
-  path: "/fit",
+  path: "/private-vietnam-tours",
   image: "/travel/fit-mu-cang-chai-1800.webp",
   imageAlt: "Golden rice terraces in the morning mist in Mu Cang Chai, Vietnam",
 });
@@ -32,13 +34,21 @@ export default async function FitTravelPage() {
     "Approximate dates or travel window:", "How many travelers:", "Places or experiences I am interested in:",
     "Approximate trip length:", "What I would like help with (one arrangement or the whole trip):", "Comfort preferences and budget (if known):", "",
     ...(partner ? [`Referred by: ${partner.name} (${partner.code})`, ""] : []),
-    "Sent from the private Vietnam travel page: https://cookieparadisetravel.com/fit",
+    "Sent from the private Vietnam travel page: https://cookieparadisetravel.com/private-vietnam-tours",
   ].join("\r\n");
   const emailHref = `mailto:trung@cookieparadise.co?subject=${encodeURIComponent("Let's plan a private Vietnam trip")}&body=${encodeURIComponent(emailBody)}`;
 
   return <ReferralProvider partner={partner}><main id="fit-top" className="fit-page">
     <a className="fit-skip-link" href="#fit-main">Skip to content</a>
-    <header className="fit-header text-white">
+    <TravelMobileHeader partnerBrand={partner && <ReferralBrand header />} action={<a href="#fit-plan">Start planning <ArrowRight size={16} aria-hidden="true" /></a>}>
+      <a href="/#journeys">Small-group tours</a>
+      <a href="/why-vietnam">Why Vietnam?</a>
+      <a href="#fit-approach">Services &amp; pricing</a>
+      <a href="#fit-process">How it works</a>
+      <a href="#fit-planner">Meet Trung</a>
+      <a href="#fit-ideas">Trip ideas</a>
+    </TravelMobileHeader>
+    <header className="fit-header travel-desktop-header text-white">
       <div className="site-header-bar mx-auto flex max-w-7xl items-center justify-between gap-5 px-5 py-5 sm:px-8">
         <div className="site-header-brand flex min-w-0 items-center gap-4">
           <span className="site-header-home flex min-w-0 flex-col items-start gap-2">
@@ -51,7 +61,7 @@ export default async function FitTravelPage() {
         </nav>
         <a className="site-header-call fit-header-plan" href="#fit-plan">Start planning <ArrowRight size={16} aria-hidden="true" /></a>
       </div>
-    <nav className="flex flex-wrap justify-center gap-5 px-5 pb-4 text-sm font-semibold xl:hidden" aria-label="Travel options"><a href="/">Small-group tour</a><a href="/why-vietnam">Why Vietnam?</a><a href="/fit" aria-current="page">Private trips</a></nav>
+    <nav className="flex flex-wrap justify-center gap-5 px-5 pb-4 text-sm font-semibold xl:hidden" aria-label="Travel options"><a href="/#journeys">Small-group tours</a><a href="/why-vietnam">Why Vietnam?</a><a href="/private-vietnam-tours" aria-current="page">Private trips</a></nav>
     </header>
 
     <section id="fit-main" className="fit-hero fit-wrap" aria-labelledby="fit-title">
@@ -94,10 +104,10 @@ export default async function FitTravelPage() {
       <div className="fit-wrap fit-section fit-planner-grid">
         <div className="fit-planner-image">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/about-trung.jpg" alt="Trung Le, founder of Cookie Paradise Travel Company, at his Columbus bakery trailer" width={960} height={1280} loading="lazy" />
+          <img src="/trung-le.webp" alt="Trung Le, founder of Cookie Paradise Travel Company, at his Columbus bakery trailer" width={960} height={1280} loading="lazy" />
           <p className="fit-small">Trung Le · Founder &amp; Vietnam trip planner</p>
         </div>
-        <div><p className="fit-kicker"><MapPin size={14} aria-hidden="true" /> Columbus, Indiana</p><h2 id="fit-planner-title">Meet Trung</h2><p className="fit-body">I spent the first 16 years of my life in Vietnam, growing up in Yên Bái in the north and Bình Dương in the south. I later lived in Ho Chi Minh City for seven years. If this is your first visit, you can ask me the small questions too, like what to order at a breakfast stall or what to wear to a pagoda.</p></div>
+        <div><p className="fit-kicker"><MapPin size={14} aria-hidden="true" /> Columbus, Indiana</p><h2 id="fit-planner-title">Meet Trung</h2><p className="fit-body">I spent the first 16 years of my life in Vietnam, growing up in Yen Bai in the north and Binh Duong in the south. I later lived in Ho Chi Minh City for seven years. If this is your first visit, you can ask me the small questions too, like what to order at a breakfast stall or what to wear to a pagoda.</p></div>
       </div>
     </section>
 
@@ -116,7 +126,7 @@ export default async function FitTravelPage() {
           </article>
           <div className="fit-stories-right">
             <article id="fit-terraces" className="fit-terrace-story"><div className="fit-story-copy"><p className="fit-kicker">Mu Cang Chai</p><h3>Walk the rice terraces.</h3><p className="fit-body">I’ll help you pick dates for the landscape you want to see and work out whether the mountain drive fits your trip.</p></div><JourneyPhoto photo="fitTerraces" className="fit-terrace-photo" sizes="(min-width: 1280px) 530px, (min-width: 768px) 45vw, 90vw" /></article>
-            <article className="fit-city-story"><div className="fit-story-copy"><p className="fit-kicker">Hanoi</p><h3>Find your breakfast in the Old Quarter.</h3><p className="fit-body">I can find you a hotel within a morning walk of phở and egg coffee, or a quieter base with a guide to show you the Old Quarter.</p></div></article>
+            <article className="fit-city-story"><div className="fit-story-copy"><p className="fit-kicker">Hanoi</p><h3>Find your breakfast in the Old Quarter.</h3><p className="fit-body">I can find you a hotel within a morning walk of pho and egg coffee, or a quieter base with a guide to show you the Old Quarter.</p></div></article>
           </div>
         </div>
           <article aria-labelledby="fit-sapa-title" className="fit-planner-grid" style={{ marginTop: "4rem" }}>
@@ -148,6 +158,6 @@ export default async function FitTravelPage() {
       </div>
     </section>
 
-    <footer className="fit-wrap fit-footer"><div><p className="fit-footer-name">Cookie Paradise Travel Company</p><p>Small-group tours and private trips to Vietnam.</p></div><div><a href="/">Discover Southern Vietnam group trip <ArrowUpRight size={14} aria-hidden="true" /></a><a href="/vietnam-trip-planning#travel-style">Compare group and private trips</a><a href="/privacy">Privacy policy</a><p>© {new Date().getFullYear()} Cookie Paradise Travel Company LLC · Columbus, Indiana</p></div></footer>
+    <footer className="fit-wrap fit-footer"><div><p className="fit-footer-name">Cookie Paradise Travel Company</p><p>Small-group tours and private trips to Vietnam.</p><FooterPhone /></div><div><a href="/southern-vietnam">Discover Southern Vietnam group trip <ArrowUpRight size={14} aria-hidden="true" /></a><a href="/vietnam-trip-planning#travel-style">Compare group and private trips</a><a href="/privacy">Privacy policy</a><p>© {new Date().getFullYear()} Cookie Paradise Travel Company LLC · Columbus, Indiana</p></div></footer>
   </main></ReferralProvider>;
 }

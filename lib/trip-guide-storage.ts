@@ -14,7 +14,6 @@ export const tripGuideStorageStatements = [
   )`,
   `CREATE UNIQUE INDEX IF NOT EXISTS trip_guide_leads_email_unique ON trip_guide_leads(email) WHERE email <> ''`,
   `CREATE UNIQUE INDEX IF NOT EXISTS trip_guide_leads_stop_token_unique ON trip_guide_leads(stop_token)`,
-  `CREATE INDEX IF NOT EXISTS trip_guide_leads_created_idx ON trip_guide_leads(created_at)`,
   `CREATE TABLE IF NOT EXISTS trip_guide_submissions (
     id text PRIMARY KEY NOT NULL, lead_id text NOT NULL REFERENCES trip_guide_leads(id) ON DELETE cascade,
     source text NOT NULL, form_id text NOT NULL DEFAULT '', utm_source text NOT NULL DEFAULT '',
@@ -24,6 +23,10 @@ export const tripGuideStorageStatements = [
     created_at text NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS trip_guide_submissions_lead_idx ON trip_guide_submissions(lead_id)`,
+  `CREATE TABLE IF NOT EXISTS meta_lead_form_notes (
+    submission_id text PRIMARY KEY NOT NULL REFERENCES trip_guide_submissions(id) ON DELETE cascade,
+    body text NOT NULL
+  )`,
   `CREATE TABLE IF NOT EXISTS trip_guide_submission_preferences (
     submission_id text PRIMARY KEY NOT NULL REFERENCES trip_guide_submissions(id) ON DELETE cascade,
     contact_consent integer NOT NULL, followup_mode text NOT NULL

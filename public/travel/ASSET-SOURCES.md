@@ -1,5 +1,15 @@
 # Destination photography
 
+## Vietnam In-depth homepage tile
+
+The owner selected Option A, which pairs a Mekong Delta sampan with Hanoi’s Old Quarter and the Ho Chi Minh City skyline. The homepage credits and links to all three originals.
+
+| Local filename prefix | Photographer | Original | License |
+| --- | --- | --- | --- |
+| `mekong-delta-sampan` | Vitaly Gariev | https://www.pexels.com/photo/vietnamese-woman-rowing-boat-in-mekong-delta-36714001/ | Pexels License |
+| `hanoi-old-quarter` | Nguyen Duc Toan | https://www.pexels.com/photo/busy-street-scene-in-hanoi-s-old-quarter-vietnam-31833269/ | Pexels License |
+| `ho-chi-minh-city` | Tat Linh Nguyen | https://unsplash.com/photos/ho-chi-minh-city-skyline-at-night-2z35CUCEg-Y | Unsplash License |
+
 ## Homepage visual pause: owner-selected Vietnamese market
 
 The owner selected Duy Nguyen's photograph and requested it between the homepage introduction and the travel-options section. It depicts everyday market life in Vietnam; no specific city or relationship to the pictured people is claimed.

@@ -1,6 +1,7 @@
 """Render the Northern Vietnam itinerary using Natural Earth country outlines."""
 import json
 from pathlib import Path
+from route_map_icons import SHIP_SYMBOL, ship_marker
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -31,6 +32,7 @@ parts = ['''<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="950" vi
 <defs>
 <clipPath id="map"><rect y="113" width="1000" height="732"/></clipPath>
 <g id="plane"><path d="M0 -20 L5 -5 L24 4 L24 9 L5 4 L5 16 L11 21 L11 25 L0 21 L-11 25 L-11 21 L-5 16 L-5 4 L-24 9 L-24 4 L-5 -5Z"/></g>
+''' + SHIP_SYMBOL + '''
 <style>text{font-family:Arial,Helvetica,sans-serif;fill:#352719}.label{font-size:30px;font-weight:700;paint-order:stroke;stroke:#f9f6ef;stroke-width:6;stroke-linejoin:round}.sub{font-size:21px;fill:#604f3d;paint-order:stroke;stroke:#f9f6ef;stroke-width:4;stroke-linejoin:round}.country{font-size:22px;letter-spacing:5px;fill:#7a867d}.leader{fill:none;stroke:#706e5b;stroke-width:1.5;stroke-linecap:round}.road{fill:none;stroke:#a0442e;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}.return{fill:none;stroke:#436b50;stroke-width:4;stroke-dasharray:9 7;stroke-linecap:round}.cruise{fill:none;stroke:#206879;stroke-width:5;stroke-dasharray:3 9;stroke-linecap:round}</style>
 </defs>
 <rect width="1000" height="950" rx="24" fill="#f9f6ef"/>
@@ -58,6 +60,7 @@ parts.append(f'''
 <path d="M{p['hanoi']} Q755 506 {p['port']}" class="road"/>
 <path d="M{p['port']} Q780 451 {p['airport']}" class="return"/>
 <path d="M{p['port']} C948 547 953 583 {p['bay']} Q848 571 {p['port']}" class="cruise"/>
+{ship_marker(907, 559)}
 <!-- Destination labels and day references. -->
 <path d="M{p['mcc']} L245 283 L76 283" class="leader"/>
 <text x="76" y="237" class="label">Mu Cang Chai</text>

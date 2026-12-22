@@ -12,10 +12,14 @@ export const followupHistoryStorageStatements = [
   `CREATE INDEX IF NOT EXISTS inquiry_followup_history_guide_created_idx ON inquiry_followup_history(guide_lead_id,created_at)`,
   `CREATE INDEX IF NOT EXISTS inquiry_followup_history_booking_idx ON inquiry_followup_history(booking_request_id)`,
 ];
+let initialized: Promise<void> | undefined;
 export async function ensureFollowupHistoryStorage() {
-  if (!env.DB) throw new Error("Follow-up storage is unavailable.");
-  await ensureTripGuideStorage();
-  await env.DB.batch(followupHistoryStorageStatements.map(sql => env.DB!.prepare(sql)));
+  if (!initialized) initialized = (async () => {
+    if (!env.DB) throw new Error("Follow-up storage is unavailable.");
+    await ensureTripGuideStorage();
+    await env.DB.batch(followupHistoryStorageStatements.map(sql => env.DB!.prepare(sql)));
+  })();
+  try { await initialized; } catch (error) { initialized = undefined; throw error; }
 }
 export const followupEventId = (record: string, cycle: string, event: string) => JSON.stringify([record, cycle, event]);
 

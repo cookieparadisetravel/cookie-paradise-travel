@@ -94,9 +94,15 @@ test('permitted writes update shared records, attribute notes to Grok and never 
  const note=f.sqlite.prepare('SELECT created_by FROM inquiry_sales_notes').get();assert.equal(note!.created_by,'agent:Grok:'+f.credential.id);
  assert.deepEqual(f.sqlite.prepare('SELECT automated_booking_status,square_deposit_invoice_status,booking_intent,installment_autopay_authorized FROM booking_requests WHERE id=1').get(),before);
  assert.equal(f.sqlite.prepare("SELECT count(*) n FROM agent_activity WHERE outcome='succeeded'").get()!.n,4);
+ assert.equal(f.sqlite.prepare("SELECT count(*) n FROM agent_activity").get()!.n,4);
  const audit=JSON.stringify(f.sqlite.prepare('SELECT * FROM agent_activity').all());assert.ok(!audit.includes(f.credential.token));assert.ok(!audit.includes('Prefers a morning call'));
  f.sqlite.prepare("UPDATE booking_requests SET status='closed' WHERE id=1").run();
  assert.equal((await (await f.call('set_inquiry_stage',{id:'b_1',stage:'new'})).json() as any).result.isError,true);
+ const overview=await f.access.agentAccessOverview();
+ assert.equal(overview.activity.length,5);
+ assert.equal(overview.activity[0].outcome,'failed');
+ assert.equal(overview.activity[0].credential_id,f.credential.id);
+ assert.equal(overview.activity[0].target,'b_1');
  f.sqlite.close();
 });
 
@@ -123,4 +129,90 @@ test('rate limiting and credential expiry are checked on each request',async()=>
  assert.equal((await f.route.POST(f.request({jsonrpc:'2.0',id:1,method:'tools/list'}))).status,429);
  await f.access.revokeAgentCredential(identity.id);
  assert.equal((await f.route.POST(f.request({jsonrpc:'2.0',id:1,method:'tools/list'}))).status,401);f.sqlite.close();
+});
+
+test('the tool sees its started row before execution and the same row records its outcome',async()=>{
+ const f=await fixture();
+ try {
+  const seen:string[]=[];
+  let executions=0;
+  const route=await loadModule<typeof import('../app/api/agent/mcp/route')>('app/api/agent/mcp/route.ts',{
+   '@/lib/agent-access':f.access,'@/lib/lead-request':bodyHelpers,
+   '@/lib/agent-tools':{...f.tools,runAgentTool:async()=>{
+    executions++;
+    const rows=f.sqlite.prepare("SELECT id FROM agent_activity WHERE credential_id=? AND outcome='started'").all(f.credential.id);
+    assert.equal(rows.length,1);
+    seen.push(String(rows[0].id));
+    if(seen.length===2)throw new Error('Tool unavailable');
+    return {};
+   }},
+  });
+  for(const expected of ['succeeded','failed']){
+   const response=await route.POST(f.request({jsonrpc:'2.0',id:crypto.randomUUID(),method:'tools/call',params:{name:'list_departures'}}));
+   const body=await response.json() as {result:{isError:boolean}};
+   assert.equal(body.result.isError,expected==='failed');
+   assert.equal(f.sqlite.prepare('SELECT outcome FROM agent_activity WHERE id=?').get(seen.at(-1)!)?.outcome,expected);
+  }
+  assert.equal(new Set(seen).size,2);
+  assert.equal(f.sqlite.prepare('SELECT count(*) n FROM agent_activity').get()!.n,2);
+
+  // Both a missing receipt and a rejected audit batch must prevent execution.
+  for(const reject of [false,true]){
+   f.db.batch=async()=>{if(reject)throw new Error('Audit unavailable');return [{results:[]},{results:[]}];};
+   const response=await route.POST(f.request({jsonrpc:'2.0',id:crypto.randomUUID(),method:'tools/call',params:{name:'list_departures'}}));
+   assert.equal((await response.json() as {result:{isError:boolean}}).result.isError,true);
+  }
+  assert.equal(executions,2);
+  assert.equal(seen.length,2);
+  assert.equal(f.sqlite.prepare('SELECT count(*) n FROM agent_activity').get()!.n,2);
+ } finally { f.sqlite.close(); }
+});
+
+test('last used changes on first use and after ten minutes but skips recent credential writes',async()=>{
+ const f=await fixture();
+ try {
+  const agent=(await f.access.authenticateAgent(f.request({})))!;
+  const lastUsed=()=>f.sqlite.prepare('SELECT last_used_at FROM agent_credentials WHERE id=?').get(agent.id)!.last_used_at;
+  const changes=()=>Number(f.sqlite.prepare('SELECT total_changes() n').get()!.n);
+  async function audit(){
+   const id=await f.access.agentAudit(agent,'list_departures','');
+   await f.access.finishAgentAudit(agent,id,'succeeded');
+  }
+  assert.equal(lastUsed(),null);
+  await audit();
+  assert.ok(lastUsed());
+  const setAge=(minutes:number)=>f.sqlite.prepare('UPDATE agent_credentials SET last_used_at=? WHERE id=?')
+    .run(new Date(Date.now()-minutes*60000).toISOString(),agent.id);
+  setAge(9);
+  const recent=lastUsed(),before=changes();
+  await audit();
+  assert.equal(lastUsed(),recent);
+  assert.equal(changes()-before,2,'only the start insert and final outcome update');
+  setAge(11);
+  const stale=lastUsed(),beforeRefresh=changes();
+  await audit();
+  assert.notEqual(lastUsed(),stale);
+  assert.equal(changes()-beforeRefresh,3);
+ } finally { f.sqlite.close(); }
+});
+
+test('concurrent audits remove at most 500 expired rows per Worker and retain recent history',async()=>{
+ const f=await fixture();
+ try {
+  const agent=(await f.access.authenticateAgent(f.request({})))!;
+  const insert=f.sqlite.prepare("INSERT INTO agent_activity VALUES (?,?,'list_departures','','succeeded',?)");
+  const expired=new Date(Date.now()-91*86400000).toISOString();
+  const recent=new Date(Date.now()-89*86400000).toISOString();
+  for(let i=0;i<501;i++)insert.run(crypto.randomUUID(),agent.id,expired);
+  insert.run(crypto.randomUUID(),agent.id,recent);
+  const count=(at:string)=>f.sqlite.prepare('SELECT count(*) n FROM agent_activity WHERE created_at=?').get(at)!.n;
+  const audit=async()=>{
+   const id=await f.access.agentAudit(agent,'list_departures','');
+   await f.access.finishAgentAudit(agent,id,'succeeded');
+  };
+  await Promise.all([audit(),audit()]);
+  await audit();
+  assert.equal(count(expired),1);
+  assert.equal(count(recent),1);
+ } finally { f.sqlite.close(); }
 });

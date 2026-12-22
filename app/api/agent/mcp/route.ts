@@ -1,4 +1,4 @@
-import { authenticateAgent, allowAgentRequest, agentAudit } from "@/lib/agent-access";
+import { authenticateAgent, allowAgentRequest, agentAudit, finishAgentAudit } from "@/lib/agent-access";
 import { agentToolDefinitions, agentToolNames, parseAgentTool, runAgentTool, type AgentTool } from "@/lib/agent-tools";
 import { boundedBody } from "@/lib/lead-request";
 
@@ -53,12 +53,17 @@ export async function POST(request:Request) {
   const target = "id" in parsed ? String(parsed.id) : "";
   try {
     // Fail closed if the operation cannot be attributed to this credential.
-    await agentAudit(agent,params.name,target,"started");
-    const data = await runAgentTool(params.name as AgentTool,parsed,agent);
-    await agentAudit(agent,params.name,target,"succeeded");
+    const activityId = await agentAudit(agent,params.name,target);
+    let data;
+    try {
+      data = await runAgentTool(params.name as AgentTool,parsed,agent);
+    } catch (toolError) {
+      await finishAgentAudit(agent,activityId,"failed");
+      throw toolError;
+    }
+    await finishAgentAudit(agent,activityId,"succeeded");
     return result({content:[{type:"text",text:JSON.stringify(data)}],isError:false});
   } catch {
-    await agentAudit(agent,params.name,target,"failed").catch(()=>{});
     return result({content:[{type:"text",text:"Operation unavailable or update rejected. Refresh the record and check its current state. Contact the owner if it remains unavailable."}],isError:true});
   }
 }

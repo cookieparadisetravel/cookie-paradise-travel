@@ -4,6 +4,7 @@ import "./globals.css";
 import { WelcomeCreditPopup } from "./components/welcome-credit-popup";
 import { SiteRegistration } from "./components/site-registration";
 import { MetaPixel } from "./components/meta-pixel";
+import { GoogleTagManager } from "./components/google-tag-manager";
 import { resolveMetaPixelId } from "@/lib/meta-pixel";
 
 function configuredMetaPixelId() {
@@ -14,6 +15,15 @@ function configuredMetaPixelId() {
     // Prerender has no Worker binding. The client can still use the build-time public variable.
   }
   return resolveMetaPixelId(process.env.NEXT_PUBLIC_META_PIXEL_ID);
+}
+
+function configuredGtmId() {
+  // GoogleTagManager validates the ID and falls back to the build-time value in the browser.
+  try {
+    return (env as { NEXT_PUBLIC_GTM_ID?: string }).NEXT_PUBLIC_GTM_ID ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export const metadata: Metadata = {
@@ -39,11 +49,6 @@ export const metadata: Metadata = {
     description: "Small-group tours and private trips to Vietnam, planned with Trung Le in Columbus, Indiana. Explore local food, culture and everyday life at a pace that fits you.",
     images: ["/travel/social-preview-hue-v3.jpg"],
   },
-  icons: {
-    icon: [{ url: "/favicon.png", type: "image/png", sizes: "256x256" }],
-    shortcut: "/favicon.png",
-    apple: "/favicon.png",
-  },
 };
 
 export default function RootLayout({
@@ -54,6 +59,8 @@ export default function RootLayout({
   return (
     <html lang="en-US">
       <head>
+        <link rel="icon" type="image/png" sizes="64x64" href="/cookie-non-la.png" />
+        <link rel="apple-touch-icon" sizes="256x256" href="/favicon.png?v=nonla" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* The App Router root layout is the document-wide location for this stylesheet. */}
@@ -63,7 +70,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="antialiased"><MetaPixel pixelId={configuredMetaPixelId()} />{children}<SiteRegistration /><WelcomeCreditPopup /></body>
+      <body className="antialiased"><MetaPixel pixelId={configuredMetaPixelId()} /><GoogleTagManager gtmId={configuredGtmId()} />{children}<SiteRegistration /><WelcomeCreditPopup /></body>
     </html>
   );
 }

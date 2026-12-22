@@ -40,6 +40,7 @@
     "MAILERSEND_FROM_EMAIL": "trung@cookieparadisetravel.com",
     "MAILERSEND_FROM_NAME": "Cookie Paradise Travel Company",
     // Public Meta Pixel for Cookie Paradise Website. Not a secret. Remove it to turn tracking off.
-    "NEXT_PUBLIC_META_PIXEL_ID": "1189563496258304"
+    "NEXT_PUBLIC_META_PIXEL_ID": "1189563496258304",
+    "NEXT_PUBLIC_GTM_ID": "GTM-55MR9KF7"
   }
 }

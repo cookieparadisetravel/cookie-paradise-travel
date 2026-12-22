@@ -24,7 +24,7 @@ test("pixel tracking is off unless the public id is a numeric pixel", () => {
 });
 
 test("page views skip private flows and the two tour pages carry the December price", () => {
-  for (const path of ["/", "/vietnam", "/winter-vietnam", "/give-vietnam/", "/privacy", "/fit"]) assert.equal(shouldTrackPage(path), true);
+  for (const path of ["/", "/vietnam", "/winter-vietnam", "/give-vietnam/", "/privacy", "/private-vietnam-tours"]) assert.equal(shouldTrackPage(path), true);
   for (const path of ["/admin", "/admin/inquiries", "/api/trip-guide", "/visa-information/preview", "/start-booking/token", "/payment-preference/token", "/autopay-authorization/token", "/traveler-agreement/token", "/traveler-list/token", "/trip-guide/stop/token"]) {
     assert.equal(shouldTrackPage(path), false);
   }

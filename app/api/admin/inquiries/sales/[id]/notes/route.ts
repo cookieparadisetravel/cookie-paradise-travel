@@ -10,7 +10,7 @@ export async function GET(_request:Request,{params}:Context) {
   if (!await requireOwner("/admin/inquiries")) return json({error:"Not authorized."},403);
   const {id}=await params;
   if (!validId(id)) return json({error:"Invalid inquiry."},400);
-  try {const sale=await getSalesProcess(id);return sale ? json({ok:true,notes:await loadSalesNotes(sale)}) : json({error:"Inquiry not found."},404);}
+  try {const sale=await getSalesProcess(id);return sale ? json({ok:true,notes:await loadSalesNotes(sale,{includeMetaFormAnswers:true})}) : json({error:"Lead not found."},404);}
   catch {return json({error:"Notes are unavailable."},503);}
 }
 export async function POST(request:Request,{params}:Context) {

@@ -64,6 +64,29 @@ export async function sendOwnerInquiryEmail(input: {
   });
 }
 
+export async function sendPandawRequestEmail(input: {
+  toEmail: string; cruise: string; name: string; email: string; phone: string;
+  travelWindow: string; travelers: number; notes: string;
+}) {
+  const lines = [
+    `Name: ${input.name}`,
+    `Email: ${input.email}`,
+    `Phone: ${input.phone}`,
+    `Cruise: ${input.cruise}`,
+    `Preferred travel window: ${input.travelWindow}`,
+    `Travelers: ${input.travelers}`,
+    ...(input.notes ? [`Notes: ${input.notes}`] : []),
+  ];
+  return sendEmail({
+    privateLink: true,
+    toEmail: input.toEmail,
+    toName: "Trung",
+    subject: `Pandaw booking request: ${input.cruise}`,
+    text: lines.join("\n"),
+    html: lines.map(line => `<p>${escapeHtml(line)}</p>`).join(""),
+  });
+}
+
 export type TransactionalEmailResult = {
   messageId: string | null;
   sentAt: string;

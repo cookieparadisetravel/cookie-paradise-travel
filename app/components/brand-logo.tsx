@@ -16,6 +16,6 @@ export function BrandLogo({ footer = false, surface = "light", tagline = false, 
   if (!tagline) return wordmark;
   return <span className={`brand-signature brand-signature--${surface}`}>
     {wordmark}
-    <span className="brand-signature__tagline">Vietnam travels, made easy.</span>
+    <span className="brand-signature__tagline">Vietnam travels, made easy</span>
   </span>;
 }

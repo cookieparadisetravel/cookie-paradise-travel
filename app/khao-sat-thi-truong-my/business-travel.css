@@ -10,7 +10,7 @@
 .us-business-page .us-eyebrow{font-size:.875rem;line-height:1.7;letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin:0 0 1.1rem;color:#6d512c}
 .us-header{border-bottom:1px solid var(--us-line)}
 .us-header-inner{display:flex;justify-content:space-between;align-items:center;gap:2rem;padding-block:1.25rem}
-.us-header .company-logo{width:220px;max-width:100%;height:auto}
+
 .us-header nav,.us-footer nav{display:flex;align-items:center;flex-wrap:wrap;gap:1.5rem;font-size:1rem}
 .us-header a[aria-current]{text-decoration:underline;text-underline-offset:6px}
 .us-hero{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:3.5rem;padding-block:4.5rem}

@@ -1,3 +1,4 @@
+import { ContactFooter } from "@/app/components/footer-phone";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { TravelDisclosures } from "@/app/components/travel-disclosures";
@@ -24,5 +25,6 @@ export default function TravelDisclosuresPage() {
         <p><a className="font-semibold underline" href="/california-seller-of-travel-certificate.pdf" target="_blank" rel="noreferrer">View or print the California Seller of Travel certificate</a>. {d.validity}</p>
       </section>
     </div>
+    <ContactFooter />
   </main>;
 }

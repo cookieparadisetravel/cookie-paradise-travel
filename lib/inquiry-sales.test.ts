@@ -167,6 +167,33 @@ test("normal website booking attaches to unconverted interest without merging ot
   assert.equal(f.sqlite.prepare("SELECT count(*) n FROM booking_requests").get()!.n,2);
 });
 
+test("sales seed writes zero rows on a repeat run and links a later matching lead once",async()=>{
+  const f=await fixture();
+  const bookingId=f.booking("  TRAVELER@example.test  ");
+  const seed=f.salesStorage.ensureInquirySalesStorage;
+  const totalChanges=()=>f.sqlite.prepare("SELECT total_changes() AS n").get()!.n;
+  const sale=()=>f.sqlite.prepare("SELECT id,guide_lead_id FROM inquiry_sales WHERE booking_request_id=?").get(bookingId);
+
+  await seed();
+  const original=sale();
+  assert.ok(original);
+  assert.equal(original.guide_lead_id,null);
+
+  const beforeRepeat=totalChanges();
+  await seed();
+  assert.equal(totalChanges(),beforeRepeat,"an unmatched booking must not cause a write");
+
+  const guideId=f.guide();
+  await seed();
+  assert.equal(sale()?.id,original.id);
+  assert.equal(sale()?.guide_lead_id,guideId);
+  assert.equal(f.sqlite.prepare("SELECT count(*) AS n FROM inquiry_sales").get()!.n,1);
+
+  const afterLink=totalChanges();
+  await seed();
+  assert.equal(totalChanges(),afterLink,"an existing link must not cause a write");
+});
+
 test("a spoofed public booking cannot claim an inquiry or invalidate its open booking invitation",async()=>{
   for (const intent of ["ready_to_book","needs_information"]) {
     const f=await fixture(),guideId=f.guide();const sale=await f.sales.getSalesForGuide(guideId);assert.ok(sale);
