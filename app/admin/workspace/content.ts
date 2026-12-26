@@ -1,6 +1,13 @@
 export type WorkspacePhoto = { id: string; title: string; alt: string; position: string; src: string };
 export const quotes = [
   {
+    "text": "Gạo đem vào giã bao đau đớn,\nGạo giã xong rồi, trắng tựa bông.\nSống ở trên đời người cũng vậy,\nGian nan rèn luyện mới thành công.",
+    "author": "Hồ Chí Minh",
+    "source": "https://thuviensachhochiminh.tphcm.gov.vn/documents/35261/39007/NhatKyTrongTu.pdf#page=79",
+    "label": "Nghe tiếng giã gạo · Nhật ký trong tù, bài 70 · Văn Trực và Văn Phụng dịch",
+    "lang": "vi"
+  },
+  {
     "text": "Dân tộc Việt Nam có bước tới đài vinh quang để sánh vai với các cường quốc năm châu được hay không?",
     "author": "Hồ Chí Minh",
     "source": "https://baotanghochiminh.vn/chu-tich-ho-chi-minh-gui-thu-cho-hoc-sinh-ca-nuoc-nhan-ngay-khai-truong-dau-tien-cua-nuoc-viet-nam-dan-chu-cong-hoa.htm",
