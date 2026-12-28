@@ -34,11 +34,13 @@ const approvedAgreementV1 = agreementV1 as AgreementDocument;
 
 // Version 1.4 includes the Vietnam visa and simplifies exclusions without rewriting prior snapshots.
 // Payment, cancellation, provider descriptions and other contractual terms are retained.
+// Keep this version's disclosure identical to the approved "Parties and contact" clause.
+const agreementV14Phone = "+1 (812) 508-9675";
 const disclosureSection: AgreementSection = {
   heading: "California travel disclosures",
   level: 1,
   blocks: [
-    paragraph(`${d.company} · ${d.address} · ${d.phone} · ${d.email}`),
+    paragraph(`${d.company} · ${d.address} · ${agreementV14Phone} · ${d.email}`),
     paragraph(`${d.registration} · ${d.validity} ${d.approval}`),
     { type: "paragraph", segments: [{ text: d.trust, strong: true }] },
     { type: "paragraph", segments: [{ text: d.restitution, strong: true }] },

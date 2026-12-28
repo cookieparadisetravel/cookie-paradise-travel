@@ -82,7 +82,7 @@ export function CruiseCatalog({ children }: { children: ReactNode }) {
         <div className={styles.cards}>
           {results.map(cruise => (
             <article className={styles.card} key={cruise.id} aria-labelledby={`title-${cruise.id}`}>
-              <div className={styles.cardImage}>
+              <div className={`${styles.cardImage} travel-bite`}>
                 <img
                   src={`/pandaw/${cruise.photoFile ?? cruise.id}-photo-480.webp`}
                   srcSet={(cruise.photoWidths ?? [480, 800, 1120]).map(width => `/pandaw/${cruise.photoFile ?? cruise.id}-photo-${width}.webp ${width}w`).join(", ")}

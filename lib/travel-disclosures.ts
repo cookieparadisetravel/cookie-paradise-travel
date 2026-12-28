@@ -3,7 +3,7 @@
 export const travelDisclosures = {
   company: "Cookie Paradise Travel Company LLC",
   address: "3346 Cox Ln., Columbus, IN 47203",
-  phone: "+1 (812) 508-9675",
+  phone: "+1 (812) 900-4334",
   email: "trung@cookieparadise.co",
   registrationLabel: "California Seller of Travel Registration number",
   registration: "CST 2176084-40",
@@ -15,6 +15,8 @@ export const travelDisclosures = {
   departure: "The departure date and itinerary are stated in your personalized booking documents. Exact departure times and meeting places for included transfers and domestic travel are determined when transport schedules and reservations are confirmed; we will provide those details in writing in your final itinerary before travel.",
   url: "https://cookieparadisetravel.com/travel-disclosures",
 } as const;
+
+export const travelPhoneHref = `tel:${travelDisclosures.phone.replace(/[^+0-9]/g, "")}`;
 
 export function travelDisclosureText({ includeRefund = false }: { includeRefund?: boolean } = {}) {
   const d = travelDisclosures;

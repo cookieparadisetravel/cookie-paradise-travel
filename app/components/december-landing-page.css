@@ -36,7 +36,7 @@
 .december-facts p{margin:0}.december-facts strong{display:block;font-size:1.25rem}.december-facts span{display:block;font-size:1rem;line-height:1.6}
 .december-local-strip{background:var(--ink);color:var(--paper);border-top:4px solid var(--campaign-gold)}
 .december-local-inner{display:flex;align-items:center;gap:2rem;max-width:1320px;margin:auto;padding:2.75rem 2.5rem}
-.december-local-strip img{width:120px;height:120px;flex-shrink:0;border-radius:50%;object-fit:cover;border:3px solid var(--campaign-gold)}
+.december-local-strip img{width:120px;height:120px;flex-shrink:0;object-fit:cover}
 .december-local-copy{flex:1;min-width:0}.december-local-strip .december-eyebrow{color:var(--turmeric);margin:0 0 .6rem}
 .december-local-strip h2{color:var(--paper);font-size:clamp(1.8rem,2.5vw,2.6rem);margin:0 0 1rem;text-wrap:initial}
 .december-local-strip p{margin:0;font-size:1.125rem;line-height:1.65}.december-local-copy strong{color:var(--turmeric)}

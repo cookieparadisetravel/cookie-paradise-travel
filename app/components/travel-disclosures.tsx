@@ -1,9 +1,9 @@
-import { travelDisclosures as d } from "@/lib/travel-disclosures";
+import { travelDisclosures as d, travelPhoneHref } from "@/lib/travel-disclosures";
 
 export function TravelDisclosures({ includeRefund = true }: { includeRefund?: boolean }) {
   return <section aria-label="Travel booking disclosures" className="mt-6 rounded-2xl border border-black/20 bg-white p-5 text-black sm:p-6">
     <h2 className="text-xl font-bold">Before you pay</h2>
-    <p className="mt-3 leading-7"><strong>{d.company}</strong><br />{d.address}<br /><a className="underline" href="tel:+18125089675">{d.phone}</a> · <a className="break-words underline" href={`mailto:${d.email}`}>{d.email}</a></p>
+    <p className="mt-3 leading-7"><strong>{d.company}</strong><br />{d.address}<br /><a className="underline" href={travelPhoneHref}>{d.phone}</a> · <a className="break-words underline" href={`mailto:${d.email}`}>{d.email}</a></p>
     <p className="mt-4 leading-7">{d.registrationLabel} <strong>{d.registration}</strong> · {d.validity.replace("Registration valid", "Valid")}</p>
     <p className="mt-2 leading-7">{d.approval}</p>
     <p className="mt-4 leading-7"><strong>Protection of your payments.</strong> {d.trust}</p>
