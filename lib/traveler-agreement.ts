@@ -32,9 +32,8 @@ export type AgreementDocument = {
 
 const approvedAgreementV1 = agreementV1 as AgreementDocument;
 
-// Version 1.4 includes the Vietnam visa and simplifies exclusions without rewriting prior snapshots.
-// Payment, cancellation, provider descriptions and other contractual terms are retained.
-// Keep this version's disclosure identical to the approved "Parties and contact" clause.
+// Retain the exact original 1.4 wording for recognizing existing invitations.
+// No saved agreement or acceptance is rebuilt from this template.
 const agreementV14Phone = "+1 (812) 508-9675";
 const disclosureSection: AgreementSection = {
   heading: "California travel disclosures",
@@ -49,21 +48,55 @@ const disclosureSection: AgreementSection = {
     paragraph("Your personalized Trip summary and the Square invoice state the confirmed total, payments received, itemized balance and exact payment dates. The payment purpose is your Discover Southern Vietnam booking. Review these documents and the cancellation conditions below before paying. These notices do not waive any nonwaivable rights under applicable law."),
   ],
 };
+const originalSections = [disclosureSection, ...approvedAgreementV1.sections];
+
+// Only the first paragraph of the disclosure and the Parties and contact
+// clause contain the company phone. Copy them before personalizing a new booking.
+function sectionsForNewBookings() {
+  const sections = structuredClone(originalSections);
+  for (const section of sections.slice(0, 2)) {
+    const contact = section.blocks[0];
+    if (contact.type !== "paragraph" || !contact.segments[0].text.includes(agreementV14Phone)) {
+      throw new Error("Expected the version 1.4 company contact paragraph.");
+    }
+    contact.segments[0].text = contact.segments[0].text.replace(agreementV14Phone, d.phone);
+  }
+  return sections;
+}
+
 export const currentTravelerAgreement: AgreementDocument = {
   ...approvedAgreementV1,
   version: "1.4",
   effectiveDate: "November 23, 2026",
-  sections: [disclosureSection, ...approvedAgreementV1.sections],
+  sections: sectionsForNewBookings(),
   executiveSummary,
 };
 
-export function buildPersonalizedTravelerAgreement(input: {
+type BookingDetails = {
   travelerName: string;
   departure: string;
   occupancy: string;
   tripPriceCents: number;
   allMealsIncluded?: boolean;
-}) {
+};
+
+export function buildPersonalizedTravelerAgreement(input: BookingDetails) {
+  return personalizeAgreement(input, currentTravelerAgreement.sections);
+}
+
+// A phone-only change must not cause another invitation. Match both exact
+// documents for this booking, but issue only the new one. A change to the
+// traveler, trip, price or meal selection still produces a different document.
+export async function prepareAgreementInvitation(input: BookingDetails) {
+  const personalizedAgreement = buildPersonalizedTravelerAgreement(input);
+  const [agreementHash, originalHash] = await Promise.all([
+    hashAgreementDocument(personalizedAgreement),
+    hashAgreementDocument(personalizeAgreement(input, originalSections)),
+  ]);
+  return { personalizedAgreement, agreementHash, matchingHashes: [agreementHash, originalHash] };
+}
+
+function personalizeAgreement(input: BookingDetails, sections: AgreementSection[]) {
   const summary: AgreementSection = {
     heading: "Trip summary",
     level: 1,
@@ -96,7 +129,7 @@ export function buildPersonalizedTravelerAgreement(input: {
     ...(input.allMealsIncluded ? { executiveSummary: { ...executiveSummary, items: executiveSummary.items.map(item =>
       item.label === "Price and room arrangements" ? { ...item, text: item.text + " The selected all-meals upgrade adds $125 per traveler ($3,000 shared-room land total), included in the confirmed Trip Price." } : item
     ) } } : {}),
-    sections: [summary, ...mealUpgrade, ...currentTravelerAgreement.sections, acceptance],
+    sections: [summary, ...mealUpgrade, ...sections, acceptance],
   } satisfies AgreementDocument;
 }
 
