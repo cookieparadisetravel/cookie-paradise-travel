@@ -71,7 +71,7 @@ export default function PandawAwardsPage() {
             <p>For more than 30 years, Pandaw has taken travelers along Asia’s waterways on small, handcrafted ships. These honors recognize its ships, suites, and river journeys.</p>
             <p>All awards shown here were earned by Pandaw, the operator of the cruises.</p>
           </div>
-          <figure>
+          <figure className="travel-bite">
             <img src="/pandaw/awards-hero.webp" alt="A Pandaw river ship moored on a sandbank at dusk" width={1200} height={500} fetchPriority="high" />
           </figure>
         </section>

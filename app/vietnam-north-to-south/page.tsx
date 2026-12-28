@@ -97,7 +97,7 @@ export default function VietnamNorthToSouthPage() {
               <a className={styles.textLink} href="#contact">Ask about departures</a>
             </div>
           </div>
-          <JourneyPhoto photo="hue" className={styles.heroPhoto} sizes="(min-width: 950px) 52vw, 100vw" priority />
+          <JourneyPhoto photo="hue" className={`${styles.heroPhoto} trip-cover`} sizes="(min-width: 950px) 52vw, 100vw" priority />
         </section>
 
         <dl className={styles.facts} aria-label="Trip at a glance">

@@ -52,7 +52,7 @@ export default function PandawCruisesPage() {
             </div>
             <a href="#cruises" className={styles.textLink}>Compare the five cruises <ArrowDown size={15} aria-hidden="true" /></a>
           </div>
-          <figure className={styles.heroPhoto}>
+          <figure className={`${styles.heroPhoto} travel-bite`}>
             <img
               src="/pandaw/mekong-daylight-960.webp"
               srcSet="/pandaw/mekong-daylight-640.webp 640w, /pandaw/mekong-daylight-960.webp 960w, /pandaw/mekong-daylight-1440.webp 1440w, /pandaw/mekong-daylight-1920.webp 1920w"

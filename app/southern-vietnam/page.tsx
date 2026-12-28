@@ -158,8 +158,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
         <a href="/why-vietnam">Why Vietnam?</a>
         <a href="/private-vietnam-tours">Private trips</a>
       </TravelMobileHeader>
-      <section id="top" className="overflow-hidden bg-[#faf8f3] text-[var(--ink)]">
-      <header className="travel-desktop-header relative z-20 border-b border-black/10 bg-[#faf8f3] text-[var(--ink)]">
+      <section id="top" className="overflow-hidden bg-[var(--sand)] text-[var(--ink)]">
+      <header className="travel-desktop-header relative z-20 border-b border-black/10 bg-[var(--sand)] text-[var(--ink)]">
         <div className="site-header-bar mx-auto flex min-h-20 max-w-[96rem] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
           <div className="site-header-brand flex items-center gap-3">
             <span className="site-header-home flex min-w-0 flex-col items-start gap-2">
@@ -177,7 +177,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
           </nav>
           <ConsultationLink compact className="site-header-call" />
         </div>
-        <nav className="flex flex-wrap items-center justify-center gap-5 border-t border-black/10 bg-[#faf8f3] px-4 py-3 text-sm font-semibold xl:hidden" aria-label="Travel options">
+        <nav className="flex flex-wrap items-center justify-center gap-5 border-t border-black/10 bg-[var(--sand)] px-4 py-3 text-sm font-semibold xl:hidden" aria-label="Travel options">
           <a className="hover:underline" href="#pricing">Pricing</a>
           <TripSectionLink className="hover:underline">Itinerary</TripSectionLink>
           <a className="hover:underline" href="/why-vietnam">Why Vietnam?</a>
@@ -187,18 +187,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
 
         <div className="destination-hero relative isolate flex min-h-[520px] items-center justify-center overflow-hidden px-5 py-24 text-center text-white sm:min-h-[660px]">
           <SouthernHeroPhoto />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,0,0,.04),rgba(0,0,0,.22)_55%,rgba(0,0,0,.12))]" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10" />
           <div className="hero-essential-copy">
-            <p className="mb-5 text-sm font-semibold uppercase tracking-[.14em] [text-shadow:0_2px_8px_rgba(0,0,0,.9)]">Small-group Vietnam tour</p>
-          <h1 className="max-w-4xl font-serif text-[clamp(2.8rem,7vw,6.5rem)] font-normal leading-[1.08] tracking-[-.025em] [text-shadow:0_2px_16px_rgba(0,0,0,.65)]">Discover<br />Southern Vietnam</h1>
-            <p className="mt-6 text-base font-semibold leading-7 sm:text-xl [text-shadow:0_2px_8px_rgba(0,0,0,.9)]">Summer &amp; December 2027 · 8 days · 4–8 guests</p>
+            <p className="mb-5 text-sm font-semibold uppercase tracking-[.14em]">Small-group Vietnam tour</p>
+          <h1 className="max-w-4xl font-serif text-[clamp(2.8rem,7vw,6.5rem)] font-normal leading-[1.08] tracking-[-.025em]">Discover<br />Southern Vietnam</h1>
+            <p className="mt-6 text-base font-semibold leading-7 sm:text-xl">Summer &amp; December 2027 · 8 days · 4–8 guests</p>
           </div>
           <a href={photographs.lanterns.source} target="_blank" rel="noopener noreferrer" className="absolute bottom-4 right-5 rounded bg-black/60 px-2 py-1 text-xs text-white underline underline-offset-2">Hoi An · Photo by Kyle Thacker</a>
         </div>
         <div className="mx-auto max-w-4xl px-5 py-12 text-center sm:px-8 sm:py-16">
           <div className="hero-trip-details">
             <p className="mt-6 max-w-2xl text-base leading-7 text-[var(--ink)] sm:text-xl sm:leading-8">Taste Ho Chi Minh City (Saigon), drift through the Mekong Delta, explore imperial Hue and wander lantern-lit Hoi An—with your hotels, local guides and daily experiences arranged.</p>
-            <p className="mt-7 flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className="text-4xl font-bold text-[#805018]">{formatUsd(summerDeparture.sharedRoomUsd)}</span><span className="text-base text-[var(--ink)]">per traveler</span></p>
+            <p className="mt-7 flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className="text-4xl font-bold text-[var(--orange)]">{formatUsd(summerDeparture.sharedRoomUsd)}</span><span className="text-base text-[var(--ink)]">per traveler</span></p>
             <p className="mt-2 text-sm leading-6 text-[var(--ink)]">Shared room · International airfare extra</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <ConsultationLink />
@@ -209,22 +209,22 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
         </div>
       </section>
 
-      <section id="pricing" className="bg-[#f4f0e8] py-14 text-[var(--ink)] sm:py-20">
+      <section id="pricing" className="bg-[var(--cream)] py-14 text-[var(--ink)] sm:py-20">
         <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[1fr_1.2fr] lg:items-center">
           <div>
-            <p className="eyebrow" style={{ color: "#805018" }}>Small group, shared value</p>
+            <p className="eyebrow">Small group, shared value</p>
             <h2 className="section-title text-[var(--ink)]">Your Vietnam trip, clearly priced.</h2>
             <p className="mt-6 max-w-xl text-lg leading-8 text-[var(--ink)]"><strong>$500 nonrefundable deposit per traveler.</strong> Pay the balance monthly, with the final payment due two months before your selected departure. See each date’s final payment deadline below.</p>
             <div className="mt-7 flex flex-wrap gap-3"><a href="#faq" className="inline-flex min-h-12 items-center px-2 text-sm font-semibold underline">Booking questions</a></div>
           </div>
-          <div className="overflow-hidden rounded-[2rem] border border-black/10 bg-white">
+          <div className="overflow-hidden rounded-[4px] border border-black/10 bg-white">
             {pricing.map(([group, price], index) => (
               <div key={group} className={"flex items-end justify-between gap-4 px-6 py-6 sm:px-9 " + (index ? "border-t border-black/10" : "")}>
                 <p className="font-semibold">{group}</p>
-                <p className="font-serif text-3xl text-[#805018] sm:text-4xl">{price}<span className="ml-1 font-sans text-xs text-[var(--ink)]">/ person</span></p>
+                <p className="font-serif text-3xl text-[var(--orange)] sm:text-4xl">{price}<span className="ml-1 font-sans text-xs text-[var(--ink)]">/ person</span></p>
               </div>
             ))}
-            <div className="border-t border-black/10 bg-[#fff7e9] px-6 py-5 sm:px-9">
+            <div className="border-t border-black/10 bg-[var(--cream)] px-6 py-5 sm:px-9">
               <h3 className="text-lg font-bold">Make every meal part of the experience.</h3>
               <p className="mt-2 leading-7">On a summer departure, add all meals during your eight-day Vietnam tour for <strong>$125 per person</strong>. That’s <strong>$3,000 per person</strong> with a shared room. Select the optional upgrade when requesting your seat. The December 27, 2027 departure already includes every meal.</p>
             </div>
@@ -314,8 +314,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
       <section id="about" className="scroll-mt-6 border-b border-[var(--line)] bg-white py-14 sm:py-20">
         <div className="mx-auto grid max-w-7xl items-start gap-10 px-5 sm:px-8 lg:grid-cols-[.65fr_1.35fr] lg:gap-8 xl:grid-cols-[.65fr_1fr_.9fr] xl:gap-10">
           <div className="relative mx-auto w-full max-w-sm pr-4">
-            <div className="absolute bottom-0 right-0 top-4 w-[92%] rounded-[2rem] bg-[var(--gold)]" aria-hidden="true" />
-            <img src="/trung-le.webp" alt="Trung Le seated in front of the yellow Cookie Paradise bakery trailer" className="relative aspect-[4/5] w-full rounded-[2rem] object-cover object-center shadow-lg" width={960} height={1280} loading="lazy" />
+            <div className="absolute bottom-0 right-0 top-4 w-[92%] rounded-[4px] bg-[var(--gold)]" aria-hidden="true" />
+            <img src="/trung-le.webp" alt="Trung Le seated in front of the yellow Cookie Paradise bakery trailer" className="relative aspect-[4/5] w-full rounded-[4px] object-cover object-center shadow-lg" width={960} height={1280} loading="lazy" />
           </div>
           <div>
             <p className="eyebrow">A local connection to Vietnam</p>
@@ -335,7 +335,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
 
             </details>
           </div>
-          <aside aria-labelledby="trung-value-title" className="rounded-[2rem] border border-[#805018]/20 border-t-4 border-t-[#805018] bg-[#faf8f3] p-7 text-[var(--ink)] shadow-sm sm:p-8 lg:col-start-2 xl:col-start-auto">
+          <aside aria-labelledby="trung-value-title" className="rounded-[4px] border border-[var(--coffee)]/20 border-t-4 border-t-[var(--coffee)] bg-[var(--sand)] p-7 text-[var(--ink)] shadow-sm sm:p-8 lg:col-start-2 xl:col-start-auto">
             <h3 id="trung-value-title" className="font-serif text-3xl leading-tight">Your Vietnam trip starts with someone you know.</h3>
             <p className="mt-5 text-base leading-8">I’ll help arrange your flights, take care of your Vietnam e-visa, and help you prepare before the trip. With no more than eight guests and monthly payments available, you can spend less time sorting out the details and more time looking forward to Vietnam.</p>
           </aside>
@@ -367,7 +367,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
         </div>
       </section>
 
-      <aside aria-label="Northern Vietnam departure" className="border-y border-black/10 bg-[#e9ede3] px-5 py-7 text-[var(--ink)] sm:px-8">
+      <aside aria-label="Northern Vietnam departure" className="border-y border-black/10 bg-[var(--cream)] px-5 py-7 text-[var(--ink)] sm:px-8">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5">
           <div><p className="font-serif text-2xl">Discover Northern Vietnam</p><p className="mt-1 text-base leading-7">Hanoi, rice terraces &amp; Lan Ha Bay · September 15–22, 2027 · $2,925 per person</p></div>
           <a href="/northern-vietnam" className="inline-flex min-h-12 items-center justify-center rounded-full border border-black/30 px-6 py-3 font-semibold hover:bg-white/50">Explore the Northern trip</a>
