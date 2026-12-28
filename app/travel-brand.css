@@ -84,12 +84,22 @@ body:has(.travel-desktop-header, .travel-info) {
 .travel-desktop-header a:focus-visible,
 .travel-bite a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 
-/* One transparent, three-curve cutout. Split layouts mask the image frame,
-   never its caption. Cap the corner on wide panoramas to protect the copy. */
+/* Mask one photo or one shared frame. Keep captions, controls, route maps,
+   partner marks and the individual photos inside a collage outside this rule. */
 .travel-bite,
-.trip-cover .journey-photo-frame,
-.fit-hero-photo .journey-photo-frame,
-.why-hero .journey-photo-frame,
+.journey-photo-frame,
+.destination-slides,
+.homepage-life-photo > img,
+.why-reason-photo > img,
+.north-intro figure > img,
+.north-story-grid figure > img,
+.north-contact > img,
+.fit-planner-image > img,
+.fit-planner-grid > figure > img,
+.december-local-inner > img,
+.december-editorial-photo > img,
+.december-route article > img,
+.december-founder-grid > img,
 .us-hero-photo img,
 .december-hero-image,
 .north-hero,
@@ -100,6 +110,11 @@ body:has(.travel-desktop-header, .travel-info) {
   mask: linear-gradient(#000 0 0), url("/brand-bite.svg") top right / var(--bite-size) auto no-repeat;
   mask-composite: exclude;
 }
+
+/* A rounded corner would remove the smaller scallops on narrow portraits. */
+body .journey-photo .journey-photo-frame,
+body .fit-planner-image > img,
+body .destination-slides { border-top-right-radius: 0; }
 
 /* The two full-bleed tour covers share a left-aligned text column. */
 .bright-home .destination-hero,

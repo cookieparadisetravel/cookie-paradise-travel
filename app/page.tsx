@@ -63,7 +63,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
         <img src={`/travel/${hero.file}-1800.webp`} srcSet={imageSet(hero.file)} sizes="100vw" width={hero.width} height={hero.height} alt={hero.alt} fetchPriority="high" />
         <div className={styles.shade} />
         <div className={styles.heroInner}>
-          <h1 id="welcome">Vietnam,<br /><em>through local eyes.</em></h1>
+          <h1 id="welcome"><span lang="vi">Việt Nam</span>,<br /><em>through local eyes.</em></h1>
           <a className={styles.explore} href="#journeys">Choose your journey <ArrowDown size={17} aria-hidden="true" /></a>
         </div>
         <span className={styles.location}>Mu Cang Chai, Vietnam</span>
@@ -79,7 +79,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
         <h2 id="journeys-title">Choose your guided Vietnam trip</h2>
         <div className={styles.tiles}>{journeys.map(trip =>
           <a className={styles.tile} key={trip.href} href={trip.href}>
-            <div className={styles.frame}><img src={trip.image} srcSet={trip.srcSet} sizes="(min-width: 760px) 45vw, 100vw" loading="lazy" alt={trip.alt} /></div>
+            <div className={`${styles.frame} travel-bite`}><img src={trip.image} srcSet={trip.srcSet} sizes="(min-width: 760px) 45vw, 100vw" loading="lazy" alt={trip.alt} /></div>
             <span className={styles.route}>{trip.route}</span>
             <div className={styles.tileHeading}><h3>{trip.title}</h3><ArrowUpRight aria-hidden="true" /></div>
             <p>{trip.description}</p>
@@ -87,7 +87,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
         )}
           <article className={styles.featured}>
             <a className={`${styles.tile} ${styles.featuredTile}`} href={northToSouth.path}>
-              <div className={`${styles.frame} ${styles.collage}`} role="img" aria-label="A woman rowing a sampan in the Mekong Delta, a busy street in Hanoi’s Old Quarter, and the illuminated Ho Chi Minh City skyline">
+              <div className={`${styles.frame} ${styles.collage} travel-bite`} role="img" aria-label="A woman rowing a sampan in the Mekong Delta, a busy street in Hanoi’s Old Quarter, and the illuminated Ho Chi Minh City skyline">
                 <div className={styles.collageLead}>
                   <img src="/travel/mekong-delta-sampan-640.webp" srcSet={imageSet("mekong-delta-sampan")} sizes="(min-width: 760px) 26vw, 46vw" alt="" loading="lazy" />
                 </div>
@@ -112,7 +112,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
           </article>
           <article className={styles.featured}>
             <a className={`${styles.tile} ${styles.featuredTile}`} href={pandawPath}>
-              <div className={styles.frame}>
+              <div className={`${styles.frame} travel-bite`}>
                 <img
                   src="/pandaw/mekong-daylight-960.webp"
                   srcSet="/pandaw/mekong-daylight-640.webp 640w, /pandaw/mekong-daylight-960.webp 960w, /pandaw/mekong-daylight-1440.webp 1440w, /pandaw/mekong-daylight-1920.webp 1920w"

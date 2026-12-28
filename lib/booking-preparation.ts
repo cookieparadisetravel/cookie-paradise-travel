@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { travelDisclosures } from "./travel-disclosures.ts";
 
 export const flightStatusLabels = {
   not_started: "Not started",
@@ -68,9 +69,10 @@ export function buildPreparationEmail(input: { firstName: string; departure: str
   const date = /^\d{4}-\d{2}-\d{2}$/.test(input.departure) && Number.isFinite(Date.parse(input.departure))
     ? new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(input.departure + "T12:00:00Z")) : null;
   const intro = `Here is a checklist to help you get ready for your Vietnam trip${date ? ` beginning ${date}` : ""}. Take it one step at a time, and reply whenever you have a question.`;
+  const contact = `I'm here to help with the details. Reply to this email or call me at ${travelDisclosures.phone}.`;
   return {
     subject: "Your Vietnam travel preparation checklist",
-    text: [greeting, intro, ...preparationChecklist.map(section => `${section.title}\n${section.items.map(item => `☐ ${item}`).join("\n\n")}`), "I'm here to help with the details. Reply to this email or call me at (812) 508-9675.", "Trung\nCookie Paradise Travel Company"].join("\n\n"),
-    html: `<p style="text-align:center"><img src="https://cookieparadisetravel.com/cookie-paradise-travel-logo.png" alt="Cookie Paradise Travel Company" width="180" style="display:block;margin:0 auto;width:180px;max-width:100%;height:auto"></p><p>${escape(greeting)}</p><h1 style="font-size:26px;color:#000000">Getting ready for Vietnam</h1><p>${escape(intro)}</p>${preparationChecklist.map(section => `<h2 style="margin-top:26px;font-size:20px;color:#000000">${section.title}</h2><ul style="padding-left:22px">${section.items.map(item => `<li style="margin-bottom:12px;color:#000000">${escape(item)}</li>`).join("")}</ul>`).join("")}<p>I'm here to help with the details. Reply to this email or call me at (812) 508-9675.</p><p>Trung<br>Cookie Paradise Travel Company</p>`,
+    text: [greeting, intro, ...preparationChecklist.map(section => `${section.title}\n${section.items.map(item => `☐ ${item}`).join("\n\n")}`), contact, "Trung\nCookie Paradise Travel Company"].join("\n\n"),
+    html: `<p style="text-align:center"><img src="https://cookieparadisetravel.com/cookie-paradise-travel-logo.png" alt="Cookie Paradise Travel Company" width="180" style="display:block;margin:0 auto;width:180px;max-width:100%;height:auto"></p><p>${escape(greeting)}</p><h1 style="font-size:26px;color:#000000">Getting ready for Vietnam</h1><p>${escape(intro)}</p>${preparationChecklist.map(section => `<h2 style="margin-top:26px;font-size:20px;color:#000000">${section.title}</h2><ul style="padding-left:22px">${section.items.map(item => `<li style="margin-bottom:12px;color:#000000">${escape(item)}</li>`).join("")}</ul>`).join("")}<p>${escape(contact)}</p><p>Trung<br>Cookie Paradise Travel Company</p>`,
   };
 }

@@ -95,6 +95,7 @@ export function PandawGallery() {
             {/* Licensed partner photos are stored as responsive WebP assets. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
+              className="travel-bite"
               src={`/pandaw/gallery/${slide.file}-${slide.variants[0]}.webp`}
               srcSet={slide.variants.map(width => `/pandaw/gallery/${slide.file}-${width}.webp ${width}w`).join(", ")}
               sizes="(max-width: 680px) calc(100vw - 2rem), (max-width: 944px) calc(100vw - 3rem), 896px"
