@@ -7,7 +7,7 @@ import { travelDisclosures as d } from "@/lib/travel-disclosures";
 export const metadata: Metadata = { title: "Travel disclosures & booking information | Cookie Paradise Travel" };
 
 export default function TravelDisclosuresPage() {
-  return <main className="bg-[#faf8f3] px-5 py-12 text-black sm:py-16">
+  return <main className="travel-info bg-[var(--sand)] px-5 py-12 text-[var(--ink)] sm:py-16">
     <div className="mx-auto max-w-3xl">
       <Link href="/" className="font-semibold underline underline-offset-4">← Cookie Paradise Travel Company</Link>
       <h1 className="mt-8 font-serif text-4xl leading-tight sm:text-5xl">Travel disclosures &amp; booking information</h1>

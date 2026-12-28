@@ -1,0 +1,218 @@
+/* Cookie Paradise Travel Company — public website, brand guide v2.5 */
+@font-face {
+  font-family: "Be Vietnam Pro";
+  src: url("/fonts/be-vietnam-pro/Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Be Vietnam Pro";
+  src: url("/fonts/be-vietnam-pro/SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Be Vietnam Pro";
+  src: url("/fonts/be-vietnam-pro/ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Be Vietnam Pro";
+  src: url("/fonts/be-vietnam-pro/LightItalic.woff2") format("woff2");
+  font-weight: 300;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* The public header is rendered at all breakpoints. Keep these tokens off
+   the admin workspace, payment flows and private traveler documents. */
+body:has(.travel-desktop-header, .travel-info) {
+  --paper: #f7f4ee;
+  --ink: #1c1917;
+  --coffee: #593412;
+  --turmeric: #e5912a;
+  --stone: #d9d3c7;
+  --travel-type: "Be Vietnam Pro", Arial, sans-serif;
+  --font-serif: var(--travel-type);
+  --font-sans: var(--travel-type);
+  --foreground: var(--ink);
+  --background: var(--paper);
+  --card-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --secondary: var(--turmeric);
+  --secondary-foreground: var(--ink);
+  --input: var(--stone);
+  --ring: var(--coffee);
+  --card: var(--paper);
+  --muted: var(--cream);
+  --muted-foreground: var(--coffee);
+  --accent: var(--turmeric);
+  --accent-foreground: var(--ink);
+  --sand: var(--paper);
+  --navy: var(--ink);
+  --orange: var(--coffee);
+  --gold: var(--turmeric);
+  --muted-ink: var(--coffee);
+  --line: var(--stone);
+  --border: var(--stone);
+  --cream: color-mix(in srgb, var(--paper) 65%, var(--stone));
+  --radius: 4px;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--travel-type);
+  line-height: 1.6;
+  font-size: 1.125rem;
+}
+
+.travel-desktop-header {
+  font-size: 1rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+.travel-desktop-header .brand-signature {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+.travel-desktop-header .brand-signature .brand-signature__tagline {
+  padding-inline-start: 1rem;
+  font: italic 300 .9rem/1.35 var(--travel-type);
+  border-color: var(--stone);
+  color: var(--coffee);
+}
+.travel-desktop-header a:focus-visible,
+.travel-bite a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+
+/* One transparent, three-curve cutout. Split layouts mask the image frame,
+   never its caption. Cap the corner on wide panoramas to protect the copy. */
+.travel-bite,
+.trip-cover .journey-photo-frame,
+.fit-hero-photo .journey-photo-frame,
+.why-hero .journey-photo-frame,
+.us-hero-photo img,
+.december-hero-image,
+.north-hero,
+.destination-hero {
+  --bite-size: min(30%, 20rem);
+  -webkit-mask: linear-gradient(#000 0 0), url("/brand-bite.svg") top right / var(--bite-size) auto no-repeat;
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0), url("/brand-bite.svg") top right / var(--bite-size) auto no-repeat;
+  mask-composite: exclude;
+}
+
+/* The two full-bleed tour covers share a left-aligned text column. */
+.bright-home .destination-hero,
+.north-page .north-hero {
+  min-height: clamp(32rem, 72svh, 48rem);
+  max-height: none;
+  padding: clamp(6rem, 10vw, 10rem) 0 5.25rem;
+  color: var(--paper);
+  text-align: left;
+  background: var(--coffee);
+}
+.destination-hero > [aria-hidden],
+.north-page .north-hero::after {
+  background: linear-gradient(90deg, rgb(42 24 10 / 82%), rgb(53 32 15 / 54%) 43%, transparent 85%),
+              linear-gradient(0deg, rgb(28 25 23 / 59%), transparent 30%);
+}
+.destination-hero .hero-essential-copy,
+.north-page .north-hero-copy {
+  width: min(88%, 88rem);
+  margin: 0 auto;
+}
+.destination-hero .hero-essential-copy h1,
+.north-page .north-hero h1 {
+  font: 800 clamp(2.7rem, 5.3vw, 5.6rem)/1.04 var(--travel-type);
+  letter-spacing: -.025em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  max-width: 76%;
+  margin: 1.2rem 0;
+  text-shadow: none;
+}
+.north-page .north-hero h1 em { font: inherit; }
+.destination-hero .hero-essential-copy > p:first-child,
+.north-page .north-hero .north-kicker {
+  font: 600 .8125rem/1.55 var(--travel-type);
+  letter-spacing: .14em;
+  max-width: 70%;
+  text-shadow: none;
+}
+.destination-hero .hero-essential-copy > p:last-of-type,
+.north-page .north-hero-copy > p:not(.north-kicker) {
+  font: italic 300 clamp(1.35rem, 1.8vw, 1.75rem)/1.38 var(--travel-type);
+  text-shadow: none;
+  text-wrap: balance;
+  max-width: 65%;
+}
+.north-page .north-hero-credit, .destination-hero > a {
+  right: 6%;
+  bottom: 1.3rem;
+  color: var(--paper);
+  background: transparent;
+  text-shadow: none;
+  padding: 0;
+  font: 400 .8125rem/1.5 var(--travel-type);
+}
+.bright-home .section-title, .bright-home h2.font-serif, .travel-info h1,
+#planning-content h1, .travel-faq h1 {
+  font: 800 clamp(2rem, 4vw, 3.5rem)/1.09 var(--travel-type);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.bright-home .eyebrow, .bright-home .schedule-time { font-weight: 600; }
+.bright-home :is(a, button).rounded-full, .travel-desktop-header .site-header-call,
+.fit-hero-copy a, .why-hero .why-button, .us-hero .us-button,
+.december-hero .december-button, .north-page .north-button {
+  border-radius: 4px;
+  min-height: 52px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  box-shadow: none;
+}
+.fit-hero-copy a, .why-hero .why-button, .us-hero .us-button,
+.december-hero .december-button, .bright-home .site-header-call {
+  background: var(--turmeric);
+  color: var(--ink);
+  border-color: transparent;
+}
+.fit-hero-copy a:hover, .why-hero .why-button:hover, .us-hero .us-button:hover,
+.december-hero .december-button:hover, .bright-home .site-header-call:hover,
+.north-page .north-button:not(.north-button-outline):hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.travel-info h2, .travel-faq h2, #planning-content h2 { font-weight: 600; }
+.bright-home .site-header-call { display: inline-flex; align-items: center; gap: .4rem; }
+.bright-home .site-header-bar:not(:has(.site-header-nav)) .site-header-call {
+  color: var(--ink);
+  border-color: var(--ink);
+  background: transparent;
+}
+.bright-home .site-header-bar:not(:has(.site-header-nav)) .site-header-call:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.bright-home .travel-desktop-header nav a:hover { color: var(--coffee); }
+@media (min-width: 1280px) and (max-width: 1380px) {
+  .travel-desktop-header .site-header-bar { column-gap: .875rem; }
+  .travel-desktop-header .site-header-nav { gap: .75rem; }
+  .travel-desktop-header .site-header-call { padding-inline: 1rem; }
+}
+@media (max-width: 759px) {
+  .bright-home .destination-hero, .north-page .north-hero {
+    padding-block: 8rem 5rem;
+    min-height: max(32rem, 65svh);
+  }
+  .destination-hero > [aria-hidden], .north-page .north-hero::after {
+    background: linear-gradient(0deg, rgb(28 18 9 / 80%), rgb(45 25 9 / 60%) 55%, transparent);
+  }
+  .destination-hero .hero-essential-copy h1, .north-page .north-hero h1 {
+    font-size: clamp(2rem, 10vw, 4rem);
+    max-width: 100%;
+  }
+  .destination-hero .hero-essential-copy > p:last-of-type,
+  .north-page .north-hero-copy > p:not(.north-kicker) { max-width: 100%; }
+  .north-page .north-hero-credit, .destination-hero > a { font-size: .75rem; }
+}

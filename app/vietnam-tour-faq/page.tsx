@@ -21,7 +21,7 @@ export default function VietnamTourFaqPage() {
   const itineraryLinks = tourLinks.map(({ href, label }) => <a key={href} href={href} className="underline underline-offset-4">{label}</a>);
   return <>
     <TravelMobileHeader action={<a href={consultationBookingUrl}>Talk with Trung</a>}>{itineraryLinks}</TravelMobileHeader>
-    <main className="bg-[#faf8f3] px-5 py-10 text-[var(--ink)] sm:px-8 sm:py-16">
+    <main className="travel-faq bg-[var(--sand)] px-5 py-10 text-[var(--ink)] sm:px-8 sm:py-16">
     <script type="application/ld+json" dangerouslySetInnerHTML={{
       __html: JSON.stringify(vietnamTourFaqSchema).replace(/</g, "\\u003c"),
     }} />

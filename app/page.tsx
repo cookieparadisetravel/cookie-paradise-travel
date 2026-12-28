@@ -59,7 +59,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
       <nav className={styles.desktopNav} aria-label="Main navigation">{navigationLinks}{contactLink}</nav>
     </div></header>
     <main id="main">
-      <section className={styles.hero} aria-labelledby="welcome">
+      <section className={`${styles.hero} travel-bite`} aria-labelledby="welcome">
         <img src={`/travel/${hero.file}-1800.webp`} srcSet={imageSet(hero.file)} sizes="100vw" width={hero.width} height={hero.height} alt={hero.alt} fetchPriority="high" />
         <div className={styles.shade} />
         <div className={styles.heroInner}>

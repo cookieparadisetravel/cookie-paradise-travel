@@ -16,10 +16,10 @@
   border-radius: .85rem;
 }
 .profile .role {
-  color: var(--rust, #79512c);
+  color: var(--rust, var(--coffee));
   font-size: .78rem;
   line-height: 1.55;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: .11em;
   margin-bottom: .7rem;

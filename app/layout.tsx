@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { env } from "cloudflare:workers";
 import "./globals.css";
+import "./travel-brand.css";
 import { WelcomeCreditPopup } from "./components/welcome-credit-popup";
 import { SiteRegistration } from "./components/site-registration";
 import { MetaPixel } from "./components/meta-pixel";
@@ -59,8 +60,8 @@ export default function RootLayout({
   return (
     <html lang="en-US">
       <head>
-        <link rel="icon" type="image/png" sizes="64x64" href="/cookie-non-la.png" />
-        <link rel="apple-touch-icon" sizes="256x256" href="/favicon.png?v=nonla" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=bite" />
+        <link rel="apple-touch-icon" sizes="256x256" href="/travel-touch-icon.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* The App Router root layout is the document-wide location for this stylesheet. */}

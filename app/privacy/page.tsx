@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function PrivacyPolicy() {
   return (
-    <main className="min-h-screen bg-[var(--sand)] text-[var(--ink)]">
+    <main className="travel-info min-h-screen bg-[var(--sand)] text-[var(--ink)]">
       <header className="bg-[var(--navy)] text-white">
         <div className="mx-auto max-w-4xl px-5 py-10 sm:px-8">
           <a className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--gold)] hover:underline" href="/"><ArrowLeft className="h-4 w-4" /> Back to the trip</a>

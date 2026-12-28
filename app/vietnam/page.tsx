@@ -50,14 +50,14 @@ export default async function VietnamTrip() {
   const availabilities = await Promise.all(vietnamDepartures.map(item => getPublicTripAvailability(item.tripSlug, item.departure, item.capacity)));
 
   return <ReferralProvider partner={partner}>
-    <main className="bright-home min-h-screen bg-[var(--sand)] text-[#171717]">
+    <main className="bright-home min-h-screen bg-[var(--sand)] text-[var(--ink)]">
       <TravelMobileHeader partnerBrand={partner && <ReferralBrand header />} action={<a href={consultationBookingUrl} target="_blank" rel="noopener noreferrer">Talk with Trung</a>}>
         <a href="#get-guide">Get the itinerary &amp; pricing</a>
         <a href="/southern-vietnam">Discover Southern Vietnam</a>
         <a href="/northern-vietnam">Discover Northern Vietnam</a>
         <a href="/private-vietnam-tours">Private trips</a>
       </TravelMobileHeader>
-      <header className="travel-desktop-header border-b border-black/10 bg-[#faf8f3]">
+      <header className="travel-desktop-header border-b border-black/10 bg-[var(--sand)]">
         <div className="site-header-bar mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
           <div className="site-header-brand flex min-w-0 items-center gap-4">
             <span className="site-header-home flex min-w-0 flex-col items-start gap-2"><BrandLogo surface="light" tagline homeHref="/" /></span>
@@ -70,12 +70,12 @@ export default async function VietnamTrip() {
       <section aria-labelledby="vietnam-title">
         <div className="destination-hero relative isolate flex min-h-[480px] items-center justify-center overflow-hidden px-5 py-20 text-center text-white sm:min-h-[560px]">
           <SouthernHeroPhoto />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,0,0,.06),rgba(0,0,0,.26)_55%,rgba(0,0,0,.16))]" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10" />
           <div className="hero-essential-copy">
-            <p className="mb-5 text-sm font-semibold uppercase tracking-[.14em] [text-shadow:0_2px_8px_rgba(0,0,0,.9)]">Small-group Vietnam tour</p>
-            <h1 id="vietnam-title" className="max-w-4xl font-serif text-[clamp(2.8rem,7vw,6rem)] font-normal leading-[1.08] tracking-[-.025em] [text-shadow:0_2px_16px_rgba(0,0,0,.65)]">Discover<br />Southern Vietnam</h1>
-            <p className="mt-6 text-base font-semibold leading-7 sm:text-xl [text-shadow:0_2px_8px_rgba(0,0,0,.9)]">Summer &amp; December 2027 · 8 days · 4–8 guests</p>
-            <a href="#get-guide" className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--gold)] px-7 py-3 text-base font-bold text-[#171717] shadow-lg hover:bg-[#ffd078]">Get the itinerary & pricing <ArrowRight aria-hidden="true" size={18} /></a>
+            <p className="mb-5 text-sm font-semibold uppercase tracking-[.14em]">Small-group Vietnam tour</p>
+            <h1 id="vietnam-title" className="max-w-4xl font-serif text-[clamp(2.8rem,7vw,6rem)] font-normal leading-[1.08] tracking-[-.025em]">Discover<br />Southern Vietnam</h1>
+            <p className="mt-6 text-base font-semibold leading-7 sm:text-xl">Summer &amp; December 2027 · 8 days · 4–8 guests</p>
+            <a href="#get-guide" className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--gold)] px-7 py-3 text-base font-bold text-[var(--ink)] shadow-lg hover:bg-[var(--ink)] hover:text-[var(--paper)]">Get the itinerary & pricing <ArrowRight aria-hidden="true" size={18} /></a>
           </div>
           <a href={photographs.lanterns.source} target="_blank" rel="noopener noreferrer" className="absolute bottom-4 right-5 rounded bg-black/60 px-2 py-1 text-xs text-white underline underline-offset-2">Hoi An · Photo by Kyle Thacker</a>
         </div>
@@ -85,18 +85,18 @@ export default async function VietnamTrip() {
         </div>
       </section>
 
-      <section id="pricing" aria-labelledby="pricing-title" className="scroll-mt-6 bg-[#f4f0e8] py-12 sm:py-16">
+      <section id="pricing" aria-labelledby="pricing-title" className="scroll-mt-6 bg-[var(--cream)] py-12 sm:py-16">
         <div className="mx-auto grid max-w-7xl items-start gap-8 px-5 sm:px-8 lg:grid-cols-2 lg:gap-14">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[.12em] text-[#805018]">Price & payment</p>
+            <p className="text-sm font-semibold uppercase tracking-[.12em] text-[var(--orange)]">Price & payment</p>
             <h2 id="pricing-title" className="mt-3 font-serif text-4xl leading-tight sm:text-5xl">Plan your trip with the full picture.</h2>
             <p className="mt-5 max-w-xl text-lg leading-8"><strong>$500 nonrefundable deposit per traveler.</strong> Pay the balance in monthly installments, with the final payment due two months before your selected departure. See each date’s final payment deadline below.</p>
             <div className="mt-6 flex flex-wrap items-center gap-5"><a href="/southern-vietnam#faq" className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">Cancellation & booking terms</a></div>
           </div>
-          <div className="rounded-[2rem] border border-black/15 bg-white p-6 sm:p-8">
+          <div className="rounded-[4px] border border-black/15 bg-white p-6 sm:p-8">
             <h3 className="font-serif text-2xl">Tour price per person</h3>
             <p className="mt-2 text-base leading-7">Sharing a room. Summer includes {summerMealSummary}. December includes every meal.</p>
-            <dl className="mt-5 divide-y divide-black/10">{pricing.map(([group, price]) => <div key={group} className="flex items-baseline justify-between gap-4 py-4"><dt className="font-semibold">{group}</dt><dd className="font-serif text-3xl text-[#805018]">{price}</dd></div>)}</dl>
+            <dl className="mt-5 divide-y divide-black/10">{pricing.map(([group, price]) => <div key={group} className="flex items-baseline justify-between gap-4 py-4"><dt className="font-semibold">{group}</dt><dd className="font-serif text-3xl text-[var(--orange)]">{price}</dd></div>)}</dl>
             <p className="mt-3 border-t border-black/15 pt-5 text-base leading-7">Private room: <strong>+$399</strong>, subject to availability.</p>
           </div>
         </div>
@@ -113,10 +113,10 @@ export default async function VietnamTrip() {
             <figcaption><a href="https://www.pexels.com/photo/vibrant-vietnamese-street-market-scene-30372197/" target="_blank" rel="noopener noreferrer" aria-label="Photo by Duy Nguyen on Pexels (opens in a new tab)">Photo: Duy Nguyen</a></figcaption>
           </figure>
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[.12em] text-[#805018]">Included in your tour</p>
+            <p className="text-sm font-semibold uppercase tracking-[.12em] text-[var(--orange)]">Included in your tour</p>
             <h2 id="included-title" className="mt-3 font-serif text-4xl leading-tight sm:text-5xl">Get closer to everyday Vietnam.</h2>
-            <div className="mt-7 divide-y divide-black/15">{inclusions.map(({ icon: Icon, title, description }) => <div key={title} className="flex gap-4 py-5 first:pt-0"><Icon aria-hidden="true" className="mt-1 h-6 w-6 shrink-0 text-[#805018]" /><div><h3 className="font-serif text-2xl">{title}</h3><p className="mt-2 text-base leading-7">{description}</p></div></div>)}</div>
-            <a className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-[#805018] underline underline-offset-4" href="/southern-vietnam#daily-schedule">Explore the day-by-day itinerary <ArrowRight aria-hidden="true" size={17} /></a>
+            <div className="mt-7 divide-y divide-black/15">{inclusions.map(({ icon: Icon, title, description }) => <div key={title} className="flex gap-4 py-5 first:pt-0"><Icon aria-hidden="true" className="mt-1 h-6 w-6 shrink-0 text-[var(--orange)]" /><div><h3 className="font-serif text-2xl">{title}</h3><p className="mt-2 text-base leading-7">{description}</p></div></div>)}</div>
+            <a className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-[var(--orange)] underline underline-offset-4" href="/southern-vietnam#daily-schedule">Explore the day-by-day itinerary <ArrowRight aria-hidden="true" size={17} /></a>
           </div>
         </div>
       </section>
@@ -125,7 +125,7 @@ export default async function VietnamTrip() {
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-[.9fr_1.1fr] lg:gap-16">
           <div>
             <img src="/trung-le-avatar.webp" alt="Trung Le, founder of Cookie Paradise Travel Company" width={480} height={480} loading="lazy" className="mb-6 aspect-square w-40 rounded-full object-cover object-center sm:w-48" />
-            <p className="text-sm font-semibold uppercase tracking-[.12em] text-[#805018]">A local connection to Vietnam</p>
+            <p className="text-sm font-semibold uppercase tracking-[.12em] text-[var(--orange)]">A local connection to Vietnam</p>
             <h2 className="mt-3 font-serif text-4xl leading-tight">Meet Trung, your trip planner.</h2>
             <p className="mt-5 max-w-lg text-lg leading-8">Born in Vietnam and based in Columbus, Indiana, Trung Le spent seven years living in Ho Chi Minh City. He created this trip to share its food, everyday life and places he knows.</p>
             <p className="mt-4 max-w-lg text-base leading-7">Start with the free itinerary, or talk through your questions in a 30-minute Google Meet. No obligation to book.</p>

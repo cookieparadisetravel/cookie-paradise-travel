@@ -48,11 +48,11 @@ export default async function FitTravelPage() {
       <a href="#fit-planner">Meet Trung</a>
       <a href="#fit-ideas">Trip ideas</a>
     </TravelMobileHeader>
-    <header className="fit-header travel-desktop-header text-white">
+    <header className="fit-header travel-desktop-header">
       <div className="site-header-bar mx-auto flex max-w-7xl items-center justify-between gap-5 px-5 py-5 sm:px-8">
         <div className="site-header-brand flex min-w-0 items-center gap-4">
           <span className="site-header-home flex min-w-0 flex-col items-start gap-2">
-            <BrandLogo surface="dark" tagline homeHref="/" />
+            <BrandLogo surface="light" tagline homeHref="/" />
           </span>
           <ReferralBrand header />
         </div>
