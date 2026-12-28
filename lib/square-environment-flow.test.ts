@@ -1,3 +1,4 @@
+import * as agreements from "./traveler-agreement.ts";
 import * as residency from "./residency-review.ts";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -346,13 +347,7 @@ test("traveler-list continuation only prices, accepts and emails the traveler_li
       const travelerBefore = sqlite.prepare("SELECT * FROM travelers WHERE id = 1").get();
       const emails: unknown[] = [];
       stubs["@/lib/trip-pricing"] = { automaticTravelerPriceCents: () => 287500 };
-      stubs["@/lib/traveler-agreement"] = {
-        ...stubs["@/lib/traveler-agreement"],
-        currentTravelerAgreement: { version: "test-version" },
-        buildPersonalizedTravelerAgreement: () => ({ version: "test-version" }),
-        canonicalizeAgreement: JSON.stringify,
-        hashAgreementDocument: async () => "test-agreement-hash",
-      };
+      stubs["@/lib/traveler-agreement"] = agreements;
       stubs["@/lib/mailersend-transactional"].sendAgreementInvitationEmail = async (input: unknown) => {
         emails.push(input);
         return { sentAt: new Date().toISOString(), messageId: "test-message" };
@@ -371,6 +366,8 @@ test("traveler-list continuation only prices, accepts and emails the traveler_li
         assert.equal(emails.length, 1);
         assert.equal(invitations.length, 1);
         assert.ok(invitations[0].invitation_email_sent_at);
+        assert.ok(String(invitations[0].agreement_document_json).includes("+1 (812) 900-4334"));
+        assert.ok(!String(invitations[0].agreement_document_json).includes("508-9675"));
       } else {
         assert.deepEqual(after, before, status);
         assert.deepEqual(travelerAfter, travelerBefore, status);
@@ -379,6 +376,46 @@ test("traveler-list continuation only prices, accepts and emails the traveler_li
       }
     } finally { sqlite.close(); }
   }
+});
+
+test("a phone change never reissues a signed agreement in either invitation flow", async () => {
+  const { sqlite, stubs, runtime } = fixture("production", "production");
+  try {
+    runtime.AUTOMATED_BOOKING_ENABLED = "true";
+    sqlite.exec(`UPDATE booking_requests SET booking_intent = 'ready_to_book',
+      automated_booking_status = 'traveler_list_sent', square_deposit_invoice_id = NULL WHERE id = 1;
+      INSERT INTO travelers (id, booking_request_id, first_name, last_name, email, confirmed_trip_price_cents, confirmed_occupancy)
+      VALUES (1, 1, 'Test', 'Traveler', 'test@example.com', 287500, 'shared');`);
+    const template = agreements.buildPersonalizedTravelerAgreement({
+      travelerName: "Test Traveler", departure: "2027-06-01", occupancy: "Shared double/twin room", tripPriceCents: 287500,
+    });
+    const saved = agreements.canonicalizeAgreement(template).replaceAll("+1 (812) 900-4334", "+1 (812) 508-9675");
+    const oldHash = await agreements.hashAgreementDocument(agreements.parseAgreementDocument(saved)!);
+    sqlite.prepare(`INSERT INTO agreement_invitations (id, traveler_id, token_hash, agreement_version, agreement_document_hash,
+      agreement_document_json, expires_at, accepted_at) VALUES (1, 1, 'prior-invite', '1.4', ?, ?, '2026-12-21', '2026-12-20')`)
+      .run(oldHash, saved);
+    sqlite.prepare(`INSERT INTO agreement_acceptances (invitation_id, traveler_id, agreement_version, agreement_document_hash,
+      signer_type, signer_legal_name, traveler_initials, electronic_signature_consent, agreement_consent, deposit_acknowledged,
+      cancellation_acknowledged, insurance_selection, ip_hash, user_agent, accepted_at, agreement_snapshot, acceptance_record_hash)
+      VALUES (1, 1, '1.4', ?, 'traveler', 'Test Traveler', 'TT', 1, 1, 1, 1, 'declined', 'ip', 'test', '2026-12-20', ?, 'record')`)
+      .run(oldHash, saved);
+    const records = () => ["agreement_acceptances", "agreement_invitations"].map(table => sqlite.prepare(`SELECT * FROM ${table}`).all());
+    const before = records();
+    let sends = 0;
+    stubs["@/lib/traveler-agreement"] = agreements;
+    stubs["@/lib/trip-pricing"] = { automaticTravelerPriceCents: () => 287500 };
+    stubs["@/lib/mailersend-transactional"].sendAgreementInvitationEmail = async () => { sends++; };
+    const worker = await loadWorkerModule("lib/booking-automation.ts", addSqlBuilders(stubs));
+    await worker.continueAutomatedBookingAfterTravelerList({ inquiryId: 1, requestUrl: "https://example.com" } as never);
+    assert.equal(rowSnapshot(sqlite)!.automated_booking_status, "agreements_sent");
+    const manual = await loadWorkerModule("app/api/admin/inquiries/[id]/travelers/[travelerId]/agreement-invitation/route.ts", stubs);
+    const response = await manual.POST(new Request("https://example.com", { method: "POST" }) as never,
+      { params: Promise.resolve({ id: "1", travelerId: "1" }) } as never) as Response;
+    assert.equal(response.status, 409);
+    assert.match(await response.text(), /already accepted/);
+    assert.equal(sends, 0);
+    assert.deepEqual(records(), before);
+  } finally { sqlite.close(); }
 });
 
 test("enabled Production automation cannot advance an existing Sandbox booking", async () => {

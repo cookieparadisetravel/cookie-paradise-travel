@@ -10,7 +10,39 @@ import {
   currentTravelerAgreement,
   hashAgreementDocument,
   parseAgreementDocument,
+  prepareAgreementInvitation,
 } from "./traveler-agreement.ts";
+
+const previousPhone = "+1 (812) 508-9675";
+const currentPhone = "+1 (812) 900-4334";
+const expectedSections = structuredClone(fixedPriceAgreement.sections);
+const parties = expectedSections[0].blocks[0].segments![0];
+parties.text = parties.text.replace(previousPhone, currentPhone);
+
+test("only the company phone changes for fresh agreements, with or without the meal rider", async () => {
+  for (const allMealsIncluded of [false, true]) {
+    const booking = {
+      travelerName: "Sample Traveler", departure: "2027-06-01", occupancy: "Shared double/twin room",
+      tripPriceCents: allMealsIncluded ? 300_000 : 287_500, allMealsIncluded,
+    };
+    const prepared = await prepareAgreementInvitation(booking);
+    const document = canonicalizeAgreement(prepared.personalizedAgreement);
+    assert.equal(document.split(currentPhone).length - 1, 2);
+    assert.ok(!document.includes(previousPhone));
+    assert.equal(prepared.agreementHash, await hashAgreementDocument(prepared.personalizedAgreement));
+
+    const saved = document.replaceAll(currentPhone, previousPhone);
+    const old = parseAgreementDocument(saved)!;
+    const oldHash = await hashAgreementDocument(old);
+    assert.deepEqual(prepared.matchingHashes, [prepared.agreementHash, oldHash]);
+    assert.notEqual(prepared.agreementHash, oldHash);
+    const changed = await prepareAgreementInvitation({ ...booking, tripPriceCents: booking.tripPriceCents + 100 });
+    assert.ok(!changed.matchingHashes.includes(oldHash));
+    assert.ok(!changed.matchingHashes.includes(prepared.agreementHash));
+    assert.equal(canonicalizeAgreement(old), saved);
+  }
+  assert.ok(JSON.stringify(fixedPriceAgreement).includes(previousPhone));
+});
 
 test("Agreement 1.4 contains the approved contact, cancellation and safety terms", () => {
   const canonical = canonicalizeAgreement(currentTravelerAgreement);
@@ -30,7 +62,7 @@ test("includes the approved front-sheet summary without changing the full agreem
     travelerName: "Summary Traveler", departure: "2027-06-01", occupancy: "Shared double/twin room", tripPriceCents: 287_500,
   });
   assert.equal(agreement.sections[1].heading, "California travel disclosures");
-  assert.deepEqual(agreement.sections.slice(2, -1), fixedPriceAgreement.sections);
+  assert.deepEqual(agreement.sections.slice(2, -1), expectedSections);
   const summary = agreement.executiveSummary;
   assert.ok(summary);
   assert.equal(summary.items.length, 12);
@@ -57,7 +89,7 @@ test("registration disclosures preserve existing contract terms and both histori
   assert.match(current, /This business has a trust account/);
   assert.match(current, /not a participant in the California Travel Consumer Restitution Fund/);
   assert.doesNotMatch(current, /EXO Travel/);
-  assert.deepEqual(currentTravelerAgreement.sections.slice(1), fixedPriceAgreement.sections);
+  assert.deepEqual(currentTravelerAgreement.sections.slice(1), expectedSections);
   for (const historical of [originalAgreement, revisedAgreement]) {
     const saved = JSON.stringify(historical);
     const parsed = parseAgreementDocument(saved)!;
@@ -142,5 +174,5 @@ test("meal-upgrade rider records selected inclusions and price without changing 
   assert.match(canonicalizeAgreement(upgraded), /already included in the confirmed Trip Price/);
   assert.match(canonicalizeAgreement(upgraded), /replaces the meal limitations in Appendix A/);
   assert.notEqual(await hashAgreementDocument(standard),await hashAgreementDocument(upgraded));
-  assert.deepEqual(upgraded.sections.slice(3,-1),fixedPriceAgreement.sections);
+  assert.deepEqual(upgraded.sections.slice(3, -1), expectedSections);
 });

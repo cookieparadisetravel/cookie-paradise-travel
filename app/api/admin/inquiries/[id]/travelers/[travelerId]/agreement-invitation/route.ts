@@ -1,16 +1,15 @@
 import { bookingIncludesAllMeals } from "@/lib/booking-meals";
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { agreementAcceptances, agreementInvitations, bookingRequests, travelers } from "@/db/schema";
 import { getDb } from "@/db";
 import { requireOwner } from "@/lib/owner-auth";
 import { hasValidOrigin } from "@/lib/same-origin";
 import { sendAgreementInvitationEmail } from "@/lib/mailersend-transactional";
 import {
-  buildPersonalizedTravelerAgreement,
   canonicalizeAgreement,
   currentTravelerAgreement,
-  hashAgreementDocument,
   hashInvitationToken,
+  prepareAgreementInvitation,
 } from "@/lib/traveler-agreement";
 
 const INVITATION_LIFETIME_DAYS = 14;
@@ -78,7 +77,7 @@ export async function POST(
     return Response.json({ error: "Save this traveler’s confirmed Trip Price and occupancy before sending the agreement." }, { status: 409 });
   }
 
-  const personalizedAgreement = buildPersonalizedTravelerAgreement({
+  const { personalizedAgreement, agreementHash, matchingHashes } = await prepareAgreementInvitation({
     travelerName: `${traveler.firstName} ${traveler.lastName}`,
     departure: inquiry.departure,
     occupancy: traveler.confirmedOccupancy === "private" ? "Private room supplement" : "Shared double/twin room",
@@ -86,13 +85,12 @@ export async function POST(
     allMealsIncluded: await bookingIncludesAllMeals(inquiryId),
   });
 
-  const agreementHash = await hashAgreementDocument(personalizedAgreement);
   const [existingAcceptance] = await db.select({ id: agreementAcceptances.id })
     .from(agreementAcceptances)
     .where(and(
       eq(agreementAcceptances.travelerId, travelerId),
       eq(agreementAcceptances.agreementVersion, currentTravelerAgreement.version),
-      eq(agreementAcceptances.agreementDocumentHash, agreementHash),
+      inArray(agreementAcceptances.agreementDocumentHash, matchingHashes),
     ))
     .limit(1);
   if (existingAcceptance) {

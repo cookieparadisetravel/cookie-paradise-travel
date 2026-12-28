@@ -1,6 +1,6 @@
 import { requiresResidencyReview, hasClearedCaliforniaResidencyHold, RESIDENCY_REVIEW_HOLD_MESSAGE } from "@/lib/residency-review";
 import { env } from "cloudflare:workers";
-import { and, eq, isNotNull, isNull, notExists, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, notExists, sql } from "drizzle-orm";
 import { getSquareBookingEnvironmentError } from "@/lib/square-config";
 import {
   agreementAcceptances,
@@ -25,11 +25,10 @@ import {
   getSafeDatabaseErrorDetails,
 } from "@/lib/safe-error";
 import {
-  buildPersonalizedTravelerAgreement,
   canonicalizeAgreement,
   currentTravelerAgreement,
-  hashAgreementDocument,
   hashInvitationToken,
+  prepareAgreementInvitation,
 } from "@/lib/traveler-agreement";
 
 const COMPANY_AUTOMATION_IDENTITY = "Cookie Paradise Travel Company automated booking flow";
@@ -242,20 +241,19 @@ async function createAndSendAgreementInvitations(input: { inquiryId: number; req
 
   const allMealsIncluded = await bookingIncludesAllMeals(inquiry.id);
   for (const traveler of bookingTravelers) {
-    const personalizedAgreement = buildPersonalizedTravelerAgreement({
+    const { personalizedAgreement, agreementHash, matchingHashes } = await prepareAgreementInvitation({
       travelerName: `${traveler.firstName} ${traveler.lastName}`,
       departure: inquiry.departure,
       occupancy: traveler.confirmedOccupancy === "private" ? "Private room supplement" : "Shared double/twin room",
       tripPriceCents: traveler.confirmedTripPriceCents!,
       allMealsIncluded,
     });
-    const agreementHash = await hashAgreementDocument(personalizedAgreement);
     const [accepted] = await db.select({ id: agreementAcceptances.id })
       .from(agreementAcceptances)
       .where(and(
         eq(agreementAcceptances.travelerId, traveler.id),
         eq(agreementAcceptances.agreementVersion, currentTravelerAgreement.version),
-        eq(agreementAcceptances.agreementDocumentHash, agreementHash),
+        inArray(agreementAcceptances.agreementDocumentHash, matchingHashes),
       ))
       .limit(1);
     if (accepted) continue;
@@ -268,7 +266,7 @@ async function createAndSendAgreementInvitations(input: { inquiryId: number; req
       ));
     const reusable = existingInvitations.find((invitation) =>
       invitation.agreementVersion === currentTravelerAgreement.version
-      && invitation.agreementDocumentHash === agreementHash
+      && matchingHashes.includes(invitation.agreementDocumentHash)
       && Boolean(invitation.invitationEmailSentAt)
       && Date.parse(invitation.expiresAt) > Date.now());
     if (reusable) continue;
