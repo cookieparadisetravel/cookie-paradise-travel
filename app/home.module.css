@@ -16,8 +16,8 @@
 .hero img,.shade {position:absolute;inset:0;height:100%;width:100%;z-index:-1;object-fit:cover;object-position:center 56%;}
 .shade {background:linear-gradient(88deg,rgb(40 24 10 / 83%),rgb(55 32 12 / 46%) 43%,transparent 81%),linear-gradient(0deg,rgb(28 25 23 / 56%),transparent 30%);}
 .heroInner {width:100%;max-width:100rem;margin:0 auto;padding:6rem var(--edge);}
-.hero h1 {font-size:clamp(4rem,8.3vw,8.75rem);line-height:1;letter-spacing:-.035em;font-weight:800;text-transform:uppercase;}
-.hero h1 em {display:block;margin-top:.35em;font:italic 300 clamp(2rem,3.8vw,4rem)/1.2 var(--travel-type);text-transform:none;letter-spacing:-.025em;}
+.hero h1 {font-size:clamp(4rem,9.25vw,9.5rem);line-height:1.07;letter-spacing:-.035em;font-weight:800;}
+.hero h1 em {display:block;margin-bottom:.28em;font:italic 300 clamp(2rem,3.8vw,4rem)/1.2 var(--travel-type);letter-spacing:-.025em;}
 .hero .explore {margin-top:1.65rem;padding:.85rem 1.45rem;background:var(--turmeric);color:var(--ink);font-weight:600;}
 .hero .explore:hover,.bar .call:hover {background:var(--ink);color:var(--paper);text-decoration:none;}
 .hero .explore:focus-visible {outline-color:var(--paper);}
@@ -59,7 +59,7 @@
  .hero {min-height:max(31rem,67svh);align-items:end;}
  .shade {background:linear-gradient(0deg,rgb(28 18 9 / 80%),rgb(44 25 11 / 55%) 55%,transparent 95%);}
  .heroInner {padding:8rem var(--edge) 5.5rem;}
- .hero h1 {font-size:clamp(2.9rem,15vw,6.6rem);}
+ .hero h1 {font-size:clamp(3rem,16vw,7rem);}
  .hero h1 em {font-size:clamp(1.6rem,7.9vw,3.35rem);}
  .hero .explore {padding-inline:1.1rem;}
  .tiles {grid-template-columns:1fr;gap:2.5rem;}

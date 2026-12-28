@@ -63,7 +63,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
         <img src={`/travel/${hero.file}-1800.webp`} srcSet={imageSet(hero.file)} sizes="100vw" width={hero.width} height={hero.height} alt={hero.alt} fetchPriority="high" />
         <div className={styles.shade} />
         <div className={styles.heroInner}>
-          <h1 id="welcome"><span lang="vi">Việt Nam</span>,<br /><em>through local eyes.</em></h1>
+          <h1 id="welcome"><em>Take a bite of</em> <span lang="vi">Việt Nam!</span></h1>
           <a className={styles.explore} href="#journeys">Choose your journey <ArrowDown size={17} aria-hidden="true" /></a>
         </div>
         <span className={styles.location}>Mu Cang Chai, Vietnam</span>
