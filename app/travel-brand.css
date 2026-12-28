@@ -104,10 +104,14 @@ body:has(.travel-desktop-header, .travel-info) {
 .december-hero-image,
 .north-hero,
 .destination-hero {
-  --bite-size: min(30%, 20rem);
-  -webkit-mask: linear-gradient(#000 0 0), url("/brand-bite.svg") top right / var(--bite-size) auto no-repeat;
+  /* Bleed past both edges to prevent hairlines when Safari rounds fractional
+     pixels. Grow by the same amount to keep the bite's inner edges in place. */
+  --bite-bleed: 2px;
+  --bite-size: calc(min(30%, 20rem) + var(--bite-bleed));
+  --bite-position: calc(100% + var(--bite-bleed)) calc(0px - var(--bite-bleed));
+  -webkit-mask: linear-gradient(#000 0 0), url("/brand-bite.svg") var(--bite-position) / var(--bite-size) auto no-repeat;
   -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0), url("/brand-bite.svg") top right / var(--bite-size) auto no-repeat;
+  mask: linear-gradient(#000 0 0), url("/brand-bite.svg") var(--bite-position) / var(--bite-size) auto no-repeat;
   mask-composite: exclude;
 }
 
