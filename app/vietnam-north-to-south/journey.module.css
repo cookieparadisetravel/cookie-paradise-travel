@@ -49,7 +49,15 @@
   align-items: center;
   gap: clamp(2rem, 4.6vw, 5.7rem);
 }
-.hero h1 { font-size: clamp(2.25rem, 4.2vw, 4.2rem); letter-spacing: -.025em; text-transform: uppercase; font-weight: 800; line-height: 1.07; }
+.hero h1 {
+  font-size: clamp(2rem, 3.85vw, 3.5rem);
+  letter-spacing: -.025em;
+  text-transform: uppercase;
+  font-weight: 800;
+  line-height: 1.07;
+  hyphens: none;
+  text-wrap: balance;
+}
 .hero h1 em { display: block; margin-top: .25em; color: var(--rust); font-size: .8em; font-weight: 300; text-transform: none; }
 .eyebrow { font-size: .77rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--rust); }
 .hero .eyebrow { margin-bottom: .8rem; }
@@ -178,10 +186,10 @@
 @media (max-width: 920px) {
   .headerInner nav { gap: .5rem .85rem; font-size: .85rem; }
   .hero { gap: 1.6rem; }
-  .hero h1 { font-size: clamp(2rem, 9vw, 3.5rem); }
 }
 
 @media (max-width: 740px) {
+  .hero h1 { font-size: clamp(2rem, 8vw, 3.5rem); }
   .dayPanorama :global(.journey-photo-frame) { aspect-ratio: 16 / 9; }
   .routeOverview, .contact .section { grid-template-columns: minmax(0, 1fr); }
   .contactPhoto :global(.journey-photo-frame) { aspect-ratio: 5 / 4; }
