@@ -91,7 +91,6 @@ export default function VietnamNorthToSouthPage() {
             <p className={styles.heroSummary}>Cross the former DMZ, step into wartime tunnels, and hear how local families lived through the years that shaped modern Vietnam. Along the way, cruise Lan Ha Bay and share lunch in a Mekong Delta home.</p>
             <div className={styles.actions}>
               <a className={styles.button} href="#itinerary">Explore the 14 days <ArrowDown aria-hidden="true" size={17} /></a>
-              <a className={styles.textLink} href="#departures">View departure dates</a>
             </div>
           </div>
           <JourneyPhoto photo="hue" className={styles.heroPhoto} sizes="(min-width: 950px) 52vw, 100vw" priority />
@@ -101,7 +100,7 @@ export default function VietnamNorthToSouthPage() {
           <div><dt>Duration</dt><dd>14 days / 13 nights</dd></div>
           <div><dt>Group size</dt><dd>Up to {trip.maxGuests} guests</dd></div>
           <div><dt>Route</dt><dd>Hanoi → Ho Chi Minh City</dd></div>
-          <div><dt>Departures</dt><dd><a className={styles.textLink} href="#departures">2027 &amp; 2028 dates</a></dd></div>
+          <div><dt>Departures</dt><dd>2027 &amp; 2028</dd></div>
         </dl>
 
         <DepartureCalendar trip="inDepth" />

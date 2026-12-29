@@ -192,7 +192,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
           <div className="hero-essential-copy">
             <p className="mb-5 text-sm font-semibold uppercase tracking-[.14em]">Small-group Vietnam tour</p>
           <h1 className="max-w-4xl font-serif text-[clamp(2.8rem,7vw,6.5rem)] font-normal leading-[1.08] tracking-[-.025em]">Discover<br />Southern Vietnam</h1>
-            <p className="mt-6 text-base font-semibold leading-7 sm:text-xl">8 days · 4–8 guests · <a className="underline underline-offset-4" href="#departures">2027 &amp; 2028 dates ↓</a></p>
+            <p className="mt-6 text-base font-semibold leading-7 sm:text-xl">8 days · 4–8 guests · 2027 &amp; 2028</p>
           </div>
           <a href={photographs.lanterns.source} target="_blank" rel="noopener noreferrer" className="absolute bottom-4 right-5 rounded bg-black/60 px-2 py-1 text-xs text-white underline underline-offset-2">Hoi An · Photo by Kyle Thacker</a>
         </div>

@@ -149,7 +149,7 @@ export default async function NorthernVietnamPage() {
     </section>
 
     <section className="north-facts" aria-label="Trip at a glance"><div className="north-wrap">
-      <div><strong>8 days / 7 nights</strong><span><a href="#departures" className="underline underline-offset-4">See departure dates ↓</a></span></div>
+      <div><strong>8 days / 7 nights</strong><span>2027 &amp; 2028 departures</span></div>
       <div><strong>4–8 travelers</strong><span>A Cookie Paradise Travel Company host &amp; local guide</span></div>
       <div><strong>$2,925 per person in 2027</strong><span>Shared room · Vietnam e-visa included</span></div>
       <div><strong>Hanoi round trip</strong><span>International airfare extra</span></div>
