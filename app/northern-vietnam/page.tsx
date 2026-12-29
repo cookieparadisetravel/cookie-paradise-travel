@@ -1,5 +1,7 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- Native navigation matches the existing production site. */
 /* eslint-disable @next/next/no-img-element -- Local responsive WebP photographs. */
+import { tripCalendar, tripInquiry } from "@/lib/trip-calendar";
+import { DepartureCalendar } from "../components/departure-calendar";
 import { TravelMobileHeader } from "../components/travel-mobile-header";
 import { cookies } from "next/headers";
 import { FooterPhone } from "@/app/components/footer-phone";
@@ -13,8 +15,8 @@ import "./northern-vietnam.css";
 
 export const dynamic = "force-dynamic";
 export const metadata = publicPageMetadata({
-  title: "Discover Northern Vietnam | September 15–22, 2027 | Cookie Paradise Travel",
-  description: "Explore Hanoi, craft villages, Long Coc tea hills and Mu Cang Chai rice terraces, then sleep on Lan Ha Bay. Eight days, 4–8 travelers, $2,925 per person including your Vietnam e-visa.",
+  title: "Discover Northern Vietnam | 2027 & 2028 Departures | Cookie Paradise Travel",
+  description: "Explore Hanoi, craft villages, Long Coc tea hills and Mu Cang Chai rice terraces, then sleep on Lan Ha Bay. Compare 2027 and 2028 dates for eight days with 4–8 travelers.",
   path: "/northern-vietnam",
   image: "/travel/fit-mu-cang-chai-1800.webp",
   imageAlt: "Golden rice terraces and morning mist in Mu Cang Chai, Northern Vietnam",
@@ -22,7 +24,7 @@ export const metadata = publicPageMetadata({
 
 const days = [
   {
-    number: 1, date: "September 15", place: "Hanoi", title: "Meet Hanoi, from its old streets to its evening table.",
+    number: 1, place: "Hanoi", title: "Meet Hanoi, from its old streets to its evening table.",
     intro: "Arrive in Vietnam’s capital and settle into the rhythm of the city.",
     activities: [
       "Meet your guide at Noi Bai International Airport for the private transfer to your hotel, approximately 50 minutes.",
@@ -33,7 +35,7 @@ const days = [
     meals: "Dinner", stay: "Hanoi", pace: "City walking · arrival transfer about 50 minutes",
   },
   {
-    number: 2, date: "September 16", place: "Hanoi & craft villages", title: "Watch everyday materials become something beautiful.",
+    number: 2, place: "Hanoi & craft villages", title: "Watch everyday materials become something beautiful.",
     intro: "Meet the families and artisans keeping traditional crafts alive outside Hanoi.",
     activities: [
       "Leave around 8:30 a.m. for Chuong Village. Visit its communal house and meet a local family to see the careful steps involved in making a Vietnamese conical hat.",
@@ -44,7 +46,7 @@ const days = [
     meals: "Breakfast & lunch", stay: "Hanoi", pace: "Village walking · optional cycling",
   },
   {
-    number: 3, date: "September 17", place: "Long Coc & Nghia Lo", title: "Follow the tea hills into the mountains.",
+    number: 3, place: "Long Coc & Nghia Lo", title: "Follow the tea hills into the mountains.",
     intro: "Trade the city for rounded tea hills, rice valleys and traditional stilt houses.",
     activities: [
       "Depart Hanoi around 8 a.m. and travel to Long Coc. Walk to the Horseshoe viewpoint for views across the tea plantations and surrounding hills.",
@@ -55,7 +57,7 @@ const days = [
     meals: "Breakfast & lunch", stay: "Nghia Lo", pace: "2–3 km walking · about 5½ hours driving in two stages",
   },
   {
-    number: 4, date: "September 18", place: "Tu Le & Mu Cang Chai", title: "Walk among the terraces of the harvest season.",
+    number: 4, place: "Tu Le & Mu Cang Chai", title: "Walk among the terraces of the harvest season.",
     intro: "Travel through Tu Le and over Khau Pha Pass to the rice terraces of Mu Cang Chai.",
     activities: [
       "Stroll through Tu Le’s hamlets and rice fields, where stilt houses, farm work and livestock are part of daily life. Stop for lunch at a local restaurant.",
@@ -66,7 +68,7 @@ const days = [
     meals: "Breakfast & lunch", stay: "Mu Cang Chai", pace: "7–8 km walking in total · about 2½ hours driving",
   },
   {
-    number: 5, date: "September 19", place: "Mu Cang Chai", title: "Take the village paths, then sit down to lunch.",
+    number: 5, place: "Mu Cang Chai", title: "Take the village paths, then sit down to lunch.",
     intro: "A fuller day on foot brings you closer to the landscape and Hmong culture.",
     activities: [
       "Head toward Kim Noi around 8 a.m. Walk downhill past rice terraces, viewpoints, small waterfalls and villages on an approximately 9 km route, taking about three hours.",
@@ -77,7 +79,7 @@ const days = [
     meals: "Breakfast & lunch", stay: "Mu Cang Chai", pace: "9 km trek (about 5.6 miles) · mostly downhill, with a steep final climb",
   },
   {
-    number: 6, date: "September 20", place: "Mu Cang Chai to Hanoi", title: "Take one last look at the mountain valleys.",
+    number: 6, place: "Mu Cang Chai to Hanoi", title: "Take one last look at the mountain valleys.",
     intro: "Enjoy breakfast and a little free time before the journey back to Hanoi.",
     activities: [
       "Leave around 9 a.m. and travel through winding mountain roads, forest and terraced countryside, with lunch included along the way.",
@@ -87,7 +89,7 @@ const days = [
     meals: "Breakfast & lunch", stay: "Hanoi", pace: "Long travel day · about 8 hours driving",
   },
   {
-    number: 7, date: "September 21", place: "Lan Ha Bay", title: "Watch the limestone islands drift past.",
+    number: 7, place: "Lan Ha Bay", title: "Watch the limestone islands drift past.",
     intro: "Leave the road behind for an overnight cruise on Lan Ha Bay.",
     activities: [
       "Travel from Hanoi to Tuan Chau Port, approximately 2½ hours. Board around midday, settle into your cabin and enjoy lunch while sailing between limestone islands.",
@@ -98,7 +100,7 @@ const days = [
     meals: "Breakfast, lunch & dinner", stay: "On board in Lan Ha Bay", pace: "About 2½ hours driving · optional water activities",
   },
   {
-    number: 8, date: "September 22", place: "Cat Ba Island & departure", title: "Start on the water. Leave with a different view.",
+    number: 8, place: "Cat Ba Island & departure", title: "Start on the water. Leave with a different view.",
     intro: "Enjoy a final morning on the bay before your return to Hanoi’s airport.",
     activities: [
       "Begin with a light breakfast and optional tai chi on the sundeck. Visit Trung Trang Cave on Cat Ba Island with the cruise team.",
@@ -119,15 +121,10 @@ const hotels = [
 
 export default async function NorthernVietnamPage() {
   const partner = getSalonPartner((await cookies()).get(REFERRAL_COOKIE)?.value);
-  const emailBody = [
-    "Hi Trung, I’m interested in Discover Northern Vietnam, September 15–22, 2027.", "",
-    "Number of travelers:", "Room preference (shared or private):", "My questions:", "",
-    ...(partner ? [`Referred by: ${partner.name} (${partner.code})`, ""] : []),
-    "Trip page: https://cookieparadisetravel.com/northern-vietnam",
-  ].join("\r\n");
-  const emailHref = `mailto:trung@cookieparadise.co?subject=${encodeURIComponent("Discover Northern Vietnam — September 2027")}&body=${encodeURIComponent(emailBody)}`;
+  const referral = partner ? `${partner.name} (${partner.code})` : undefined;
+  const emailHref = tripInquiry("northern", tripCalendar.northern[2027][0], referral);
 
-  const navigationLinks = <><a href="#journey">Itinerary</a><a href="#price">Price &amp; meals</a><a href="#before-you-go">Trip pace</a></>;
+  const navigationLinks = <><a href="#departures">Dates</a><a href="#journey">Itinerary</a><a href="#price">Price &amp; meals</a><a href="#before-you-go">Trip pace</a></>;
   return <ReferralProvider partner={partner}><main className="north-page">
     <a className="north-skip" href="#north-main">Skip to content</a>
     <TravelMobileHeader partnerBrand={partner && <ReferralBrand header />} action={<a href="#ask-trung">Talk with Trung</a>}>
@@ -143,7 +140,7 @@ export default async function NorthernVietnamPage() {
     <section className="north-hero" id="north-main" aria-labelledby="north-title">
       <img src="/travel/fit-mu-cang-chai-1800.webp" srcSet="/travel/fit-mu-cang-chai-640.webp 640w, /travel/fit-mu-cang-chai-1280.webp 1280w, /travel/fit-mu-cang-chai-1800.webp 1800w" sizes="100vw" width={1800} height={1201} alt="Sunlight and mist across the golden rice terraces of Mu Cang Chai" fetchPriority="high" />
       <div className="north-wrap north-hero-copy">
-        <p className="north-kicker">September 15–22, 2027 · 4–8 travelers</p>
+        <p className="north-kicker">2027 &amp; 2028 · 4–8 travelers</p>
         <h1 id="north-title">Discover<br /><em>Northern Vietnam.</em></h1>
         <p>Walk the rice terraces. Meet the makers.<br className="north-desktop-break" /> Wake up on the bay.</p>
         <a href="#journey" className="north-button">Explore the eight days</a>
@@ -152,11 +149,13 @@ export default async function NorthernVietnamPage() {
     </section>
 
     <section className="north-facts" aria-label="Trip at a glance"><div className="north-wrap">
-      <div><strong>8 days / 7 nights</strong><span>September 15–22, 2027</span></div>
+      <div><strong>8 days / 7 nights</strong><span><a href="#departures" className="underline underline-offset-4">See departure dates ↓</a></span></div>
       <div><strong>4–8 travelers</strong><span>A Cookie Paradise Travel Company host &amp; local guide</span></div>
-      <div><strong>$2,925 per person</strong><span>Shared room · Vietnam e-visa included</span></div>
+      <div><strong>$2,925 per person in 2027</strong><span>Shared room · Vietnam e-visa included</span></div>
       <div><strong>Hanoi round trip</strong><span>International airfare extra</span></div>
     </div></section>
+
+    <DepartureCalendar trip="northern" referral={referral} />
 
     <section className="north-wrap north-section north-intro" aria-labelledby="north-intro-title">
       <div>
@@ -188,14 +187,14 @@ export default async function NorthernVietnamPage() {
       <div className="north-section-heading"><div><p className="north-kicker">Your daily itinerary</p><h2 id="journey-title">Eight days,<br /><em>with room to look closer.</em></h2></div><p>Open each day for the activities, included meals and overnight stop. Walking distances and driving times help you picture the pace.</p></div>
       <NorthernRouteMap />
       <div className="north-days">{days.map(day => <details key={day.number} className="north-day" open={day.number === 1}>
-        <summary><span className="north-day-date"><strong>Day {day.number}</strong><span>{day.date}</span></span><span className="north-day-heading"><span>{day.place}</span><strong>{day.title}</strong></span><span className="north-expand" aria-hidden="true">+</span></summary>
+        <summary><span className="north-day-date"><strong>Day {day.number}</strong></span><span className="north-day-heading"><span>{day.place}</span><strong>{day.title}</strong></span><span className="north-expand" aria-hidden="true">+</span></summary>
         <div className="north-day-content"><p className="north-lead">{day.intro}</p><ul>{day.activities.map(activity => <li key={activity}>{activity}</li>)}</ul><dl className="north-day-facts"><div><dt>Included meals</dt><dd>{day.meals}</dd></div><div><dt>Overnight</dt><dd>{day.stay}</dd></div><div><dt>Activity &amp; travel</dt><dd>{day.pace}</dd></div></dl><p className="north-note">{day.note}</p></div>
       </details>)}</div>
     </section>
 
     <section id="price" className="north-pricing north-section" aria-labelledby="price-title"><div className="north-wrap north-price-grid">
-      <div><p className="north-kicker">Price &amp; inclusions</p><h2 id="price-title">Your trip,<br /><em>clearly priced.</em></h2><p className="north-lead">September 15–22, 2027<br />A small group of 4–8 paying travelers.</p><p>Travel with a Cookie Paradise Travel Company host and an English-speaking local guide. The overnight cruise is shared with other passengers.</p><p>Ask Trung about room availability, flight timing and the booking terms before arranging your flights.</p></div>
-      <div className="north-price-panel"><p>Per traveler, sharing a room</p><p className="north-price">$2,925</p><p>Vietnam e-visa assistance and fee included.</p><div className="north-single"><strong>Prefer your own room?</strong><span>Single supplement: <b>+$510</b></span><span>Total with a private room: $3,435</span></div><a href={emailHref} className="north-button">Ask about this departure</a><p className="north-note">International airfare is additional. Rooms and cruise cabins are subject to availability.</p></div>
+      <div><p className="north-kicker">2027 price &amp; inclusions</p><h2 id="price-title">Your trip,<br /><em>clearly priced.</em></h2><p className="north-lead">{tripCalendar.northern[2027][0].dateRange}<br />A small group of 4–8 paying travelers.</p><p>Travel with a Cookie Paradise Travel Company host and an English-speaking local guide. The overnight cruise is shared with other passengers.</p><p>Ask Trung about room availability, flight timing and the booking terms before arranging your flights.</p></div>
+      <div className="north-price-panel"><p>Per traveler, sharing a room</p><p className="north-price">$2,925</p><p>Vietnam e-visa assistance and fee included.</p><div className="north-single"><strong>Prefer your own room?</strong><span>Single supplement: <b>+$510</b></span><span>Total with a private room: $3,435</span></div><a href={emailHref} className="north-button">Ask about September 2027</a><p className="north-note">International airfare is additional. Rooms and cruise cabins are subject to availability.</p></div>
     </div><div className="north-wrap north-inclusions"><div><h3>Included in the trip price</h3><ul><li>Six hotel nights and one overnight cruise, sharing a double or twin room/cabin.</li><li>Seven breakfasts, six lunches, two dinners and one brunch.</li><li>Private air-conditioned ground transport and scheduled airport transfers.</li><li>A Cookie Paradise Travel Company host, an English-speaking local guide, and scheduled activities and entry fees.</li><li>The tea-making visit, village experiences, batik workshop and planned boat activities.</li><li>Vietnam e-visa assistance and fee, a refillable water bottle and drinking-water refills.</li></ul></div><div><h3>Budget separately for</h3><ul><li>International flights to and from Hanoi.</li><li>Breakfast and lunch on arrival day, dinners on Days 2–6, and meals after brunch on departure day.</li><li>Drinks other than those expressly included in an experience, gratuities, travel insurance and personal expenses.</li><li>Optional airport assistance, early check-in, late check-out or extra transfers outside the agreed arrangements.</li></ul><p className="north-note">Arrival transfers during Hanoi’s restricted coach hours may require a smaller vehicle and an extra charge. Trung will check this against your flights.</p></div></div>
     <div className="north-wrap north-meals"><h3>See exactly which meals are included.</h3><p>Drinks remain extra unless expressly included in an experience.</p><div className="north-table-scroll"><table><caption>Meals by day</caption><thead><tr><th scope="col">Day</th><th scope="col">Breakfast</th><th scope="col">Lunch / brunch</th><th scope="col">Dinner</th></tr></thead><tbody>{days.map(day => <tr key={day.number}><th scope="row">Day {day.number}</th><td>{day.number === 1 ? "On your own" : day.number === 8 ? "Light breakfast" : "Included"}</td><td>{day.number === 1 ? "On your own" : day.number === 8 ? "Brunch included" : "Included"}</td><td>{day.number === 1 || day.number === 7 ? "Included" : day.number === 8 ? "After airport drop-off" : "On your own"}</td></tr>)}</tbody></table></div><p className="north-note">Tell Trung about dietary needs before booking. The cruise needs dietary requests at least seven days before arrival.</p></div></section>
 
@@ -204,10 +203,10 @@ export default async function NorthernVietnamPage() {
     <section id="before-you-go" className="north-practical north-section" aria-labelledby="pace-title"><div className="north-wrap"><div className="north-section-heading"><div><p className="north-kicker">Is this your kind of trip?</p><h2 id="pace-title">Come ready<br /><em>to walk and explore.</em></h2></div><p>This is an active cultural journey with mountain walking and long drives. Talk with Trung about your mobility, fitness and comfort with motorbike transfers before booking.</p></div><div className="north-practical-grid">
       <div><h3>Walking &amp; terrain</h3><p>Day 4 includes approximately 7–8 km of walking across two outings. Day 5 includes a 9 km trek, largely downhill, followed by a steep uphill approach to lunch. Trails can be uneven or slippery. Routes can be adjusted, but the trip is not designed around limited mobility.</p></div>
       <div><h3>Travel days &amp; local conditions</h3><p>Expect about 5½ hours driving on Day 3 and eight hours on Day 6. For groups of 7–8, local motorbike taxis connect the coach with the Day 5 trailhead. Facilities at some rural stops are basic, and restaurant choices are limited.</p></div>
-      <div><h3>September weather</h3><p>The trip is timed for rice-terrace scenery, though crop color and harvest dates vary. September can also bring heavy rain and tropical storms. Roads, treks and the cruise may change with conditions. Our team closely monitors local forecasts, and the itinerary may be adjusted on the ground to ensure the safest and most enjoyable experience for the journey.</p></div>
+      <div><h3>Autumn weather</h3><p>The trip is timed for rice-terrace scenery, though crop color and harvest dates vary. September can also bring heavy rain and tropical storms. Roads, treks and the cruise may change with conditions. Our team closely monitors local forecasts, and the itinerary may be adjusted on the ground to ensure the safest and most enjoyable experience for the journey.</p></div>
     </div></div></section>
 
-    <section id="ask-trung" className="north-wrap north-section north-contact" aria-labelledby="contact-title"><img src="/trung-le.webp" alt="Trung Le at the Cookie Paradise bakery trailer in Columbus, Indiana" width={960} height={1280} loading="lazy" /><div><p className="north-kicker">Planned by Trung, in Columbus, Indiana</p><h2 id="contact-title">Let’s talk<br /><em>about your trip north.</em></h2><p className="north-lead">I grew up in Yen Bai in northern Vietnam. This journey brings you into the mountains, village life and landscapes of that part of the country.</p><p>Ask me about the walks, your room, what to pack or how to time your flights. We’ll work through the details before you commit.</p><div className="north-actions"><a href={consultationBookingUrl} target="_blank" rel="noopener noreferrer" className="north-button">Book a free 30-minute call</a><a href={emailHref} className="north-email">Email Trung about this trip</a></div><p className="north-note">No obligation to book.</p></div></section>
+    <section id="ask-trung" className="north-wrap north-section north-contact" aria-labelledby="contact-title"><img src="/trung-le.webp" alt="Trung Le at the Cookie Paradise bakery trailer in Columbus, Indiana" width={960} height={1280} loading="lazy" /><div><p className="north-kicker">Planned by Trung, in Columbus, Indiana</p><h2 id="contact-title">Let’s talk<br /><em>about your trip north.</em></h2><p className="north-lead">I grew up in Yen Bai in northern Vietnam. This journey brings you into the mountains, village life and landscapes of that part of the country.</p><p>Ask me about the walks, your room, what to pack or how to time your flights. We’ll work through the details before you commit.</p><div className="north-actions"><a href={consultationBookingUrl} target="_blank" rel="noopener noreferrer" className="north-button">Book a free 30-minute call</a><a href={tripInquiry("northern", undefined, referral)} className="north-email">Email Trung about this trip</a></div><p className="north-note">No obligation to book.</p></div></section>
 
     <footer className="north-footer"><div className="north-wrap"><div><BrandLogo surface="dark" homeHref="/" /><p>Cookie Paradise Travel Company LLC<br />Columbus, Indiana</p><FooterPhone /></div><nav aria-label="Footer navigation"><a href="/vietnam">Discover Southern Vietnam</a><a href="/private-vietnam-tours">Private Vietnam trips</a><a href="/privacy">Privacy</a><a href="/travel-disclosures">Travel disclosures &amp; booking information</a></nav></div></footer>
   </main></ReferralProvider>;

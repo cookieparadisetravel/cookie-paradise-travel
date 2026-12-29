@@ -15,13 +15,13 @@ import { ReferralBrand, ReferralProvider } from "../components/referral-brand";
 import { getSalonPartner, REFERRAL_COOKIE } from "@/lib/salon-referrals";
 import { consultationBookingUrl } from "@/lib/consultation";
 import { getPublicTripAvailability } from "@/lib/public-trip-availability";
-import { vietnamDepartures, departureDateSummary, formatUsd, summerMealSummary } from "@/lib/trip-availability";
+import { vietnamDepartures, formatUsd, summerMealSummary } from "@/lib/trip-availability";
 import { DepartureOptions } from "../components/departure-options";
 
 export const dynamic = "force-dynamic";
 export const metadata = publicPageMetadata({
-  title: "Vietnam Small-Group Tours, Summer & December 2027 | Itinerary & Pricing",
-  description: "Discover Southern Vietnam with six summer 2027 departures and a December 27 departure: an 8-day tour for 4–8 guests through Ho Chi Minh City, the Mekong Delta, Hue and Hoi An. See pricing, a full trip budget and the free itinerary.",
+  title: "Vietnam Small-Group Tours, 2027 & 2028 Departures",
+  description: "Discover Southern Vietnam with 2027 and 2028 departures on an 8-day tour for 4–8 guests through Ho Chi Minh City, the Mekong Delta, Hue and Hoi An. See pricing, a full trip budget and the free itinerary.",
   path: "/vietnam",
   image: "/travel/hoi-an-lanterns-1280.webp",
   imageAlt: photographs.lanterns.alt,
@@ -34,15 +34,15 @@ const pricing = [
   ["December 27, 2027 · 4–8 guests", formatUsd(decemberDeparture.sharedRoomUsd)],
 ];
 const inclusions = [
-  { icon: Utensils, title: "Hotels & meals", description: "Seven hotel nights. Summer departures include seven breakfasts, five lunches, and three dinners, including a home-hosted Mekong lunch and Hue royal dinner. The December 27, 2027 departure includes every meal." },
+  { icon: Utensils, title: "Hotels & meals", description: "Seven hotel nights. Summer 2027 departures include seven breakfasts, five lunches, and three dinners, including a home-hosted Mekong lunch and Hue royal dinner. The December 27, 2027 departure includes every meal." },
   { icon: Plane, title: "Flights, transfers & Vietnam visa", description: "The Ho Chi Minh City–Hue flight, private ground transportation, scheduled airport transfers, private boats and your Vietnam visa." },
   { icon: Users, title: "Guides & experiences", description: "English-speaking local guides, admission fees and scheduled activities, from a vintage-Jeep food tour to Hoi An’s culinary challenge." },
 ];
 const questions = [
   ["Which flights should I book?", "Plan to arrive in Ho Chi Minh City at Tan Son Nhat International Airport (SGN) on day one of your selected departure, and depart from Da Nang International Airport (DAD), near Hoi An, on day eight. See the departure options for exact start and end dates. Your U.S. departure and arrival dates depend on the flight schedule. Confirm flight plans with Trung before purchasing."],
   ["Can couples share a room?", "Yes. Couples can request a queen bed or separate beds, subject to availability. The private-room supplement is for a traveler who wants a room to themselves."],
-  ["Who hosts the trip?", "Summer departures are hosted by Trung or another carefully selected Cookie Paradise Travel Company host, with English-speaking local guides. On December 27, 2027, a Cookie Paradise Travel Company host and English-speaking local guides accompany the group. Trung plans the December trip and is your contact before you go. He is not on that departure."],
-  ["Which departure dates can I choose?", `Choose from ${departureDateSummary}. Summer departures are ${formatUsd(summerDeparture.sharedRoomUsd)} per person and include ${summerMealSummary}. The December 27, 2027 departure is ${formatUsd(decemberDeparture.sharedRoomUsd)} per person with every meal included. Each departure has its own group of 4 to 8 guests. Private trips can also be planned around your own dates.`],
+  ["Who hosts the trip?", "Summer 2027 departures are hosted by Trung or another carefully selected Cookie Paradise Travel Company host, with English-speaking local guides. On December 27, 2027, a Cookie Paradise Travel Company host and English-speaking local guides accompany the group. Trung plans the December trip and is your contact before you go. He is not on that departure."],
+  ["Which departure dates can I choose?", "Open 2027 or 2028 under Departure dates to see each trip’s start and end dates. You can request a seat for 2027 or ask Trung about a 2028 trip."],
 ];
 
 export default async function VietnamTrip() {
@@ -52,6 +52,8 @@ export default async function VietnamTrip() {
   return <ReferralProvider partner={partner}>
     <main className="bright-home min-h-screen bg-[var(--sand)] text-[var(--ink)]">
       <TravelMobileHeader partnerBrand={partner && <ReferralBrand header />} action={<a href={consultationBookingUrl} target="_blank" rel="noopener noreferrer">Talk with Trung</a>}>
+        <a href="#departures">Departure dates</a>
+        <a href="#pricing">Pricing and payments</a>
         <a href="#get-guide">Get the itinerary &amp; pricing</a>
         <a href="/southern-vietnam">Discover Southern Vietnam</a>
         <a href="/northern-vietnam">Discover Northern Vietnam</a>
@@ -74,12 +76,13 @@ export default async function VietnamTrip() {
           <div className="hero-essential-copy">
             <p className="mb-5 text-sm font-semibold uppercase tracking-[.14em]">Small-group Vietnam tour</p>
             <h1 id="vietnam-title" className="max-w-4xl font-serif text-[clamp(2.8rem,7vw,6rem)] font-normal leading-[1.08] tracking-[-.025em]">Discover<br />Southern Vietnam</h1>
-            <p className="mt-6 text-base font-semibold leading-7 sm:text-xl">Summer &amp; December 2027 · 8 days · 4–8 guests</p>
-            <a href="#get-guide" className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--gold)] px-7 py-3 text-base font-bold text-[var(--ink)] shadow-lg hover:bg-[var(--ink)] hover:text-[var(--paper)]">Get the itinerary & pricing <ArrowRight aria-hidden="true" size={18} /></a>
+            <p className="mt-6 text-base font-semibold leading-7 sm:text-xl">8 days · 4–8 guests · <a className="underline underline-offset-4" href="#departures">2027 &amp; 2028 dates ↓</a></p>
+            <a href="#get-guide" className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--gold)] px-7 py-3 text-base font-bold text-[var(--ink)] shadow-lg hover:bg-[var(--ink)] hover:text-[var(--paper)]">Get the 2027 itinerary & pricing <ArrowRight aria-hidden="true" size={18} /></a>
           </div>
           <a href={photographs.lanterns.source} target="_blank" rel="noopener noreferrer" className="absolute bottom-4 right-5 rounded bg-black/60 px-2 py-1 text-xs text-white underline underline-offset-2">Hoi An · Photo by Kyle Thacker</a>
         </div>
-        <div className="mx-auto max-w-3xl px-5 py-10 text-center sm:px-8 sm:py-12">
+        <DepartureOptions availabilities={availabilities} referral={partner ? `${partner.name} (${partner.code})` : undefined} />
+        <div className="mx-auto max-w-3xl px-5 pb-10 text-center sm:px-8 sm:pb-12">
           <p className="text-lg leading-8">Taste Ho Chi Minh City (Saigon), drift through the Mekong Delta, explore imperial Hue and wander lantern-lit Hoi An—with your hotels, local guides and daily experiences arranged.</p>
           <p className="mt-5 text-base leading-7"><strong className="text-2xl">{formatUsd(summerDeparture.sharedRoomUsd)} per traveler</strong> · summer 2027<br /><strong className="text-2xl">{formatUsd(decemberDeparture.sharedRoomUsd)} per traveler</strong> · December 27, 2027, every meal included<br /><span className="text-sm">Shared room · International airfare extra</span></p>
         </div>
@@ -88,9 +91,9 @@ export default async function VietnamTrip() {
       <section id="pricing" aria-labelledby="pricing-title" className="scroll-mt-6 bg-[var(--cream)] py-12 sm:py-16">
         <div className="mx-auto grid max-w-7xl items-start gap-8 px-5 sm:px-8 lg:grid-cols-2 lg:gap-14">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[.12em] text-[var(--orange)]">Price & payment</p>
+            <p className="text-sm font-semibold uppercase tracking-[.12em] text-[var(--orange)]">2027 prices & payments</p>
             <h2 id="pricing-title" className="mt-3 font-serif text-4xl leading-tight sm:text-5xl">Plan your trip with the full picture.</h2>
-            <p className="mt-5 max-w-xl text-lg leading-8"><strong>$500 nonrefundable deposit per traveler.</strong> Pay the balance in monthly installments, with the final payment due two months before your selected departure. See each date’s final payment deadline below.</p>
+            <p className="mt-5 max-w-xl text-lg leading-8"><strong>$500 nonrefundable deposit per traveler.</strong> Pay the balance in monthly installments, with the final payment due two months before your selected departure. See the <a className="underline underline-offset-4" href="#departures">2027 departure dates</a> for final payment deadlines.</p>
             <div className="mt-6 flex flex-wrap items-center gap-5"><a href="/southern-vietnam#faq" className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">Cancellation & booking terms</a></div>
           </div>
           <div className="rounded-[4px] border border-black/15 bg-white p-6 sm:p-8">
@@ -100,7 +103,6 @@ export default async function VietnamTrip() {
             <p className="mt-3 border-t border-black/15 pt-5 text-base leading-7">Private room: <strong>+$399</strong>, subject to availability.</p>
           </div>
         </div>
-        <DepartureOptions availabilities={availabilities} />
         <TripBudget />
       </section>
 
@@ -138,7 +140,7 @@ export default async function VietnamTrip() {
       <section id="faq" aria-labelledby="faq-title" className="mx-auto max-w-4xl scroll-mt-6 px-5 py-12 sm:px-8 sm:py-16">
         <h2 id="faq-title" className="font-serif text-4xl">A few practical questions</h2>
         <div className="mt-7 divide-y divide-black/15 border-y border-black/15">{questions.map(([question, answer]) => <details key={question} className="group py-5"><summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-5 text-lg font-semibold [&::-webkit-details-marker]:hidden">{question}<ChevronDown aria-hidden="true" className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180" /></summary><p className="mt-3 pr-4 text-base leading-8">{answer}</p></details>)}</div>
-        <p className="mt-6 text-base leading-7">Prefer mountain walks and an overnight bay cruise? <a href="/northern-vietnam" className="font-semibold underline underline-offset-4">Discover Northern Vietnam · September 15–22, 2027.</a></p>
+        <p className="mt-6 text-base leading-7">Prefer mountain walks and an overnight bay cruise? <a href="/northern-vietnam" className="font-semibold underline underline-offset-4">Discover Northern Vietnam · 2027 and 2028 dates.</a></p>
         <p className="mt-4 text-base leading-7">Looking for different dates or your own itinerary? <a href="/private-vietnam-tours" className="font-semibold underline underline-offset-4">Explore private Vietnam trips.</a></p>
       </section>
 

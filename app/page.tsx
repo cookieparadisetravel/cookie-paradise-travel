@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- Photographs are optimized local WebP assets. */
+import { DepartureCalendar } from "./components/departure-calendar";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -40,6 +41,7 @@ const journeys = [
 
 const navigationLinks = <>
   <a href="#journeys">Choose your journey</a>
+  <a href="#departures">Departure dates</a>
   <a href="/private-vietnam-tours">Private trips</a>
   <a href={pandawPath}>Pandaw river cruises</a>
 </>;
@@ -68,6 +70,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
         </div>
         <span className={styles.location}>Mu Cang Chai, Vietnam</span>
       </section>
+      <DepartureCalendar trip="all" />
       <section className={styles.intro} aria-label="A welcome from Trung">
         <p>It&apos;s a summer day. The hot and humid air is so thick you could slice through it with a knife. Around you, the noises from an endless stream of motorcycles, construction in a nearby building, the honking... muffle your hearing. You smell the exhaust and dust, intermixed with charcoal smoke, fish sauce, and grilled meats from a street food vendor.</p>
         <p>Welcome to Ho Chi Minh City, where boundless energy and a thousand cacophony of sounds, smells, and colors threaten to overwhelm your senses.</p>

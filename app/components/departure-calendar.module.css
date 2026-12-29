@@ -1,0 +1,80 @@
+.calendar {
+  width: min(76rem, 100% - 2.5rem);
+  margin-inline: auto;
+  padding-block: clamp(2rem, 4vw, 3.75rem);
+  font: 400 1rem/1.5 var(--travel-type);
+  color: var(--ink);
+  scroll-margin-top: 1rem;
+}
+.heading, .year > summary, .label, .action, .list li, .calendar a {
+  display: flex;
+  align-items: center;
+}
+.heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
+  margin-bottom: 1.4rem;
+}
+.calendar .heading h2 {
+  margin: 0;
+  font: 800 clamp(2rem, 4vw, 3.2rem)/1.12 var(--travel-type);
+  letter-spacing: -.035em;
+}
+.heading > span, .calendar .note { color: var(--coffee); }
+.year { scroll-margin-top: 1rem; }
+.year + .year { margin-top: .875rem; }
+.year > summary {
+  min-height: 5.75rem;
+  padding: 1rem clamp(1rem, 2.8vw, 2.25rem);
+  gap: 1.1rem;
+  cursor: pointer;
+  list-style: none;
+  background: var(--coffee);
+  color: var(--paper);
+  border-radius: 4px;
+}
+.year > summary::-webkit-details-marker { display: none; }
+.year > summary:is(:hover, :focus-visible), .year[open] > summary { background: var(--ink); }
+.calendar .year > summary:focus-visible, .calendar a:focus-visible {
+  outline: 3px solid var(--coffee);
+  outline-offset: 4px;
+}
+.icon { color: var(--turmeric); width: 2rem; height: 2rem; }
+.label { gap: 1.25rem; font-weight: 600; font-size: 1.125rem; }
+.label strong { font-size: clamp(1.85rem, 4vw, 2.5rem); font-weight: 800; line-height: 1.1; }
+.action {
+  min-height: 3rem;
+  margin-left: auto;
+  padding: .65rem 1.15rem;
+  gap: .65rem;
+  color: var(--ink);
+  background: var(--turmeric);
+  font-weight: 600;
+  border-radius: 4px;
+}
+.hide, .year[open] .view { display: none; }
+.year[open] .hide { display: inline; }
+.year[open] .action svg { transform: rotate(180deg); }
+.body { padding: 1.5rem clamp(1rem, 2.8vw, 2.25rem); background: var(--cream); }
+.calendar .note { margin: 0 0 1rem; line-height: 1.65; font-size: 1.0625rem; }
+.calendar a { display: inline-flex; gap: .35rem; color: var(--coffee); font-weight: 600; min-height: 44px; text-decoration: underline; text-underline-offset: .2em; }
+.group + .group { margin-top: 1rem; border-top: 1px solid var(--stone); padding-top: 1rem; }
+.calendar .group h3 { margin: 0 0 .65rem; font-size: 1.25rem; }
+.calendar ul { list-style: none; padding: 0; margin: 0; }
+.overview { display: grid; gap: .6rem 1.6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+.list li { justify-content: space-between; flex-wrap: wrap; gap: 0 1.5rem; padding-block: .6rem; }
+.list li + li { border-top: 1px solid var(--stone); }
+.list strong { font-size: 1.125rem; font-weight: 600; }
+@media (max-width: 640px) {
+  .icon { display: none; }
+  .label { flex-direction: column; align-items: flex-start; gap: .2rem; font-size: .95rem; }
+  .year > summary { gap: .5rem; flex-wrap: wrap; }
+  .action { padding: .6rem .65rem; gap: .25rem; }
+  .list li { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 360px) {
+  .year > summary { padding-inline: .75rem; }
+  .label { font-size: .9rem; }
+  .action { font-size: .95rem; }
+}

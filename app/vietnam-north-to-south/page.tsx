@@ -1,3 +1,5 @@
+import { tripInquiry } from "@/lib/trip-calendar";
+import { DepartureCalendar } from "../components/departure-calendar";
 import { TravelMobileHeader } from "../components/travel-mobile-header";
 import Link from "next/link";
 import { Fragment } from "react";
@@ -13,10 +15,9 @@ import styles from "./journey.module.css";
 
 const tripDescription = "Travel from Hanoi to Ho Chi Minh City on a 14-day small-group journey through Vietnam’s wartime history, with the former DMZ, Vinh Moc, Ky Anh, Cu Chi, and a night on Lan Ha Bay.";
 const routeMap = "/travel/vietnam-north-to-south-route.svg";
-const departureDates = ["May 1–14", "June 12–25", "July 10–23", "August 7–20"];
 
 export const metadata = publicPageMetadata({
-  title: `${trip.title} | Cookie Paradise Travel Company`,
+  title: `${trip.title} | 2027 & 2028 Departures`,
   description: tripDescription,
   path: trip.path,
   image: "/travel/hue-citadel-1800.webp",
@@ -55,11 +56,7 @@ const separate = [
   "Meals and drinks outside the itinerary and optional experiences.",
 ];
 
-const emailSubject = encodeURIComponent(trip.title);
-const emailMessage = encodeURIComponent(
-  `Hi Trung,\n\nI’m interested in the 14-day North to South Vietnam trip.\n\nPreferred ${trip.year} departure (${departureDates.join(", ")}):\nNumber of travelers:\nRoom preference:\nQuestions:\n`,
-);
-const emailHref = `mailto:trung@cookieparadise.co?subject=${emailSubject}&body=${emailMessage}`;
+const emailHref = tripInquiry("inDepth");
 const dollars = new Intl.NumberFormat("en-US", {
   style: "currency", currency: "USD", trailingZeroDisplay: "stripIfInteger",
 });
@@ -89,12 +86,12 @@ export default function VietnamNorthToSouthPage() {
       <main id="trip-main">
         <section className={styles.hero} aria-labelledby="trip-title">
           <div className={styles.heroCopy}>
-            <p className={styles.eyebrow}>Hanoi to Ho Chi Minh City · {trip.year}</p>
+            <p className={styles.eyebrow}>Hanoi to Ho Chi Minh City · 2027 &amp; 2028</p>
             <h1 id="trip-title">{trip.titleLead}: <em>{trip.titleRoute}</em></h1>
             <p className={styles.heroSummary}>Cross the former DMZ, step into wartime tunnels, and hear how local families lived through the years that shaped modern Vietnam. Along the way, cruise Lan Ha Bay and share lunch in a Mekong Delta home.</p>
             <div className={styles.actions}>
               <a className={styles.button} href="#itinerary">Explore the 14 days <ArrowDown aria-hidden="true" size={17} /></a>
-              <a className={styles.textLink} href="#contact">Ask about departures</a>
+              <a className={styles.textLink} href="#departures">View departure dates</a>
             </div>
           </div>
           <JourneyPhoto photo="hue" className={styles.heroPhoto} sizes="(min-width: 950px) 52vw, 100vw" priority />
@@ -104,8 +101,10 @@ export default function VietnamNorthToSouthPage() {
           <div><dt>Duration</dt><dd>14 days / 13 nights</dd></div>
           <div><dt>Group size</dt><dd>Up to {trip.maxGuests} guests</dd></div>
           <div><dt>Route</dt><dd>Hanoi → Ho Chi Minh City</dd></div>
-          <div><dt>{trip.year} departures</dt><dd>{departureDates.join(" · ")}</dd></div>
+          <div><dt>Departures</dt><dd><a className={styles.textLink} href="#departures">2027 &amp; 2028 dates</a></dd></div>
         </dl>
+
+        <DepartureCalendar trip="inDepth" />
 
         <section id="history" className={styles.section} aria-labelledby="history-title">
           <div className={styles.sectionIntro}>
@@ -190,7 +189,7 @@ export default function VietnamNorthToSouthPage() {
           <div className={styles.section}>
             <div className={styles.priceGrid}>
               <div>
-                <h2 id="inclusions-title">Price &amp; inclusions</h2>
+                <h2 id="inclusions-title">{trip.year} price &amp; inclusions</h2>
                 <p>Two domestic flights and your Vietnam e-visa are included. Ask about availability for your preferred departure and room.</p>
               </div>
               <div className={styles.priceCard}>

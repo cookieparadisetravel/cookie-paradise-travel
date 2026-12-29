@@ -75,7 +75,7 @@ export function TripGuideForm({ showCity = false, campaign }: { showCity?: boole
       <a className="mt-3 flex min-h-[52px] items-center justify-center gap-2 rounded-[4px] border border-[var(--coffee)] px-5 py-3 text-center font-semibold" href={consultationBookingUrl} target="_blank" rel="noopener noreferrer">Book a free 30-minute call <ArrowRight size={18} /></a>
     </div> : <>
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--coffee)]">Start with the details</p>
-      <h2 className="mt-3 font-serif text-3xl leading-tight">Get the itinerary and talk with Trung</h2>
+      <h2 className="mt-3 font-serif text-3xl leading-tight">Get the 2027 itinerary and talk with Trung</h2>
       <p className="mt-3 text-sm leading-6 text-[var(--coffee)]">{campaign === "gift_for_parents" ? "Request the itinerary for your family. We’ll send the daily schedule, meals, and included experiences in one PDF." : campaign === "winter_escape" ? "Get the daily schedule, meals, and included experiences in one PDF." : "Get the daily schedule, meals and included experiences in one PDF."}</p>
       <form onSubmit={event => { void submit(event); }} className="mt-6 space-y-4">
         <label className="block text-sm font-semibold">Full Name<input className={inputClass} name="fullName" autoComplete="name" required maxLength={121} /></label>

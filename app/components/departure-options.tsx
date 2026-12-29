@@ -1,3 +1,4 @@
+import { DepartureCalendar } from "./departure-calendar";
 import { formatUsd, summerMealSummary, vietnamDepartures } from "@/lib/trip-availability";
 import { getFinalPaymentDeadline } from "@/lib/payment-schedule";
 import { BookingDialog } from "./booking-dialog";
@@ -7,11 +8,10 @@ const dateLabel = (value: string) => new Date(`${value}T12:00:00Z`).toLocaleDate
   month: "long", day: "numeric", year: "numeric", timeZone: "UTC",
 });
 
-export function DepartureOptions({ availabilities }: { availabilities: TripAvailabilityValue[] }) {
-  return <section aria-labelledby="departure-options-title" className="mx-auto mt-12 max-w-7xl px-5 sm:px-8">
-    <h3 id="departure-options-title" className="font-serif text-3xl sm:text-4xl">Choose your departure.</h3>
-    <p className="mt-3 max-w-3xl text-base leading-7">Choose from six summer departures or our year-end trip.</p>
-    <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+export function DepartureOptions({ availabilities, referral }: { availabilities: TripAvailabilityValue[]; referral?: string }) {
+  return <DepartureCalendar trip="southern" referral={referral}>
+    <a className="mb-3" href="#pricing">See 2027 prices and payment details</a>
+    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {vietnamDepartures.map((item, index) => {
         const availability = availabilities[index];
         // A fixed date before bookings opened keeps this display independent of today.
@@ -41,5 +41,5 @@ export function DepartureOptions({ availabilities }: { availabilities: TripAvail
         </article>;
       })}
     </div>
-  </section>;
+  </DepartureCalendar>;
 }

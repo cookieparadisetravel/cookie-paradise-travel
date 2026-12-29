@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element, @next/next/no-html-link-for-pages -- Local responsive images and native navigation match this site's production routing. */
+import { DepartureCalendar } from "./departure-calendar";
 import { TravelMobileHeader } from "./travel-mobile-header";
 import { CalendarDays, Users, Check, ChevronDown } from "lucide-react";
 import { photographs } from "./journey-photo";
@@ -35,7 +36,7 @@ const flightAnswer = "Arrive at Tan Son Nhat Airport (SGN) in Ho Chi Minh City o
 
 const mealsAnswer = "Yes. On this December departure, every meal is included. That is one reason the December price is higher than the summer dates. You can enjoy the week without watching a meal budget or wondering where to eat after a full day. Summer departures (June through August 2027) are $2,875 per person and include 7 breakfasts, 5 lunches, and 3 dinners.";
 
-const otherDatesAnswer = "Yes. The same Southern Vietnam itinerary also departs on six summer dates from June through August 2027, at $2,875 per person, with 7 breakfasts, 5 lunches, and 3 dinners included (not every meal).";
+const otherDatesAnswer = "Yes. The same Southern Vietnam itinerary also departs on six summer dates from June through August 2027, at $2,875 per person, with 7 breakfasts, 5 lunches, and 3 dinners included (not every meal). You can also ask about our 2028 departures.";
 
 const hostAnswer = "Your trip is personally hosted by an experienced tour leader, with English-speaking local guides. Trung helps you plan and prepare from Columbus, Indiana.";
 
@@ -62,13 +63,13 @@ export function DecemberLandingPage({ campaign }: { campaign: DecemberCampaign }
   const questions = gift ? [
     ["Can I help plan or pay for my parents’ trip?", "Yes. Share the itinerary with them, then talk with Trung together, or start the call yourself and bring them in when they’re ready. You can pay the $500 deposit as the gift, help with the monthly payments, or cover the whole trip. Trung will walk your family through it on a free call, together or just with you first."],
     ["Why is a small group a better gift for my parents?", `A cap of 8 guests keeps the days more personal and less rushed than a large coach tour. ${groupComparison} There’s still walking, some early starts, and uneven ground, so review the pace with Trung and your parents before booking. Every meal is included, so they aren’t figuring out restaurants after a long day.`],
-    ["Are all meals included?", "Yes, on this December departure every meal is included. Summer dates are $2,875 per person and include 7 breakfasts, 5 lunches, and 3 dinners."],
+    ["Are all meals included?", "Yes, on this December departure every meal is included. Summer 2027 dates are $2,875 per person and include 7 breakfasts, 5 lunches, and 3 dinners."],
     ["What is the pace?", paceAnswer],
     ["What about international flights?", `${flightAnswer} Trung can help your parents choose flights before anyone buys tickets.`],
     ["Can they travel as a couple, or can one parent go with a friend?", "Yes. Couples can share a double, friends can request twin beds, and a private room is +$399, subject to availability."],
     ["Who hosts the trip?", hostAnswer],
     ["How do I book?", "Request a seat or book a free conversation with Trung. He’ll help your family arrange rooms and payment, then guide you through the Traveler Agreement and $500 deposit."],
-    ["Other dates if December doesn’t work?", "Yes, six summer 2027 departures at $2,875 per person, with 7 breakfasts, 5 lunches, and 3 dinners included (not every meal)."],
+    ["Other dates if December doesn’t work?", "Yes, six summer 2027 departures at $2,875 per person, with 7 breakfasts, 5 lunches, and 3 dinners included (not every meal). You can also ask about our 2028 departures."],
   ] : [
     ["Why is the group capped at 8?", `So you can do things a large tour can’t do easily: a meal in a family home, vintage Jeeps, private boats, and a host who has time for each traveler. ${groupComparison} The trip runs with a minimum of 4 guests. We confirm the departure 75 days before it leaves. If we cancel because the minimum isn’t met, tour payments are refunded within 30 days. International flights you buy on your own aren’t covered by that refund.`],
     ["Are all meals included?", mealsAnswer],
@@ -92,13 +93,13 @@ export function DecemberLandingPage({ campaign }: { campaign: DecemberCampaign }
 
     <section className="december-hero" aria-labelledby="campaign-title">
       <div className="december-hero-copy">
-        <p className="december-eyebrow">For Central Indiana travelers</p>
+        <p className="december-eyebrow">December 2027 · For Central Indiana travelers</p>
         <h1 id="campaign-title">{gift ? <>The gift Mom and Dad<br />will talk about <em>forever.</em></> : <>You’ve earned this.<br />Trade winter coats<br />for <em>Vietnam.</em></>}</h1>
         <p className="december-lede">{gift
           ? "Not another thing to store, but an experience they can treasure. Eight days in Vietnam, every meal included, and time together they’ll remember long after they return."
           : "Eight days in Vietnam with no more than 8 guests and every meal included, so the only thing left to think about is enjoying it."}</p>
         <p className="december-support">Planned with Trung Le in Columbus, Indiana. Personally hosted by an experienced tour leader, with English-speaking local guides.</p>
-        <a className="december-button" href="#get-guide">Get the itinerary and pricing</a>
+        <a className="december-button" href="#get-guide">Get the 2027 itinerary and pricing</a>
         <p className="december-note">Free itinerary. No obligation to book.</p>
       </div>
       <figure className="december-hero-image">
@@ -111,6 +112,8 @@ export function DecemberLandingPage({ campaign }: { campaign: DecemberCampaign }
       <div><Users aria-hidden="true" /><p><strong>Capped at 8 guests</strong><span>A small group, so the host has time for you. (Minimum 4 to operate.)</span></p></div>
       <div><p><strong>$3,000 per person</strong><span>All meals included. Shared room. International airfare extra.</span></p></div>
     </section>
+
+    <DepartureCalendar trip="winter" />
 
     <section className="december-local-strip" aria-labelledby="local-connection-title">
       <div className="december-local-inner">
@@ -161,7 +164,7 @@ export function DecemberLandingPage({ campaign }: { campaign: DecemberCampaign }
 
     <section id="price" className="december-section december-price" aria-labelledby="price-title">
       <div className="december-price-intro">
-        <p className="december-eyebrow">Know what you’re planning for</p>
+        <p className="december-eyebrow">December 27, 2027</p>
         <h2 id="price-title">A clear price.<br /><em>A small-group trip.</em></h2>
         <p className="december-big-price">$3,000 <span>per person</span></p>
         <p>All meals included. Shared double or twin room. International airfare extra.</p>
@@ -172,8 +175,8 @@ export function DecemberLandingPage({ campaign }: { campaign: DecemberCampaign }
         </>}
         <p className="december-note">Private room: +$399, subject to availability.</p>
         <div className="december-actions december-price-actions">
-          <a className="december-button" href="#get-guide">Get the itinerary and pricing</a>
-          <BookingDialog triggerLabel="Request a seat" includedMealsPackage initialTrip={{ departure: "2027-12-27", room: "shared", partySize: 1, allMealsIncluded: true }} />
+          <a className="december-button" href="#get-guide">Get the 2027 itinerary and pricing</a>
+          <BookingDialog triggerLabel="Request a seat for 2027" includedMealsPackage initialTrip={{ departure: "2027-12-27", room: "shared", partySize: 1, allMealsIncluded: true }} />
         </div>
         <a href="/southern-vietnam#faq">Read cancellation and booking terms</a>
       </div>
