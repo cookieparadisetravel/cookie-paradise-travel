@@ -63,6 +63,9 @@
 .calendar .group h3 { margin: 0 0 .65rem; font-size: 1.25rem; }
 .calendar ul { list-style: none; padding: 0; margin: 0; }
 .overview { display: grid; gap: .6rem 1.6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+.price { color: var(--coffee); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.overview .price { margin-left: .4rem; }
+.list .price { font-size: 1.2rem; margin-left: auto; }
 .list li { justify-content: space-between; flex-wrap: wrap; gap: 0 1.5rem; padding-block: .6rem; }
 .list li + li { border-top: 1px solid var(--stone); }
 .list strong { font-size: 1.125rem; font-weight: 600; }
@@ -72,6 +75,9 @@
   .year > summary { gap: .5rem; flex-wrap: wrap; }
   .action { padding: .6rem .65rem; gap: .25rem; }
   .list li { flex-direction: column; align-items: flex-start; }
+  .list li:has(.price) { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 .75rem; }
+  .list li:has(.price) strong { grid-column: 1 / -1; }
+  .list .price { margin-left: 0; }
 }
 @media (max-width: 360px) {
   .year > summary { padding-inline: .75rem; }

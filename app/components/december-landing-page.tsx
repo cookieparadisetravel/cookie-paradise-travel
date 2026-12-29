@@ -1,4 +1,6 @@
 /* eslint-disable @next/next/no-img-element, @next/next/no-html-link-for-pages -- Local responsive images and native navigation match this site's production routing. */
+import { formatUsd } from "@/lib/trip-availability";
+import { sharedRoom2028 } from "@/lib/trip-calendar";
 import { DepartureCalendar } from "./departure-calendar";
 import { TravelMobileHeader } from "./travel-mobile-header";
 import { CalendarDays, Users, Check, ChevronDown } from "lucide-react";
@@ -66,7 +68,7 @@ export function DecemberLandingPage({ campaign }: { campaign: DecemberCampaign }
     ["Are all meals included?", "Yes, on this December departure every meal is included. Summer 2027 dates are $2,875 per person and include 7 breakfasts, 5 lunches, and 3 dinners."],
     ["What is the pace?", paceAnswer],
     ["What about international flights?", `${flightAnswer} Trung can help your parents choose flights before anyone buys tickets.`],
-    ["Can they travel as a couple, or can one parent go with a friend?", "Yes. Couples can share a double, friends can request twin beds, and a private room is +$399, subject to availability."],
+    ["Can they travel as a couple, or can one parent go with a friend?", "Yes. Couples can share a double, friends can request twin beds, and a private room in 2027 is +$399, subject to availability."],
     ["Who hosts the trip?", hostAnswer],
     ["How do I book?", "Request a seat or book a free conversation with Trung. He’ll help your family arrange rooms and payment, then guide you through the Traveler Agreement and $500 deposit."],
     ["Other dates if December doesn’t work?", "Yes, six summer 2027 departures at $2,875 per person, with 7 breakfasts, 5 lunches, and 3 dinners included (not every meal). You can also ask about our 2028 departures."],
@@ -75,7 +77,7 @@ export function DecemberLandingPage({ campaign }: { campaign: DecemberCampaign }
     ["Are all meals included?", mealsAnswer],
     ["What is the pace?", paceAnswer],
     ["What about international flights?", flightAnswer],
-    ["Can I travel solo, with a friend, or as a couple?", "Yes. Couples can share a double, friends can request twin beds, and solo travelers can ask about a private room for +$399, subject to availability. A roommate match isn’t guaranteed."],
+    ["Can I travel solo, with a friend, or as a couple?", "Yes. Couples can share a double, friends can request twin beds, and solo travelers can ask about a private room in 2027 for +$399, subject to availability. A roommate match isn’t guaranteed."],
     ["Who hosts the trip?", hostAnswer],
     ["How do I book?", "Request a seat or book a free conversation with Trung. He’ll help you choose a room arrangement, complete the Traveler Agreement, and pay your $500 deposit."],
     ["Are there other dates?", otherDatesAnswer],
@@ -173,7 +175,7 @@ export function DecemberLandingPage({ campaign }: { campaign: DecemberCampaign }
           <p>You can pay the $500 deposit as the gift, help with the monthly payments, or cover the whole trip. Trung will walk your family through it on a free call, together or just with you first.</p>
           <ChristmasGiftCall />
         </>}
-        <p className="december-note">Private room: +$399, subject to availability.</p>
+        <p className="december-note">Private room in 2027: +$399, subject to availability.</p>
         <div className="december-actions december-price-actions">
           <a className="december-button" href="#get-guide">Get the 2027 itinerary and pricing</a>
           <BookingDialog triggerLabel="Request a seat for 2027" includedMealsPackage initialTrip={{ departure: "2027-12-27", room: "shared", partySize: 1, allMealsIncluded: true }} />
@@ -228,7 +230,7 @@ export function DecemberLandingPage({ campaign }: { campaign: DecemberCampaign }
           <p>{gift
             ? "Get the itinerary and pricing and look them over together. If it feels right, book a call and we can work out how to give it."
             : "Get the daily itinerary and start picturing your days in Vietnam, with a group of no more than 8 and every meal included."}</p>
-          <p>$3,000 per person. All meals included. Shared room. International airfare extra.</p>
+          <p>The December 27 trip costs <strong>$3,000 per person in 2027</strong> and <strong>{formatUsd(sharedRoom2028.southernDecember)} in 2028</strong>. Both prices include all meals and a shared room. International airfare is extra.</p>
           <p>Prefer a conversation first?<br /><a href={consultationBookingUrl} target="_blank" rel="noopener noreferrer">Book a free call with Trung</a> or <a href={emailHref}>send an email</a>.</p>
           <CampaignPhoto photo="evening-lanterns" className="december-final-photo" />
         </div>

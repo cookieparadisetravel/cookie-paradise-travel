@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- Native navigation matches the existing production site. */
 /* eslint-disable @next/next/no-img-element -- Local responsive WebP photographs. */
-import { tripCalendar, tripInquiry } from "@/lib/trip-calendar";
+import { formatUsd } from "@/lib/trip-availability";
+import { sharedRoom2028, tripInquiry } from "@/lib/trip-calendar";
 import { DepartureCalendar } from "../components/departure-calendar";
 import { TravelMobileHeader } from "../components/travel-mobile-header";
 import { cookies } from "next/headers";
@@ -122,7 +123,7 @@ const hotels = [
 export default async function NorthernVietnamPage() {
   const partner = getSalonPartner((await cookies()).get(REFERRAL_COOKIE)?.value);
   const referral = partner ? `${partner.name} (${partner.code})` : undefined;
-  const emailHref = tripInquiry("northern", tripCalendar.northern[2027][0], referral);
+  const emailHref = tripInquiry("northern", undefined, referral);
 
   const navigationLinks = <><a href="#departures">Dates</a><a href="#journey">Itinerary</a><a href="#price">Price &amp; meals</a><a href="#before-you-go">Trip pace</a></>;
   return <ReferralProvider partner={partner}><main className="north-page">
@@ -151,7 +152,7 @@ export default async function NorthernVietnamPage() {
     <section className="north-facts" aria-label="Trip at a glance"><div className="north-wrap">
       <div><strong>8 days / 7 nights</strong><span>2027 &amp; 2028 departures</span></div>
       <div><strong>4–8 travelers</strong><span>A Cookie Paradise Travel Company host &amp; local guide</span></div>
-      <div><strong>$2,925 per person in 2027</strong><span>Shared room · Vietnam e-visa included</span></div>
+      <div><strong>2027 · $2,925</strong><strong>2028 · {formatUsd(sharedRoom2028.northern)}</strong><span>Per person sharing a room · Vietnam e-visa included</span></div>
       <div><strong>Hanoi round trip</strong><span>International airfare extra</span></div>
     </div></section>
 
@@ -193,8 +194,26 @@ export default async function NorthernVietnamPage() {
     </section>
 
     <section id="price" className="north-pricing north-section" aria-labelledby="price-title"><div className="north-wrap north-price-grid">
-      <div><p className="north-kicker">2027 price &amp; inclusions</p><h2 id="price-title">Your trip,<br /><em>clearly priced.</em></h2><p className="north-lead">{tripCalendar.northern[2027][0].dateRange}<br />A small group of 4–8 paying travelers.</p><p>Travel with a Cookie Paradise Travel Company host and an English-speaking local guide. The overnight cruise is shared with other passengers.</p><p>Ask Trung about room availability, flight timing and the booking terms before arranging your flights.</p></div>
-      <div className="north-price-panel"><p>Per traveler, sharing a room</p><p className="north-price">$2,925</p><p>Vietnam e-visa assistance and fee included.</p><div className="north-single"><strong>Prefer your own room?</strong><span>Single supplement: <b>+$510</b></span><span>Total with a private room: $3,435</span></div><a href={emailHref} className="north-button">Ask about September 2027</a><p className="north-note">International airfare is additional. Rooms and cruise cabins are subject to availability.</p></div>
+      <div><p className="north-kicker">2027 and 2028 prices</p><h2 id="price-title">Your trip,<br /><em>clearly priced.</em></h2><p className="north-lead">A small group of 4–8 paying travelers.</p><p>Travel with a Cookie Paradise Travel Company host and an English-speaking local guide. The overnight cruise is shared with other passengers.</p><p>Ask Trung about room availability, flight timing and the booking terms before arranging your flights.</p></div>
+      <div className="north-price-panel">
+        <p>Per traveler, sharing a room</p>
+        <dl className="mb-5 divide-y divide-[var(--stone)]">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 py-3">
+            <dt>September 2027</dt><dd className="text-3xl font-semibold">$2,925</dd>
+          </div>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 py-3">
+            <dt>September &amp; October 2028</dt><dd className="text-3xl font-semibold">{formatUsd(sharedRoom2028.northern)}</dd>
+          </div>
+        </dl>
+        <p>Vietnam e-visa assistance and fee included.</p>
+        <div className="north-single">
+          <strong>Prefer your own room?</strong>
+          <span>In 2027, add <b>$510</b> for a total of $3,435.</span>
+          <span>Ask Trung about private rooms for 2028.</span>
+        </div>
+        <a href={emailHref} className="north-button">Ask about availability</a>
+        <p className="north-note">International airfare is additional. Rooms and cruise cabins are subject to availability.</p>
+      </div>
     </div><div className="north-wrap north-inclusions"><div><h3>Included in the trip price</h3><ul><li>Six hotel nights and one overnight cruise, sharing a double or twin room/cabin.</li><li>Seven breakfasts, six lunches, two dinners and one brunch.</li><li>Private air-conditioned ground transport and scheduled airport transfers.</li><li>A Cookie Paradise Travel Company host, an English-speaking local guide, and scheduled activities and entry fees.</li><li>The tea-making visit, village experiences, batik workshop and planned boat activities.</li><li>Vietnam e-visa assistance and fee, a refillable water bottle and drinking-water refills.</li></ul></div><div><h3>Budget separately for</h3><ul><li>International flights to and from Hanoi.</li><li>Breakfast and lunch on arrival day, dinners on Days 2–6, and meals after brunch on departure day.</li><li>Drinks other than those expressly included in an experience, gratuities, travel insurance and personal expenses.</li><li>Optional airport assistance, early check-in, late check-out or extra transfers outside the agreed arrangements.</li></ul><p className="north-note">Arrival transfers during Hanoi’s restricted coach hours may require a smaller vehicle and an extra charge. Trung will check this against your flights.</p></div></div>
     <div className="north-wrap north-meals"><h3>See exactly which meals are included.</h3><p>Drinks remain extra unless expressly included in an experience.</p><div className="north-table-scroll"><table><caption>Meals by day</caption><thead><tr><th scope="col">Day</th><th scope="col">Breakfast</th><th scope="col">Lunch / brunch</th><th scope="col">Dinner</th></tr></thead><tbody>{days.map(day => <tr key={day.number}><th scope="row">Day {day.number}</th><td>{day.number === 1 ? "On your own" : day.number === 8 ? "Light breakfast" : "Included"}</td><td>{day.number === 1 ? "On your own" : day.number === 8 ? "Brunch included" : "Included"}</td><td>{day.number === 1 || day.number === 7 ? "Included" : day.number === 8 ? "After airport drop-off" : "On your own"}</td></tr>)}</tbody></table></div><p className="north-note">Tell Trung about dietary needs before booking. The cruise needs dietary requests at least seven days before arrival.</p></div></section>
 
@@ -206,7 +225,7 @@ export default async function NorthernVietnamPage() {
       <div><h3>Autumn weather</h3><p>The trip is timed for rice-terrace scenery, though crop color and harvest dates vary. September can also bring heavy rain and tropical storms. Roads, treks and the cruise may change with conditions. Our team closely monitors local forecasts, and the itinerary may be adjusted on the ground to ensure the safest and most enjoyable experience for the journey.</p></div>
     </div></div></section>
 
-    <section id="ask-trung" className="north-wrap north-section north-contact" aria-labelledby="contact-title"><img src="/trung-le.webp" alt="Trung Le at the Cookie Paradise bakery trailer in Columbus, Indiana" width={960} height={1280} loading="lazy" /><div><p className="north-kicker">Planned by Trung, in Columbus, Indiana</p><h2 id="contact-title">Let’s talk<br /><em>about your trip north.</em></h2><p className="north-lead">I grew up in Yen Bai in northern Vietnam. This journey brings you into the mountains, village life and landscapes of that part of the country.</p><p>Ask me about the walks, your room, what to pack or how to time your flights. We’ll work through the details before you commit.</p><div className="north-actions"><a href={consultationBookingUrl} target="_blank" rel="noopener noreferrer" className="north-button">Book a free 30-minute call</a><a href={tripInquiry("northern", undefined, referral)} className="north-email">Email Trung about this trip</a></div><p className="north-note">No obligation to book.</p></div></section>
+    <section id="ask-trung" className="north-wrap north-section north-contact" aria-labelledby="contact-title"><img src="/trung-le.webp" alt="Trung Le at the Cookie Paradise bakery trailer in Columbus, Indiana" width={960} height={1280} loading="lazy" /><div><p className="north-kicker">Planned by Trung, in Columbus, Indiana</p><h2 id="contact-title">Let’s talk<br /><em>about your trip north.</em></h2><p className="north-lead">I grew up in Yen Bai in northern Vietnam. This journey brings you into the mountains, village life and landscapes of that part of the country.</p><p>Ask me about the walks, your room, what to pack or how to time your flights. We’ll work through the details before you commit.</p><div className="north-actions"><a href={consultationBookingUrl} target="_blank" rel="noopener noreferrer" className="north-button">Book a free 30-minute call</a><a href={emailHref} className="north-email">Email Trung about this trip</a></div><p className="north-note">No obligation to book.</p></div></section>
 
     <footer className="north-footer"><div className="north-wrap"><div><BrandLogo surface="dark" homeHref="/" /><p>Cookie Paradise Travel Company LLC<br />Columbus, Indiana</p><FooterPhone /></div><nav aria-label="Footer navigation"><a href="/vietnam">Discover Southern Vietnam</a><a href="/private-vietnam-tours">Private Vietnam trips</a><a href="/privacy">Privacy</a><a href="/travel-disclosures">Travel disclosures &amp; booking information</a></nav></div></footer>
   </main></ReferralProvider>;

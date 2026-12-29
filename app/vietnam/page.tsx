@@ -16,6 +16,7 @@ import { getSalonPartner, REFERRAL_COOKIE } from "@/lib/salon-referrals";
 import { consultationBookingUrl } from "@/lib/consultation";
 import { getPublicTripAvailability } from "@/lib/public-trip-availability";
 import { vietnamDepartures, formatUsd, summerMealSummary } from "@/lib/trip-availability";
+import { sharedRoom2028, southernMealUpgradeUsd, southernSharedRoomPrices } from "@/lib/trip-calendar";
 import { DepartureOptions } from "../components/departure-options";
 
 export const dynamic = "force-dynamic";
@@ -29,10 +30,6 @@ export const metadata = publicPageMetadata({
 
 const summerDeparture = vietnamDepartures.find(item => !item.allMealsIncluded)!;
 const decemberDeparture = vietnamDepartures.find(item => item.allMealsIncluded)!;
-const pricing = [
-  ["Summer 2027 · 4–8 guests", formatUsd(summerDeparture.sharedRoomUsd)],
-  ["December 27, 2027 · 4–8 guests", formatUsd(decemberDeparture.sharedRoomUsd)],
-];
 const inclusions = [
   { icon: Utensils, title: "Hotels & meals", description: "Seven hotel nights. Summer 2027 departures include seven breakfasts, five lunches, and three dinners, including a home-hosted Mekong lunch and Hue royal dinner. The December 27, 2027 departure includes every meal." },
   { icon: Plane, title: "Flights, transfers & Vietnam visa", description: "The Ho Chi Minh City–Hue flight, private ground transportation, scheduled airport transfers, private boats and your Vietnam visa." },
@@ -42,7 +39,7 @@ const questions = [
   ["Which flights should I book?", "Plan to arrive in Ho Chi Minh City at Tan Son Nhat International Airport (SGN) on day one of your selected departure, and depart from Da Nang International Airport (DAD), near Hoi An, on day eight. See the departure options for exact start and end dates. Your U.S. departure and arrival dates depend on the flight schedule. Confirm flight plans with Trung before purchasing."],
   ["Can couples share a room?", "Yes. Couples can request a queen bed or separate beds, subject to availability. The private-room supplement is for a traveler who wants a room to themselves."],
   ["Who hosts the trip?", "Summer 2027 departures are hosted by Trung or another carefully selected Cookie Paradise Travel Company host, with English-speaking local guides. On December 27, 2027, a Cookie Paradise Travel Company host and English-speaking local guides accompany the group. Trung plans the December trip and is your contact before you go. He is not on that departure."],
-  ["Which departure dates can I choose?", "Open 2027 or 2028 under Departure dates to see each trip’s start and end dates. You can request a seat for 2027 or ask Trung about a 2028 trip."],
+  ["Which departure dates can I choose?", "Open 2027 or 2028 under Departure dates to see each trip’s start and end dates. You can request a seat for 2027 or email Trung about availability for 2028."],
 ];
 
 export default async function VietnamTrip() {
@@ -84,23 +81,24 @@ export default async function VietnamTrip() {
         <DepartureOptions availabilities={availabilities} referral={partner ? `${partner.name} (${partner.code})` : undefined} />
         <div className="mx-auto max-w-3xl px-5 pb-10 text-center sm:px-8 sm:pb-12">
           <p className="text-lg leading-8">Taste Ho Chi Minh City (Saigon), drift through the Mekong Delta, explore imperial Hue and wander lantern-lit Hoi An—with your hotels, local guides and daily experiences arranged.</p>
-          <p className="mt-5 text-base leading-7"><strong className="text-2xl">{formatUsd(summerDeparture.sharedRoomUsd)} per traveler</strong> · summer 2027<br /><strong className="text-2xl">{formatUsd(decemberDeparture.sharedRoomUsd)} per traveler</strong> · December 27, 2027, every meal included<br /><span className="text-sm">Shared room · International airfare extra</span></p>
+          <p className="mt-5 text-base leading-7"><strong className="text-2xl">{formatUsd(summerDeparture.sharedRoomUsd)} per traveler</strong> · summer 2027<br /><strong className="text-2xl">{formatUsd(decemberDeparture.sharedRoomUsd)} per traveler</strong> · December 27, 2027, every meal included<br />2028 trips start at <strong>{formatUsd(sharedRoom2028.southern)}</strong> per traveler.<br /><span className="text-sm">Shared room · International airfare extra</span></p>
         </div>
       </section>
 
       <section id="pricing" aria-labelledby="pricing-title" className="scroll-mt-6 bg-[var(--cream)] py-12 sm:py-16">
         <div className="mx-auto grid max-w-7xl items-start gap-8 px-5 sm:px-8 lg:grid-cols-2 lg:gap-14">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[.12em] text-[var(--orange)]">2027 prices & payments</p>
+            <p className="text-sm font-semibold uppercase tracking-[.12em] text-[var(--orange)]">2027 and 2028 prices</p>
             <h2 id="pricing-title" className="mt-3 font-serif text-4xl leading-tight sm:text-5xl">Plan your trip with the full picture.</h2>
-            <p className="mt-5 max-w-xl text-lg leading-8"><strong>$500 nonrefundable deposit per traveler.</strong> Pay the balance in monthly installments, with the final payment due two months before your selected departure. See the <a className="underline underline-offset-4" href="#departures">2027 departure dates</a> for final payment deadlines.</p>
+            <p className="mt-5 max-w-xl text-lg leading-8"><strong>For 2027, a $500 nonrefundable deposit is required per traveler.</strong> Pay the balance in monthly installments, with the final payment due two months before your selected departure. See the <a className="underline underline-offset-4" href="#departures">2027 departure dates</a> for final payment deadlines.</p>
+            <p className="mt-4 max-w-xl text-lg leading-8">For 2028, email Trung about your preferred departure. We’re taking inquiries only.</p>
             <div className="mt-6 flex flex-wrap items-center gap-5"><a href="/southern-vietnam#faq" className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">Cancellation & booking terms</a></div>
           </div>
           <div className="rounded-[4px] border border-black/15 bg-white p-6 sm:p-8">
             <h3 className="font-serif text-2xl">Tour price per person</h3>
-            <p className="mt-2 text-base leading-7">Sharing a room. Summer includes {summerMealSummary}. December includes every meal.</p>
-            <dl className="mt-5 divide-y divide-black/10">{pricing.map(([group, price]) => <div key={group} className="flex items-baseline justify-between gap-4 py-4"><dt className="font-semibold">{group}</dt><dd className="font-serif text-3xl text-[var(--orange)]">{price}</dd></div>)}</dl>
-            <p className="mt-3 border-t border-black/15 pt-5 text-base leading-7">Private room: <strong>+$399</strong>, subject to availability.</p>
+            <p className="mt-2 text-base leading-7">Shared room · 4–8 travelers. Both December trips include all meals. Other departures include {summerMealSummary}. Add all meals on those trips for {formatUsd(southernMealUpgradeUsd)} per person.</p>
+            <dl className="mt-5 divide-y divide-black/10">{southernSharedRoomPrices.map(([group, price]) => <div key={group} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-4"><dt className="font-semibold">{group}</dt><dd className="font-serif text-3xl text-[var(--orange)]">{price}</dd></div>)}</dl>
+            <p className="mt-3 border-t border-black/15 pt-5 text-base leading-7">Private room in 2027: <strong>+$399</strong>, subject to availability. Ask Trung about private rooms for 2028.</p>
           </div>
         </div>
         <TripBudget />
