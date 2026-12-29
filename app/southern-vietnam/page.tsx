@@ -11,7 +11,6 @@ import { getSalonPartner, REFERRAL_COOKIE } from "@/lib/salon-referrals";
 import { ReferralBrand, ReferralProvider } from "../components/referral-brand";
 import { getPublicTripAvailability } from "@/lib/public-trip-availability";
 import { vietnamDepartures, formatUsd, summerMealSummary, totalGuestCapacity } from "@/lib/trip-availability";
-import { sharedRoom2028, southernMealUpgradeUsd, southernSharedRoomPrices } from "@/lib/trip-calendar";
 import { DepartureOptions } from "../components/departure-options";
 import { TripBudget } from "../components/trip-budget";
 import { JourneyPhoto, photographs } from "../components/journey-photo";
@@ -48,6 +47,10 @@ const itinerary = [
 
 const summerDeparture = vietnamDepartures.find(item => !item.allMealsIncluded)!;
 const decemberDeparture = vietnamDepartures.find(item => item.allMealsIncluded)!;
+const pricing = [
+  ["Summer 2027 · 4–8 guests", formatUsd(summerDeparture.sharedRoomUsd)],
+  ["December 27, 2027 · 4–8 guests", formatUsd(decemberDeparture.sharedRoomUsd)],
+];
 
 const detailedItinerary = [
   {
@@ -198,7 +201,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
           <div className="hero-trip-details">
             <p className="mt-6 max-w-2xl text-base leading-7 text-[var(--ink)] sm:text-xl sm:leading-8">Taste Ho Chi Minh City (Saigon), drift through the Mekong Delta, explore imperial Hue and wander lantern-lit Hoi An—with your hotels, local guides and daily experiences arranged.</p>
             <p className="mt-7 flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className="text-4xl font-bold text-[var(--orange)]">{formatUsd(summerDeparture.sharedRoomUsd)}</span><span className="text-base text-[var(--ink)]">per traveler · Summer 2027</span></p>
-            <p className="mt-2 text-lg leading-7">2028 trips start at <strong>{formatUsd(sharedRoom2028.southern)}</strong> per traveler.</p>
             <p className="mt-2 text-sm leading-6 text-[var(--ink)]">Shared room · International airfare extra</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <ConsultationLink />
@@ -212,26 +214,25 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
       <section id="pricing" className="bg-[var(--cream)] py-14 text-[var(--ink)] sm:py-20">
         <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[1fr_1.2fr] lg:items-center">
           <div>
-            <p className="eyebrow">Shared room · 4–8 guests</p>
-            <h2 className="section-title text-[var(--ink)]">2027 and 2028 prices</h2>
-            <p className="mt-6 max-w-xl text-lg leading-8 text-[var(--ink)]"><strong>For 2027, a $500 nonrefundable deposit is required per traveler.</strong> Pay the balance monthly, with the final payment due two months before your selected departure. See the <a className="underline underline-offset-4" href="#departures">2027 departure dates</a> for final payment deadlines.</p>
-            <p className="mt-4 max-w-xl text-lg leading-8">For 2028, email Trung about your preferred departure. We’re taking inquiries only.</p>
+            <p className="eyebrow">Small group, shared value</p>
+            <h2 className="section-title text-[var(--ink)]">2027 prices and payments</h2>
+            <p className="mt-6 max-w-xl text-lg leading-8 text-[var(--ink)]"><strong>$500 nonrefundable deposit per traveler.</strong> Pay the balance monthly, with the final payment due two months before your selected departure. See the <a className="underline underline-offset-4" href="#departures">2027 departure dates</a> for final payment deadlines.</p>
             <div className="mt-7 flex flex-wrap gap-3"><a href="#faq" className="inline-flex min-h-12 items-center px-2 text-sm font-semibold underline">Booking questions</a></div>
           </div>
           <div className="overflow-hidden rounded-[4px] border border-black/10 bg-white">
-            {southernSharedRoomPrices.map(([group, price], index) => (
-              <div key={group} className={"flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-6 py-5 sm:px-9 " + (index ? "border-t border-black/10" : "")}>
+            {pricing.map(([group, price], index) => (
+              <div key={group} className={"flex items-end justify-between gap-4 px-6 py-6 sm:px-9 " + (index ? "border-t border-black/10" : "")}>
                 <p className="font-semibold">{group}</p>
                 <p className="font-serif text-3xl text-[var(--orange)] sm:text-4xl">{price}<span className="ml-1 font-sans text-xs text-[var(--ink)]">/ person</span></p>
               </div>
             ))}
             <div className="border-t border-black/10 bg-[var(--cream)] px-6 py-5 sm:px-9">
               <h3 className="text-lg font-bold">Make every meal part of the experience.</h3>
-              <p className="mt-2 leading-7">Both December trips include every meal. On other departures, add all meals for <strong>{formatUsd(southernMealUpgradeUsd)} per person</strong>. With a shared room, that brings the total to <strong>{formatUsd(summerDeparture.sharedRoomUsd + southernMealUpgradeUsd)} in 2027</strong> or <strong>{formatUsd(sharedRoom2028.southern + southernMealUpgradeUsd)} in 2028</strong>.</p>
+              <p className="mt-2 leading-7">On a summer departure, add all meals during your eight-day Vietnam tour for <strong>$125 per person</strong>. That’s <strong>$3,000 per person</strong> with a shared room. Select the optional upgrade when requesting your seat. The December 27, 2027 departure already includes every meal.</p>
             </div>
             <div className="border-t border-black/10 bg-white px-6 py-5 text-sm text-[var(--ink)] sm:px-9">
               <details className="mb-5 border-b border-[var(--line)] pb-5"><summary className="cursor-pointer font-semibold">Summer and December 2027 prices</summary><p className="mt-3 leading-7">Summer departures are {formatUsd(summerDeparture.sharedRoomUsd)} per person sharing a room and include {summerMealSummary}. The December 27, 2027 to January 3, 2028 departure is {formatUsd(decemberDeparture.sharedRoomUsd)} per person sharing a room, and every meal is included. Within each departure, the price does not change with group size for 4 to 8 guests.</p></details>
-              Private room in 2027: <strong className="text-[var(--ink)]">+$399</strong>, subject to availability. Ask Trung about private rooms for 2028. <a href="#faq" className="font-semibold underline">See room options and booking terms.</a>
+              Private room: <strong className="text-[var(--ink)]">+$399</strong>, subject to availability. <a href="#faq" className="font-semibold underline">See room options and booking terms.</a>
             </div>
           </div>
         </div>
