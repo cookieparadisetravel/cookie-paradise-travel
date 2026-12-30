@@ -189,7 +189,9 @@ export default async function NorthernVietnamPage() {
       <NorthernRouteMap />
       <div className="north-days">{days.map(day => <details key={day.number} className="north-day" open={day.number === 1}>
         <summary><span className="north-day-date"><strong>Day {day.number}</strong></span><span className="north-day-heading"><span>{day.place}</span><strong>{day.title}</strong></span><span className="north-expand" aria-hidden="true">+</span></summary>
-        <div className="north-day-content"><p className="north-lead">{day.intro}</p><ul>{day.activities.map(activity => <li key={activity}>{activity}</li>)}</ul><dl className="north-day-facts"><div><dt>Included meals</dt><dd>{day.meals}</dd></div><div><dt>Overnight</dt><dd>{day.stay}</dd></div><div><dt>Activity &amp; travel</dt><dd>{day.pace}</dd></div></dl><p className="north-note">{day.note}</p></div>
+        <div className="north-day-content"><p className="north-lead">{day.intro}</p><ul>{day.activities.map(activity => <li key={activity}>{activity}</li>)}</ul>
+          {day.number === 5 && <p><a className="underline underline-offset-4" href="/stories/hmong-batik">A skirt drawn in beeswax · How Hmong batik is made</a></p>}
+          <dl className="north-day-facts"><div><dt>Included meals</dt><dd>{day.meals}</dd></div><div><dt>Overnight</dt><dd>{day.stay}</dd></div><div><dt>Activity &amp; travel</dt><dd>{day.pace}</dd></div></dl><p className="north-note">{day.note}</p></div>
       </details>)}</div>
     </section>
 

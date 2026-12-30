@@ -7,6 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${siteUrl}/southern-vietnam`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${siteUrl}/northern-vietnam`, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${siteUrl}/stories/hmong-batik`, changeFrequency: "yearly", priority: 0.6 },
     { url: `${siteUrl}/winter-vietnam`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${siteUrl}/give-vietnam`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${siteUrl}/khao-sat-thi-truong-my`, changeFrequency: "monthly", priority: 0.8 },

@@ -1,0 +1,79 @@
+.batik-story{--bite:url("/brand-bite.svg");--paper:#f7f4ee;--ink:#1c1917;--coffee:#593412;--turmeric:#e5912a;--stone:#d9d3c7;--edge:clamp(1.25rem,6vw,6rem)}
+.batik-story *{box-sizing:border-box}
+.batik-story{margin:0;background:var(--paper);color:var(--ink);font:400 1.125rem/1.68 "Be Vietnam Pro",Arial,sans-serif}
+.batik-story a{text-decoration-line:underline;color:inherit;text-decoration-thickness:1px;text-underline-offset:.26em}
+.batik-story a:hover{color:var(--coffee);text-decoration-color:var(--turmeric)}
+.batik-story :focus-visible{outline:3px solid var(--turmeric);outline-offset:5px}
+.batik-story p,.batik-story h1,.batik-story h2,.batik-story figure{margin:0}
+.batik-story p+p{margin-top:1.05em}
+.batik-story .wrap{max-width:73rem;width:calc(100% - 2 * var(--edge));margin:auto}
+.batik-story header{border-bottom:1px solid var(--stone)}
+.batik-story .bar,.batik-story .brand,.batik-story nav,.batik-story .foot{display:flex;align-items:center;justify-content:space-between;gap:1.6rem}
+.batik-story .bar{min-height:5.6rem}
+.batik-story .brand{gap:1.15rem;text-decoration:none}
+.batik-story .brand svg{width:clamp(13rem,19vw,17rem);display:block}
+.batik-story .brand span{padding-left:1.15rem;font:italic 300 .94rem/1.4 "Be Vietnam Pro",sans-serif;color:var(--coffee);border-left:1px solid var(--stone);max-width:10rem}
+.batik-story nav,.batik-story .foot{font-size:.9rem;font-weight:600}
+.batik-story nav a{text-decoration:none;padding:.5rem 0}
+.batik-story nav a:hover{text-decoration:underline;text-decoration-color:var(--turmeric)}
+.batik-story section{scroll-margin-top:1rem}
+.batik-story .spread{display:grid;grid-template-columns:1fr 1fr;column-gap:8%;align-items:center;padding-block:clamp(3rem,6vw,5.5rem)}
+.batik-story .opening{padding-block:clamp(2rem,4vw,4rem);grid-template-columns:1.1fr 1fr;column-gap:6%}
+.batik-story .copy{max-width:32rem}
+.batik-story .place{display:flex;flex-wrap:wrap;gap:.45rem .85rem;align-items:center;color:var(--coffee);font-size:.8125rem;font-weight:600;line-height:1.5;letter-spacing:.135em;text-transform:uppercase}
+.batik-story .place span{display:flex;align-items:center;gap:.85rem}
+.batik-story .place span:before{content:'';display:block;width:.5rem;height:.5rem;transform:rotate(45deg);background:var(--turmeric)}
+.batik-story h1,.batik-story h2{font-weight:800;letter-spacing:-.035em;text-wrap:balance}
+.batik-story h1{font-size:clamp(3.1rem,5.75vw,4.85rem);line-height:1.045;margin:.31em 0 .35em}
+.batik-story .lead{font-size:clamp(1.42rem,2.04vw,1.8rem);font-weight:300;font-style:italic;line-height:1.4;color:var(--coffee);text-wrap:pretty}
+.batik-story .intro{margin-top:1.6rem}
+.batik-story .art{width:100%;max-width:25rem;justify-self:center}
+.batik-story .opening .art{width:100%;max-width:30rem;justify-self:end}
+.batik-story .zoom{cursor:zoom-in;display:block;border:0;background:none;padding:0;width:100%}
+.batik-story .zoom img{display:block;width:100%;height:auto;--pos:calc(100% + 1px) -1px / 19% auto no-repeat;
+-webkit-mask:linear-gradient(#000 0 0),var(--bite) var(--pos);-webkit-mask-composite:xor;
+mask:linear-gradient(#000 0 0),var(--bite) var(--pos);mask-composite:exclude}
+.batik-story .chapter{border-top:1px solid var(--stone)}
+.batik-story .chapter:nth-child(even) .art{grid-column:1;grid-row:1}
+.batik-story h2{font-size:clamp(2.25rem,3.7vw,3.3rem);line-height:1.1;margin:0 0 .55em}
+.batik-story .chapter .place{margin-bottom:1rem}
+.batik-story .cta{display:inline-flex;align-items:center;justify-content:center;margin-top:1.8rem;background:var(--ink);color:var(--paper);font-size:1rem;font-weight:600;padding:1rem 1.65rem;line-height:1.4;text-decoration:none;border-radius:4px;text-align:center}
+.batik-story .cta:hover{color:var(--paper);background:var(--coffee)}
+.batik-story .credits{border-block:1px solid var(--stone);display:grid;grid-template-columns:1fr 2.2fr;gap:1rem;padding-block:2rem;color:var(--coffee);font-size:.91rem}
+.batik-story .credits p+p{margin-top:.5rem}
+.batik-story .credits h2{font-size:1.25rem;color:var(--ink);letter-spacing:-.015em;line-height:1.4}
+.batik-story strong{font-weight:600}
+.batik-story .foot{padding-block:2rem;font-size:.84rem;color:var(--coffee);font-weight:400}
+.batik-story .foot a{white-space:nowrap}
+.batik-story dialog{margin:auto;max-width:100vw;max-height:100dvh;padding:0;border:none;background:none}
+.batik-story dialog::backdrop{background:#151411ed}
+body:has(.batik-story dialog[open]){overflow:hidden}
+.batik-story dialog img{display:block;width:auto;height:auto;max-height:88vh;max-height:88dvh;max-width:96vw;cursor:zoom-out}
+.batik-story dialog button{display:block;margin:0 0 .5rem auto;cursor:pointer;background:none;border:none;color:white;font:600 1rem "Be Vietnam Pro",sans-serif;padding:.65rem 1rem;text-decoration:underline;text-underline-offset:.25em}
+@media(max-width:960px){.batik-story .brand span{display:none}.batik-story .spread{column-gap:5%}.batik-story{font-size:1.05rem}.batik-story .place{font-size:.75rem;letter-spacing:.1em}.batik-story .bar{min-height:4.8rem}.batik-story .opening{grid-template-columns:1fr 1fr}}
+@media(max-width:740px){
+.batik-story .wrap{max-width:32rem}.batik-story .bar{justify-content:center;min-height:4.4rem}.batik-story .brand svg{width:14rem}.batik-story nav{display:none}
+.batik-story .spread{display:flex;flex-direction:column;align-items:stretch;gap:1.6rem;padding-block:2.25rem}
+.batik-story .opening{padding-top:1.9rem}.batik-story .opening .copy,.batik-story .chapter .copy{display:contents}
+.batik-story .headline{order:0}.batik-story .art,.batik-story .opening .art{order:1;max-width:100%}.batik-story .intro,.batik-story .body{order:2;margin:0}
+.batik-story h1{font-size:clamp(2.55rem,11vw,3.65rem)}.batik-story h2{font-size:clamp(2rem,8.6vw,2.65rem);margin:0}
+.batik-story .lead{font-size:1.32rem}.batik-story .place{letter-spacing:.09em;gap:.4rem .6rem}.batik-story .place span{gap:.6rem}
+.batik-story .credits{display:block}.batik-story .credits h2{margin-bottom:1rem}.batik-story .foot{font-size:.8rem;gap:1rem}.batik-story .cta{width:100%}
+}
+@media(max-width:365px){.batik-story .place{font-size:.7rem;letter-spacing:.04em}.batik-story .place span:before{width:.32rem;height:.32rem}}
+@media print{.batik-story nav,.batik-story dialog,.batik-story .foot a{display:none}.batik-story .spread{break-inside:avoid;padding-block:1rem}.batik-story .art{max-width:16rem}.batik-story h1,.batik-story h2{font-size:2rem}.batik-story,.batik-story .lead{font-size:11pt}.batik-story .cta{color:var(--ink);padding:0}}
+.batik-story .art figcaption{margin-top:.85rem;font-size:.9rem;line-height:1.5;color:var(--coffee);text-wrap:pretty}
+.batik-story .zoom.original{width:auto;margin-top:.3rem;padding:.25rem 0;font:inherit;color:inherit;text-align:left;text-decoration:underline;text-underline-offset:.26em}
+.batik-story .zoom.original:hover{text-decoration-color:var(--turmeric)}
+
+/* The bite sits in the border, clear of the textile. */
+.batik-story .art.wide .zoom{background:#212d3a;padding:5%;--pos:calc(100% + 1px) -1px / 8% auto no-repeat;
+-webkit-mask:linear-gradient(#000 0 0),var(--bite) var(--pos);-webkit-mask-composite:xor;
+mask:linear-gradient(#000 0 0),var(--bite) var(--pos);mask-composite:exclude}
+.batik-story .art.wide .zoom img{-webkit-mask:none;mask:none}
+@media(min-width:741px){
+.batik-story .opening:has(.wide){grid-template-columns:44% 1fr;column-gap:5%}
+.batik-story .opening .art.wide{max-width:none}
+.batik-story .opening:has(.wide) h1{font-size:clamp(2.8rem,5.15vw,4.4rem)}
+}
+.batik-story .zoom{text-decoration:none}
