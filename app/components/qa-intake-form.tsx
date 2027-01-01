@@ -13,7 +13,6 @@ import {
   qaNewsletterConsentText,
   qaPartyChoices,
   qaSmsConsentText,
-  qaSubmitNotice,
   qaTripChoices,
   sessionForIntake,
   type QaIntakeTrip,
@@ -148,8 +147,8 @@ export function QaIntakeForm({
           <h2 className={styles.title}>Thanks, {thanks.firstName}. Trung has your details.</h2>
           <p className={styles.lead}>
             {thanks.emailStatus === "sent"
-              ? "A confirmation email is on its way with the trip details and your Q&A reminder."
-              : "Your details are saved. Email delivery was not confirmed; you can still use the links below."}
+              ? "Watch for a note from Trung with the next Q&A."
+              : "Your details are saved. You can still use the links below."}
           </p>
           {thanks.session && (
             <div className={styles.sessionCard}>
@@ -223,13 +222,12 @@ export function QaIntakeForm({
           <label className={styles.label}>Phone <span className={styles.optional}>(optional)</span><input className={styles.input} name="phone" type="tel" autoComplete="tel" inputMode="tel" maxLength={40} /><span className={styles.help}>Optional, if you’d like Trung to text you</span></label>
           <label className={styles.label}>Question for Trung <span className={styles.optional}>(optional)</span><textarea className={styles.textarea} name="question" maxLength={1000} rows={4} /></label>
           <div className="hidden" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
-          <label className={styles.check}><input type="checkbox" name="smsConsent" /><span>{qaSmsConsentText}</span></label>
+          <label className={`${styles.check} ${styles.smsCheck}`}><input type="checkbox" name="smsConsent" /><span>{qaSmsConsentText}</span></label>
           <label className={styles.check}><input type="checkbox" name="newsletterConsent" /><span>{qaNewsletterConsentText}</span></label>
-          <p className={styles.notice}>{qaSubmitNotice} Read the <a href="/privacy">Privacy Policy</a>.</p>
           <div ref={widget} className={styles.turnstile} />
           {(error || verificationError) && <p role="alert" className={styles.error}>{error || verificationError}</p>}
           <button className={styles.primary} disabled={status === "saving" || !token}>{status === "saving" ? "Saving your details..." : "Send my details"}</button>
-          <p className={styles.help}>Trung reads every one himself. No spam, no payment or booking.</p>
+          <p className={styles.help}>Trung reads every one himself.</p>
         </form>
       </div>
     </div>

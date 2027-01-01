@@ -123,11 +123,41 @@ test("confirmation and reminder copy stay specific and do not promise a sales ca
   const session = sessions.qaSessions[0];
   const confirm = email.buildQaConfirmationEmail({ firstName: "Alex", trip: "southern", pagePath: "/southern-vietnam", session });
   const remind = email.buildQaReminderEmail({ firstName: "Alex", trip: "southern", session });
-  assert.equal(confirm.subject, "Your Vietnam Q&A details");
-  assert.equal(remind.subject, "Your Vietnam Q&A starts in about an hour");
-  assert.match(confirm.text, /Cookie Paradise Travel Company/);
-  assert.match(confirm.text, /meet\.google\.com\/spa-zvom-yco/);
-  assert.doesNotMatch(confirm.text, /30-minute|personal call|book a call/i);
-  assert.doesNotMatch(remind.text, /30-minute|personal call|book a call/i);
+  const northern = email.buildQaConfirmationEmail({ firstName: "Alex", trip: "northern", pagePath: "/northern-vietnam", session: sessions.qaSessions[1] });
+  assert.equal(confirm.subject, "You're in for the Discover Southern Vietnam Q&A");
+  assert.equal(remind.subject, "See you in an hour!");
+  assert.equal(confirm.text, [
+    "Hi Alex,",
+    "",
+    "Thanks for reaching out! I'm glad you're curious about Discover Southern Vietnam.",
+    "",
+    "Our next free Q&A is Thursday, January 14 at 7:00 PM ET on Google Meet. Bring any questions, big or small, and I'll walk you through the trip.",
+    "",
+    "Join here: https://meet.google.com/spa-zvom-yco",
+    `Save it to your calendar: ${sessions.googleCalendarUrl(session)}`,
+    "",
+    "Want a first taste? Here's the day-by-day itinerary: https://cookieparadisetravel.com/vietnam-trip-guide.pdf?v=20261229",
+    "",
+    "See you there,",
+    "Trung Le",
+    "Cookie Paradise Travel Company",
+    "Take a bite of Việt Nam!",
+  ].join("\n"));
+  assert.equal(remind.text, [
+    "Hi Alex,",
+    "",
+    "Our Discover Southern Vietnam Q&A starts in about an hour, at 7:00 PM ET. Grab a coffee and bring your questions. I'm looking forward to meeting you.",
+    "",
+    "Join here: https://meet.google.com/spa-zvom-yco",
+    "",
+    "Can't make it? Just reply with your question and I'll answer it.",
+    "",
+    "See you soon,",
+    "Trung Le",
+    "Cookie Paradise Travel Company",
+    "Take a bite of Việt Nam!",
+  ].join("\n"));
+  assert.doesNotMatch(northern.text, /day-by-day itinerary/);
+  assert.doesNotMatch(confirm.text, /no payment|booking is required|Privacy/i);
   assert.equal(calendar.tripPages.southern.path, "/southern-vietnam");
 });

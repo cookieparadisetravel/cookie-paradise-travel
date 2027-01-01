@@ -21,7 +21,6 @@ export type QaPartySize = typeof qaPartySizes[number];
 
 export const qaSmsConsentText = "Text me Q&A reminders and follow-ups about this trip at the number above. I agree to receive automated texts from Cookie Paradise Travel Company. Consent is not a condition of any purchase. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help.";
 export const qaNewsletterConsentText = "Also send me occasional Vietnam travel news and future trips by email. Unsubscribe anytime.";
-export const qaSubmitNotice = "By clicking “Send my details,” you ask Cookie Paradise Travel Company to email the trip details and a Q&A reminder.";
 
 export const qaTripChoices: { id: QaIntakeTrip; label: string }[] = [
   { id: "southern", label: "Discover Southern Vietnam" },

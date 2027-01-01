@@ -125,6 +125,12 @@
 
 .check input { margin-top: 0.3rem; width: 1.15rem; height: 1.15rem; accent-color: var(--qa-coffee); }
 
+.smsCheck {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--qa-coffee);
+}
+
 .notice a,
 .calendar { color: var(--qa-ink); text-decoration: underline; text-underline-offset: 0.2em; }
 
