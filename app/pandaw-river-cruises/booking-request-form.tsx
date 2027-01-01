@@ -71,7 +71,7 @@ export function BookingRequestForm({ cruise, setCruise }: { cruise: string; setC
       <IntakeProgress steps={steps} step={step} />
       <div hidden><label>Website<input ref={trap} name="website" autoComplete="off" tabIndex={-1} /></label></div>
       {step === 0 && <>
-        <h3 className={ui.title}>Where can I reach you?</h3>
+        <h3 className={ui.title}>How can I contact you?</h3>
         {cruise && <p className={ui.summary}>{title}</p>}
         <label className={ui.field}>Full name
           <input name="name" autoComplete="name" maxLength={121} required pattern=".*\S.*"

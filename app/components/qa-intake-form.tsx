@@ -304,7 +304,7 @@ export function QaIntakeForm({
       <div hidden aria-hidden="true"><label>Website<input ref={trap} name="website" tabIndex={-1} autoComplete="off" /></label></div>
 
       {step === 0 && <>
-        {!open && <h3 className={styles.title}>Where can I reach you?</h3>}
+        {!open && <h3 className={styles.title}>How can I contact you?</h3>}
         <p className={styles.notice}>
           Start the form and get tired half-way? No problem.
           Make sure you at least leave me with your name and email so I can reach out!{" "}
