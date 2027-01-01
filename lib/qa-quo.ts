@@ -17,13 +17,15 @@ const lineUnavailable = "Quo did not return the travel line. Check that the key 
 const missingPermission = "Quo returned the travel line without US messaging permissions. Check the number’s messaging settings in Quo.";
 const invalidResponse = "Quo returned an unexpected phone number response. Check the API version and response format.";
 
+// This Worker's compatibility date predates redirect: "error". Use manual on
+// every Quo request and reject non-success responses without following redirects.
 async function checkLine(key: string): Promise<SenderState> {
   try {
     const url = new URL(endpoint + "/phone-numbers");
     url.searchParams.set("include", "restrictions");
     url.searchParams.set("phoneNumber", sender);
     const res = await fetch(url.toString(), {
-      headers: headers(key), signal: AbortSignal.timeout(8000), redirect: "error",
+      headers: headers(key), signal: AbortSignal.timeout(8000), redirect: "manual",
     });
     if (!res.ok) {
       if (res.status === 401) return { id: null, issue: "Quo rejected the API key (401). Update the QUO_API_KEY secret with the key value from Quo and deploy." };
@@ -78,7 +80,7 @@ export async function qaTextingReady() {
 async function optedOut(key: string, to: string) {
   const url = new URL(endpoint + "/opt-outs");
   url.searchParams.set("phoneNumber", to);
-  const res = await fetch(url, { headers: headers(key), signal: AbortSignal.timeout(4000), redirect: "error" });
+  const res = await fetch(url, { headers: headers(key), signal: AbortSignal.timeout(4000), redirect: "manual" });
   if (!res.ok) throw new Error("Cannot check text preferences");
   const body = await res.json() as { data: { phoneNumber: string; optedOut: boolean }[] };
   const match = body.data.find(x => x.phoneNumber === to);
@@ -122,7 +124,7 @@ export async function sendDueQaTexts(now = new Date()) {
       }
       const content = `Cookie Paradise Travel: ${qaTrips[session.trip].shortTitle} Q&A today at ${session.startHour - 12} PM ET. Join ${session.meetUrl} Reply STOP to opt out.`;
       const res = await fetch(endpoint + "/messages", {
-        method: "POST", headers: headers(line.key), redirect: "error", signal: AbortSignal.timeout(8000),
+        method: "POST", headers: headers(line.key), redirect: "manual", signal: AbortSignal.timeout(8000),
         body: JSON.stringify({ from: line.id, to: [job.phone], content }),
       });
       const message = res.status === 202 ? await res.json() as { data?: { id?: string; status?: string } } : undefined;

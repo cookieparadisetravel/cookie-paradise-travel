@@ -15,6 +15,7 @@ async function fixture(t: TestContext, scenario: Scenario = "ready") {
   const sent: { from: string; to: string[]; content: string }[] = [];
   t.mock.method(globalThis, "fetch", async (address: URL | string, init: RequestInit) => {
     const url = new URL(address);
+    assert.equal(init.redirect, "manual");
     assert.equal(url.origin, "https://api.quo.com");
     const headers = new Headers(init.headers);
     assert.equal(headers.get("Authorization"), "fixture");
@@ -155,3 +156,27 @@ test("owner status verifies a permitted line without sending a message or exposi
   assert.deepEqual(f.calls, ["/phone-numbers"]);
   assert.equal(f.sent.length, 0);
 });
+
+for (const target of ["/phone-numbers", "/opt-outs", "/messages"]) {
+  test("Quo redirects stop at " + target + " without forwarding credentials or retrying", async t => {
+    const f = await fixture(t);
+    const original = globalThis.fetch;
+    const visits: string[] = [];
+    t.mock.method(globalThis, "fetch", async (input: URL | string, init: RequestInit) => {
+      const url = new URL(input);
+      visits.push(url.origin + url.pathname);
+      assert.equal(init.redirect, "manual");
+      if (url.pathname !== target) return original(input, init);
+      return Response.redirect("https://other.example.test/redirected", 307);
+    });
+    const owner = await f.api.qaSmsOwnerStatus();
+    assert.equal(owner.ready, target !== "/phone-numbers");
+    if (!owner.ready) assert.match(owner.message, /307/);
+    await f.api.sendDueQaTexts(due);
+    await f.api.sendDueQaTexts(due);
+    const steps = ["/phone-numbers", "/opt-outs", "/messages"];
+    assert.deepEqual(visits, steps.slice(0, steps.indexOf(target) + 1).map(path => "https://api.quo.com" + path));
+    assert.equal(f.status(), target === "/phone-numbers" ? "pending" : "review");
+    assert.equal(f.sent.length, 0);
+  });
+}
