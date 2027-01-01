@@ -92,10 +92,21 @@ test("a returning email saves the new answers and sends another confirmation", a
   assert.equal(latest.newsletter_consent_text, intake.qaNewsletterConsentText);
 });
 
-test("SMS consent is stored only with a phone number, using the exact consent text", async () => {
+test("only fresh, session-specific consent queues one text for the original phone", async t => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2027-01-01T14:00:00Z") });
   const f = await fixture();
   await f.save({ ...base(), phone: "(812) 555-0123", smsConsent: true });
-  const row = f.sqlite.prepare("SELECT sms_consent, sms_consent_text, sms_consent_at FROM qa_intake_details").get() as Record<string, unknown>;
+  assert.equal(f.sqlite.prepare("SELECT sms_consent FROM qa_intake_details").get()!.sms_consent, 0);
+  assert.equal(f.sqlite.prepare("SELECT count(*) n FROM qa_sms_reminders").get()!.n, 0);
+  const opted = { ...base(), phone: "(812) 555-0123", smsConsent: true, smsSessionDate: "2027-01-14" };
+  await f.save(opted);
+  await f.save({ ...opted, submissionId: uuid() });
+  await f.save({ ...base(), phone: "(812) 555-0199" });
+  const jobs = f.sqlite.prepare("SELECT * FROM qa_sms_reminders").all();
+  assert.equal(jobs.length, 1);
+  assert.equal(jobs[0].phone, "+18125550123");
+  assert.equal(jobs[0].due_at, "2027-01-14T23:00:00.000Z");
+  const row = f.sqlite.prepare("SELECT sms_consent, sms_consent_text, sms_consent_at FROM qa_intake_details WHERE submission_id=?").get(opted.submissionId) as Record<string, unknown>;
   assert.equal(row.sms_consent, 1);
   assert.equal(row.sms_consent_text, intake.qaSmsConsentText);
   assert.ok(row.sms_consent_at);
