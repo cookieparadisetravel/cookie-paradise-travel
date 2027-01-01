@@ -22,7 +22,7 @@ async function getSender(): Promise<Sender | null> {
       env.INQUIRY_REMINDERS_ENABLED !== "true" || !env.DB) return null;
   if (cached && cached.until > Date.now()) return cached.id ? { key, id: cached.id } : null;
   try {
-    const res = await fetch(endpoint + "/phone-numbers", {
+    const res = await fetch(endpoint + "/phone-numbers?include=restrictions", {
       headers: headers(key), signal: AbortSignal.timeout(4000), redirect: "error",
     });
     const body = res.ok ? await res.json() as { data: Line[] } : undefined;

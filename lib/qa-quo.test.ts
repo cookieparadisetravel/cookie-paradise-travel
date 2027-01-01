@@ -7,7 +7,7 @@ import * as sessions from "./qa-sessions.ts";
 const recipient = "+18125550123";
 const date = sessions.qaSessions[0];
 const due = intake.reminderDueAt(date);
-type Scenario = "ready" | "wrong-line" | "restricted" | "unknown" | "stopped" | "timeout" | "rejected";
+type Scenario = "ready" | "wrong-line" | "missing-permission" | "restricted" | "unknown" | "stopped" | "timeout" | "rejected";
 async function fixture(t: TestContext, scenario: Scenario = "ready") {
   const { sqlite, db } = databaseFixture();
   const env = { DB: db, SQUARE_ENV: "production", INQUIRY_REMINDERS_ENABLED: "true", QA_QUO_SMS_ENABLED: "true", QUO_API_KEY: "fixture" };
@@ -22,7 +22,9 @@ async function fixture(t: TestContext, scenario: Scenario = "ready") {
     calls.push(url.pathname);
     if (url.pathname === "/phone-numbers") return Response.json({ data: [{
       id: "PNfixture", phoneNumber: scenario === "wrong-line" ? "+18125550199" : "+18129004334",
-      restrictions: { messaging: { US: scenario === "restricted" ? "blocked" : "unrestricted" } },
+      // Quo omits restrictions unless the request explicitly includes them.
+      restrictions: url.searchParams.get("include") !== "restrictions" || scenario === "missing-permission"
+        ? undefined : { messaging: { US: scenario === "restricted" ? "blocked" : "unrestricted" } },
     }] });
     if (url.pathname === "/opt-outs") {
       assert.equal(url.searchParams.get("phoneNumber"), recipient);
@@ -63,7 +65,7 @@ test("no provider requests or signup option when either switch or the key is mis
   assert.deepEqual(f.calls, []);
 });
 
-for (const mode of ["wrong-line", "restricted"] as const) {
+for (const mode of ["wrong-line", "missing-permission", "restricted"] as const) {
   test("no SMS offer for " + mode, async t => {
     const f = await fixture(t, mode);
     assert.equal(await f.api.qaTextingReady(), false);
