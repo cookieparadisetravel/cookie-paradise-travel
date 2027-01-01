@@ -27,8 +27,9 @@ async function fixture(t: TestContext, scenario: Scenario = "ready") {
         ? undefined : { messaging: { US: scenario === "restricted" ? "blocked" : "unrestricted" } },
     }] });
     if (url.pathname === "/opt-outs") {
-      assert.equal(url.searchParams.get("phoneNumber"), recipient);
-      return Response.json({ data: scenario === "unknown" ? [] : [{ phoneNumber: recipient, optedOut: scenario === "stopped" }] });
+      const requested = url.searchParams.get("phoneNumber");
+      assert.ok(requested?.startsWith("+181255501") && requested.length === 12);
+      return Response.json({ data: scenario === "unknown" ? [] : [{ phoneNumber: requested, optedOut: scenario === "stopped" }] });
     }
     assert.equal(url.pathname, "/messages");
     assert.equal(init.method, "POST");
@@ -107,4 +108,23 @@ test("never send after withdrawal, on old consent, or once the session starts", 
   await f.api.sendDueQaTexts(sessions.sessionStart(date));
   assert.deepEqual(f.calls, ["/phone-numbers"]);
   assert.equal(f.status(), "skipped");
+});
+
+test("the same hourly run processes more than 25 requests without duplicates", async t => {
+  const f = await fixture(t);
+  const submit = f.sqlite.prepare(`INSERT INTO trip_guide_submissions(id,lead_id,source,form_id,created_at)
+    VALUES (?,'sample','website','qa_intake',?)`);
+  const details = f.sqlite.prepare(`INSERT INTO qa_intake_details(submission_id,trip,session_date,session_meet_url,sms_consent,sms_consent_text,sms_consent_at)
+    VALUES (?,?,?,?,1,?,?)`);
+  const queue = f.sqlite.prepare("INSERT INTO qa_sms_reminders(submission_id,phone,session_date,due_at) VALUES (?,?,?,?)");
+  for (let i = 30; i < 55; i++) {
+    const id = "signup-" + i;
+    submit.run(id, due.toISOString());
+    details.run(id, date.trip, date.date, date.meetUrl, intake.qaSmsConsentText, due.toISOString());
+    queue.run(id, "+181255501" + i, date.date, due.toISOString());
+  }
+  assert.equal((await f.api.sendDueQaTexts(due)).accepted, 26);
+  assert.equal((await f.api.sendDueQaTexts(due)).accepted, 0);
+  assert.equal(new Set(f.sent.map(item => item.to[0])).size, 26);
+  assert.equal(f.sent.length, 26);
 });

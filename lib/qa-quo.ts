@@ -58,46 +58,58 @@ export async function sendDueQaTexts(now = new Date()) {
   if (!line) return result;
   await ensureQaIntakeStorage();
   const db = env.DB!;
-  // No backfill. Only a new, explicit Q&A text request creates a job.
-  const { results } = await db.prepare(`SELECT j.submission_id,j.phone,j.session_date,d.trip,d.session_meet_url
-    FROM qa_sms_reminders j JOIN qa_intake_details d ON d.submission_id=j.submission_id
-    WHERE j.status='pending' AND j.due_at<=? AND d.sms_consent=1 AND d.sms_consent_at IS NOT NULL
-      AND d.sms_consent_text=? AND d.session_date=j.session_date
-    ORDER BY j.due_at LIMIT 25`).bind(now.toISOString(), qaSmsConsentText).all<Job>();
-  for (const job of results) {
-    const session = qaSessions.find(s => s.date === job.session_date && s.meetUrl === job.session_meet_url &&
-      (job.trip === s.trip || job.trip === "undecided"));
-    const finish = async (status: string, id: string | null = null) => {
-      await db.prepare("UPDATE qa_sms_reminders SET status=?,message_id=? WHERE submission_id=? AND status='sending'")
-        .bind(status, id, job.submission_id).run();
-    };
-    // A timeout after sending can mean the provider accepted the message. Never replay a claim.
-    const claim = await db.prepare(`UPDATE qa_sms_reminders SET status='sending',claimed_at=?
-      WHERE submission_id=? AND status='pending' AND EXISTS (
-        SELECT 1 FROM qa_intake_details WHERE submission_id=? AND sms_consent=1 AND sms_consent_text=?)
-      RETURNING submission_id`).bind(now.toISOString(), job.submission_id, job.submission_id, qaSmsConsentText).first();
-    if (!claim) continue;
-    try {
-      if (!session || now < reminderDueAt(session) || now >= sessionStart(session) ||
-          !/^\+1[2-9]\d{2}[2-9]\d{6}$/.test(job.phone) || job.phone === sender ||
-          await optedOut(line.key, job.phone)) {
-        await finish("skipped");
-        result.skipped++;
-        continue;
+  // Each recipient needs a preference lookup and possibly a message. Keep the
+  // sequential requests below Quo's per-key rate without retrying uncertain sends.
+  let checked = false;
+  const checkPreference = async (phone: string) => {
+    if (checked) await new Promise<void>(resolve => setTimeout(resolve, 300));
+    checked = true;
+    return optedOut(line.key, phone);
+  };
+  // The next hourly tick is already at session start. Drain due batches here.
+  while (true) {
+    // No backfill. Only a new, explicit Q&A text request creates a job.
+    const { results } = await db.prepare(`SELECT j.submission_id,j.phone,j.session_date,d.trip,d.session_meet_url
+      FROM qa_sms_reminders j JOIN qa_intake_details d ON d.submission_id=j.submission_id
+      WHERE j.status='pending' AND j.due_at<=? AND d.sms_consent=1 AND d.sms_consent_at IS NOT NULL
+        AND d.sms_consent_text=? AND d.session_date=j.session_date
+      ORDER BY j.due_at LIMIT 25`).bind(now.toISOString(), qaSmsConsentText).all<Job>();
+    for (const job of results) {
+      const session = qaSessions.find(s => s.date === job.session_date && s.meetUrl === job.session_meet_url &&
+        (job.trip === s.trip || job.trip === "undecided"));
+      const finish = async (status: string, id: string | null = null) => {
+        await db.prepare("UPDATE qa_sms_reminders SET status=?,message_id=? WHERE submission_id=? AND status='sending'")
+          .bind(status, id, job.submission_id).run();
+      };
+      // A timeout after sending can mean the provider accepted the message. Never replay a claim.
+      const claim = await db.prepare(`UPDATE qa_sms_reminders SET status='sending',claimed_at=?
+        WHERE submission_id=? AND status='pending' AND EXISTS (
+          SELECT 1 FROM qa_intake_details WHERE submission_id=? AND sms_consent=1 AND sms_consent_text=?)
+        RETURNING submission_id`).bind(now.toISOString(), job.submission_id, job.submission_id, qaSmsConsentText).first();
+      if (!claim) continue;
+      try {
+        if (!session || now < reminderDueAt(session) || now >= sessionStart(session) ||
+            !/^\+1[2-9]\d{2}[2-9]\d{6}$/.test(job.phone) || job.phone === sender ||
+            await checkPreference(job.phone)) {
+          await finish("skipped");
+          result.skipped++;
+          continue;
+        }
+        const content = `Cookie Paradise Travel: ${qaTrips[session.trip].shortTitle} Q&A today at ${session.startHour - 12} PM ET. Join ${session.meetUrl} Reply STOP to opt out.`;
+        const res = await fetch(endpoint + "/messages", {
+          method: "POST", headers: headers(line.key), redirect: "error", signal: AbortSignal.timeout(8000),
+          body: JSON.stringify({ from: line.id, to: [job.phone], content }),
+        });
+        const message = res.status === 202 ? await res.json() as { data?: { id?: string; status?: string } } : undefined;
+        if (!message?.data?.id || message.data.status === "failed") throw new Error("Text not accepted");
+        await finish("accepted", message.data.id);
+        result.accepted++;
+      } catch {
+        await finish("review");
+        result.failed++;
       }
-      const content = `Cookie Paradise Travel: ${qaTrips[session.trip].shortTitle} Q&A today at ${session.startHour - 12} PM ET. Join ${session.meetUrl} Reply STOP to opt out.`;
-      const res = await fetch(endpoint + "/messages", {
-        method: "POST", headers: headers(line.key), redirect: "error", signal: AbortSignal.timeout(8000),
-        body: JSON.stringify({ from: line.id, to: [job.phone], content }),
-      });
-      const message = res.status === 202 ? await res.json() as { data?: { id?: string; status?: string } } : undefined;
-      if (!message?.data?.id || message.data.status === "failed") throw new Error("Text not accepted");
-      await finish("accepted", message.data.id);
-      result.accepted++;
-    } catch {
-      await finish("review");
-      result.failed++;
     }
+    if (results.length < 25) break;
   }
   return result;
 }
