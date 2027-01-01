@@ -8,19 +8,27 @@ import { consultationBookingUrl } from "./consultation";
 import { sendTripGuideEmailMessage } from "./mailersend-transactional";
 
 type Candidate = { id: string; email: string; first_name: string; stop_token: string; reminder_day: 3 | 7; cycle_id: string | null };
+// Scope the clock, follow-up mode and latest consent to real guide requests.
+// Ignore old Q&A rows too, even when they were saved as automatic.
 const candidatesSql = `WITH latest AS (
-  SELECT l.*, h.cycle_id, coalesce(h.created_at,l.created_at) AS cycle_at,
+  SELECT l.*, h.cycle_id, coalesce(h.created_at,
+      CASE WHEN original.form_id='qa_intake' THEN guide.created_at ELSE l.created_at END) AS cycle_at,
     coalesce(json_extract(h.details_json,'$.firstName'),l.first_name) AS current_name,
     coalesce(json_extract(h.details_json,'$.timing'),l.travel_timing) AS current_timing,
     coalesce(p.followup_mode,CASE WHEN coalesce(json_extract(h.details_json,'$.source'),l.source)='meta' THEN 'manual' ELSE 'automatic' END) AS followup_mode,
     coalesce((SELECT pref.contact_consent FROM trip_guide_submissions s
       JOIN trip_guide_submission_preferences pref ON pref.submission_id=s.id
-      WHERE s.lead_id=l.id ORDER BY julianday(s.created_at) DESC,s.rowid DESC LIMIT 1),1) AS current_contact_consent
+      WHERE s.lead_id=l.id AND s.form_id!='qa_intake' ORDER BY julianday(s.created_at) DESC,s.rowid DESC LIMIT 1),1) AS current_contact_consent
   FROM trip_guide_leads l LEFT JOIN inquiry_followup_history h ON h.id=(
     SELECT id FROM inquiry_followup_history WHERE guide_lead_id=l.id AND event='reopened'
     ORDER BY julianday(created_at) DESC,rowid DESC LIMIT 1)
-  LEFT JOIN trip_guide_submission_preferences p ON p.submission_id=coalesce(h.cycle_id,
-    (SELECT id FROM trip_guide_submissions WHERE lead_id=l.id ORDER BY julianday(created_at),rowid LIMIT 1))
+  LEFT JOIN trip_guide_submissions original ON original.id=(
+    SELECT id FROM trip_guide_submissions WHERE lead_id=l.id ORDER BY julianday(created_at),rowid LIMIT 1)
+  LEFT JOIN trip_guide_submissions guide ON guide.id=coalesce(h.cycle_id,
+    (SELECT id FROM trip_guide_submissions WHERE lead_id=l.id AND form_id!='qa_intake'
+      ORDER BY julianday(created_at),rowid LIMIT 1))
+  LEFT JOIN trip_guide_submission_preferences p ON p.submission_id=guide.id
+  WHERE original.id IS NULL OR guide.form_id!='qa_intake'
 ), eligible AS (SELECT l.*, CASE WHEN julianday(?) - julianday(l.cycle_at) >= 7 THEN 7 ELSE 3 END AS reminder_day
   FROM latest l WHERE julianday(?) - julianday(l.cycle_at) >= 3
   AND l.status IN ('new','contacted','considering') AND l.current_timing!='future' AND l.consultation_booked_at IS NULL

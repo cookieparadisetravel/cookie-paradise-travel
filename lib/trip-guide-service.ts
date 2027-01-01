@@ -67,17 +67,23 @@ export async function saveTripGuideLead(input: TripGuideInput) {
   if (submission?.email !== email) throw new Error("Submission identifier is already in use.");
   id = submission.id;
   stopToken = submission.stop_token;
-  // An owner-entered contact has not requested a guide yet. A later real form
+  // Owner-entered and Q&A-only contacts have not requested a guide yet. A real form
   // submission may fulfill that request once, retaining the existing sales notes.
-  let activatedManual = false;
+  let activatedContact = false;
   if (!created && batch[1].results?.length) {
     const activated = await db.prepare(`UPDATE trip_guide_leads SET first_name=?,phone=?,city=?,travel_timing=?,source=?,
       contact_consented_at=?,guide_email_status=?,owner_notification_status=?
-      WHERE id=? AND source IN ('manual','manual_facebook') AND guide_email_status='not_requested'
+      WHERE id=? AND (
+        (source IN ('manual','manual_facebook') AND guide_email_status='not_requested')
+        OR (source='website' AND EXISTS (
+          SELECT 1 FROM trip_guide_submissions WHERE lead_id=trip_guide_leads.id AND form_id='qa_intake')
+          AND NOT EXISTS (SELECT 1 FROM trip_guide_submissions
+            WHERE lead_id=trip_guide_leads.id AND id!=? AND form_id!='qa_intake'))
+      )
       AND status NOT IN ('closed','reserved') RETURNING id`)
       .bind(input.firstName,input.phone,input.city,input.timing,input.source,contactConsent ? submittedAt : "",
-        followupMode === "manual" ? "manual_follow_up" : "pending",followupMode === "manual" ? "not_requested" : "pending",id).first();
-    activatedManual = Boolean(activated);
+        followupMode === "manual" ? "manual_follow_up" : "pending",followupMode === "manual" ? "not_requested" : "pending",id,input.submissionId).first();
+    activatedContact = Boolean(activated);
   }
   let reopened = false;
   if (!created && batch[1].results?.length) {
@@ -108,7 +114,7 @@ export async function saveTripGuideLead(input: TripGuideInput) {
       await db.prepare("UPDATE trip_guide_leads SET mailerlite_status=? WHERE email=?").bind(status,email).run();
     }
   }
-  if (!created && !reopened && !activatedManual) {
+  if (!created && !reopened && !activatedContact) {
     // A returning website email used to stop here. Save the new answers and confirm again.
     if (input.source === "website" && batch[1].results?.length) {
       await db.prepare(`UPDATE trip_guide_leads SET first_name=?,phone=?,city=?,travel_timing=?,contact_consented_at=? WHERE id=?`)
