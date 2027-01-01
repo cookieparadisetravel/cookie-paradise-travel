@@ -245,7 +245,7 @@ export function QaIntakeForm({
       <section id={id} className={`${styles.shell} ${sectioned ? styles.sectioned : ""}`} aria-labelledby={`${id}-title`}>
         <div className={styles.layout}>
           <aside className={styles.side}>
-            <h2 id={`${id}-title`} className={styles.heading}><em>Tell Trung about</em> Your trip</h2>
+            <h2 id={`${id}-title`} className={styles.heading}><em>Tell Trung</em> YOUR IDEAS</h2>
             <div className={styles.personal}>
               <div className={styles.portrait}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
