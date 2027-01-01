@@ -108,3 +108,50 @@ test("never send after withdrawal, on old consent, or once the session starts", 
   assert.deepEqual(f.calls, ["/phone-numbers"]);
   assert.equal(f.status(), "skipped");
 });
+
+test("the owner can distinguish missing configuration and a disabled switch without a provider call", async t => {
+  const f = await fixture(t);
+  f.env.QUO_API_KEY = "";
+  assert.match((await f.api.qaSmsOwnerStatus()).message, /QUO_API_KEY/);
+  f.env.QUO_API_KEY = "fixture";
+  f.env.QA_QUO_SMS_ENABLED = "false";
+  assert.match((await f.api.qaSmsOwnerStatus()).message, /QA_QUO_SMS_ENABLED/);
+  assert.equal(await f.api.qaTextingReady(), false);
+  assert.deepEqual(f.calls, []);
+});
+
+test("owner status checks only the business line and never exposes the key or provider body", async t => {
+  const f = await fixture(t);
+  f.env.QA_QUO_SMS_ENABLED = "true\n";
+  const privateValue = "synthetic-private-key";
+  f.env.QUO_API_KEY = privateValue;
+  const statuses = [401,403,429,503,200];
+  t.mock.method(globalThis, "fetch", async (input: string, init: RequestInit) => {
+    const url = new URL(input);
+    assert.equal(url.origin + url.pathname, "https://api.quo.com/phone-numbers");
+    assert.equal(url.searchParams.get("phoneNumber"), "+18129004334");
+    assert.equal(url.searchParams.get("include"), "restrictions");
+    assert.equal(init.method ?? "GET", "GET");
+    const status = statuses.shift();
+    return Response.json({ error: privateValue }, { status });
+  });
+  for (const expected of [/401/, /403/, /429/, /503/, /unexpected/]) {
+    const result = await f.api.qaSmsOwnerStatus();
+    assert.equal(result.ready, false);
+    assert.match(result.message, expected);
+    assert.ok(!JSON.stringify(result).includes(privateValue));
+    assert.equal(await f.api.qaTextingReady(), false);
+  }
+  assert.deepEqual(statuses, []);
+  assert.equal(f.sent.length, 0);
+});
+
+test("owner status verifies a permitted line without sending a message or exposing credentials", async t => {
+  const f = await fixture(t);
+  const result = await f.api.qaSmsOwnerStatus();
+  assert.equal(result.ready, true);
+  assert.ok(!JSON.stringify(result).includes("fixture"));
+  assert.equal(await f.api.qaTextingReady(), true);
+  assert.deepEqual(f.calls, ["/phone-numbers"]);
+  assert.equal(f.sent.length, 0);
+});
