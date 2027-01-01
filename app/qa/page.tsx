@@ -1,6 +1,7 @@
 import { photographs } from "../components/journey-photo";
 import { FooterPhone } from "@/app/components/footer-phone";
 import { BrandLogo } from "../components/brand-logo";
+import { QaPhotoBite } from "../components/qa-photo-bite";
 import { QaSchedule } from "../components/qa-session-panel";
 import { QaIntakeFlow } from "../components/qa-intake-section";
 import { QaIntakeForm } from "../components/qa-intake-form";
@@ -49,10 +50,11 @@ export default function QaPage() {
           <figure>
             <div className={styles.frame}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="travel-bite" src="/travel/mekong-delta-sampan-1280.webp"
+              <img src="/travel/mekong-delta-sampan-1280.webp"
                 srcSet="/travel/mekong-delta-sampan-640.webp 640w, /travel/mekong-delta-sampan-1280.webp 1280w, /travel/mekong-delta-sampan-1800.webp 1800w"
                 sizes="(max-width: 880px) 90vw, (max-width: 1400px) 54vw, 744px"
                 alt={photo.alt} width={photo.width} height={photo.height} fetchPriority="high" />
+              <QaPhotoBite />
             </div>
             <figcaption>Mekong Delta, Vietnam · <a href={photo.source} target="_blank" rel="noopener noreferrer">{photo.photographer} / Pexels</a></figcaption>
           </figure>
@@ -63,7 +65,7 @@ export default function QaPage() {
       </main>
       <footer className={styles.pageMain} style={{ paddingTop: 0 }}>
         <BrandLogo footer surface="light" homeHref="/" />
-        <p className={styles.note}>Cookie Paradise Travel Company · Columbus, Indiana</p>
+        <p className={styles.note}>Columbus, Indiana</p>
         <FooterPhone />
         <p className={styles.note}><a href="mailto:trung@cookieparadise.co">trung@cookieparadise.co</a></p>
       </footer>

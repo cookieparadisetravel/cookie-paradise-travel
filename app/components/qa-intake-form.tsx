@@ -3,7 +3,10 @@
 import { useContext, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { IntakePlacement } from "./qa-intake-section";
-import { loadTurnstileScript } from "./booking-dialog";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { QaVerification } from "./qa-verification";
+import { QaPhotoBite } from "./qa-photo-bite";
+import { useQaDraft, validContact } from "./use-qa-draft";
 import { attributionFromSearch } from "@/lib/trip-guide";
 import { isMeasuredLeadStatus, leadCustomData, metaLeadEventId } from "@/lib/meta-pixel";
 import { trackMetaLead } from "./meta-pixel";
@@ -11,6 +14,8 @@ import {
   departuresForTrip,
   firstNameFromFullName,
   itineraryPdfForTrip,
+  isValidOptionalPhone,
+  leadPhoneMessage,
   qaInterestOptions,
   qaNewsletterConsentText,
   qaPartyChoices,
@@ -35,6 +40,9 @@ export type QaIntakePrefill = {
   sessionDate?: string;
 };
 
+const steps = ["Contact details", "Itinerary", "Travel plans", "Interests", "Reminders"] as const;
+const lastStep = steps.length - 1;
+
 export function QaIntakeForm({
   id = "guide",
   defaultTrip = "undecided",
@@ -50,9 +58,14 @@ export function QaIntakeForm({
   const [seed, setSeed] = useState(sessionDate);
   // Keep inputs on the form owner when the display moves between slots.
   const [contact, setContact] = useState({ fullName: "", email: "", phone: "", question: "", smsConsent: false, newsletterConsent: false });
-  const widget = useRef<HTMLDivElement>(null);
-  const widgetId = useRef<string | null>(null);
-  const submissionId = useRef<string | null>(null);
+  const [step, setStep] = useState(0);
+  const [pickedTrip, setPickedTrip] = useState(false);
+  const [draftToken, setDraftToken] = useState("");
+  const [retry, setRetry] = useState(0);
+  const [starting, setStarting] = useState(false);
+  const trap = useRef<HTMLInputElement>(null);
+  const progress = useRef<HTMLDivElement>(null);
+  const focusNext = useRef(false);
   const leadTracked = useRef(false);
   const [token, setToken] = useState("");
   const [trip, setTrip] = useState<QaIntakeTrip>(defaultTrip);
@@ -61,18 +74,20 @@ export function QaIntakeForm({
   const [partySize, setPartySize] = useState<QaPartySize | "">("");
   const [status, setStatus] = useState<"idle" | "saving" | "success">("idle");
   const [error, setError] = useState("");
-  const [verificationError, setVerificationError] = useState("");
   const [thanks, setThanks] = useState<{ firstName: string; emailStatus: string; trip: QaIntakeTrip; timing: string; session?: QaSession } | null>(null);
 
   if (seed !== sessionDate) {
     setSeed(sessionDate);
     setToken("");
-    setVerificationError("");
+    setDraftToken("");
+    setError("");
     if (open && trip !== open.session.trip) {
       setTrip(open.session.trip);
       setTiming("not_sure");
     }
     if (status === "success" && open && thanks?.session?.date !== sessionDate) {
+      setStep(0);
+      setPickedTrip(false);
       setContact({ fullName: "", email: "", phone: "", question: "", smsConsent: false, newsletterConsent: false });
       setInterests([]);
       setPartySize("");
@@ -82,80 +97,105 @@ export function QaIntakeForm({
     }
   }
 
-  useEffect(() => {
-    if (status !== "idle") return;
-    let active = true;
-    void loadTurnstileScript().then(() => {
-      if (!active || !widget.current || !window.turnstile) return;
-      widgetId.current = window.turnstile.render(widget.current, {
-        sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || "0x4AAAAAAFFgsW7CiOEkimz7",
-        action: "qa_intake", theme: "light", size: window.matchMedia("(max-width: 400px)").matches ? "compact" : "flexible",
-        callback: value => { if (!active) return; setToken(value); setVerificationError(""); },
-        "expired-callback": () => { if (active) setToken(""); },
-        "error-callback": () => { if (!active) return; setToken(""); setVerificationError("Verification could not load. Please refresh and try again."); },
-      });
-    }).catch(() => { if (active) setVerificationError("Verification could not load. Please refresh and try again."); });
-    return () => { active = false; if (widgetId.current) window.turnstile?.remove(widgetId.current); widgetId.current = null; };
-  }, [status, sessionDate]);
-
   const departures = useMemo(() => departuresForTrip(trip), [trip]);
+  const draft = useQaDraft({
+    fullName: contact.fullName, email: contact.email, phone: contact.phone, question: contact.question,
+    trip: pickedTrip || open || defaultTrip !== "undecided" ? trip : "",
+    interests, timing: partySize || timing !== "not_sure" ? timing : "", partySize, sessionDate,
+  }, draftToken, trap, status === "idle");
+
+  useEffect(() => {
+    if (!focusNext.current || !progress.current) return;
+    focusNext.current = false;
+    progress.current.focus({ preventScroll: true });
+    progress.current.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [step, status]);
+
+  function move(next: number) {
+    setError("");
+    setToken("");
+    setDraftToken("");
+    focusNext.current = true;
+    setStep(next);
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (status !== "idle") return;
+    if (step === 0) {
+      if (!validContact(contact.fullName, contact.email)) { setError("Enter your name and a valid email address."); return; }
+      if (!isValidOptionalPhone(contact.phone)) { setError(leadPhoneMessage); return; }
+      if (starting) return;
+      if (!draft.started && !draftToken && !draft.failed) { setError("Please complete the human verification."); return; }
+      // Send the first snapshot immediately, even if the visitor moves on
+      // before the automatic save timer runs.
+      if (!draft.started && !draft.failed) {
+        setStarting(true);
+        const saved = await draft.flush();
+        setStarting(false);
+        if (!saved && !trap.current?.value) return;
+      } else {
+        void draft.flush();
+      }
+      move(1);
+      return;
+    }
+    if (step === 3) { void draft.flush(); move(lastStep); return; }
+    if (step !== lastStep) return;
     if (!token) { setError("Please complete the human verification."); return; }
-    if (!partySize) { setError("Please choose how many people are traveling, including you."); return; }
-    const data = new FormData(event.currentTarget);
-    const phone = String(data.get("phone") || "").trim();
-    const smsConsent = data.get("smsConsent") === "on";
+    if (!partySize) { move(2); return; }
+    const phone = contact.phone.trim();
+    const smsConsent = contact.smsConsent;
     if (smsConsent && !phone) { setError("Add a phone number if you want text reminders."); return; }
-    submissionId.current ??= crypto.randomUUID();
+    if (!isValidOptionalPhone(phone)) { setError(leadPhoneMessage); return; }
+    const submissionId = draft.submissionId();
     setStatus("saving"); setError("");
     try {
       const response = await fetch("/api/qa-intake", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          fullName: data.get("fullName"),
-          email: data.get("email"),
+          fullName: contact.fullName.trim(),
+          email: contact.email.trim(),
           phone,
           trip,
           interests,
           timing,
           partySize,
-          question: data.get("question") || "",
+          question: contact.question,
           smsConsent,
-          newsletterConsent: data.get("newsletterConsent") === "on",
+          newsletterConsent: contact.newsletterConsent,
           pagePath: window.location.pathname,
           sessionDate,
-          submissionId: submissionId.current,
+          submissionId,
           turnstileToken: token,
-          website: data.get("website") || "",
+          website: trap.current?.value || "",
           attribution: attributionFromSearch(window.location.search),
         }),
       });
       const result = await response.json() as { error?: string; emailStatus?: string; firstName?: string; trip?: QaIntakeTrip; sessionDate?: string };
       if (!response.ok) throw new Error(result.error || "We could not save your details. Please try again.");
-      const eventId = metaLeadEventId(submissionId.current);
+      const eventId = metaLeadEventId(submissionId);
       if (isMeasuredLeadStatus(response.status) && eventId && !leadTracked.current) {
         leadTracked.current = true;
         try { trackMetaLead(eventId, leadCustomData()); } catch { /* Confirmation does not depend on the pixel. */ }
       }
       const savedTrip = result.trip ?? trip;
       setThanks({
-        firstName: result.firstName || firstNameFromFullName(String(data.get("fullName") || "")),
+        firstName: result.firstName || firstNameFromFullName(contact.fullName),
         emailStatus: result.emailStatus ?? "",
         trip: savedTrip,
         timing,
         session: sessionForIntake(savedTrip, result.sessionDate || sessionDate),
       });
-      submissionId.current = null;
+      draft.clear();
+      focusNext.current = true;
       leadTracked.current = false;
       setStatus("success");
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "We could not save your details. Please try again.");
       setStatus("idle");
       setToken("");
-      if (widgetId.current) window.turnstile?.reset(widgetId.current);
     }
   }
 
@@ -188,6 +228,7 @@ export function QaIntakeForm({
               <div className={styles.portrait}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/trung-le.webp" alt="Trung Le, your trip planner" width={960} height={1280} loading="lazy" />
+                <QaPhotoBite />
               </div>
               <div>
                 <p className={styles.kicker}>Trung Le &nbsp;|&nbsp; Trip planner</p>
@@ -204,7 +245,7 @@ export function QaIntakeForm({
   if (status === "success" && thanks) {
     const pdf = itineraryPdfForTrip(thanks.trip, typeof window === "undefined" ? "" : window.location.pathname, thanks.timing);
     return display(
-      <div role="status" aria-live="polite">
+      <div role="status" aria-live="polite" ref={progress} tabIndex={-1} className={styles.stepTop}>
         <div className={styles.thanks}>
           <h2 className={styles.title}>Thanks, {thanks.firstName}. Trung has your details.</h2>
           <p className={styles.lead}>
@@ -231,106 +272,143 @@ export function QaIntakeForm({
 
   return display(
     <form className={styles.form} onSubmit={event => { void submit(event); }}>
-      {!open && <div className={styles.prompt}>
-        <p className={styles.kicker}>Optional Q&amp;A details</p>
-        <h3 className={styles.title}>Want a reminder and a chance to send Trung your question?</h3>
-      </div>}
-      <fieldset className={styles.group}>
-        <legend>Which trip?</legend>
-        {qaTripChoices.map(choice => (
-          <label key={choice.id} className={styles.choice}>
-            <input type="radio" name="trip" value={choice.id} checked={trip === choice.id}
-              onChange={() => { setTrip(choice.id); setTiming("not_sure"); }} />
-            <span>{choice.label}</span>
-          </label>
-        ))}
-      </fieldset>
-      <fieldset className={styles.group}>
-        <legend>What interests you most?</legend>
-        <p className={styles.help}>Choose as many as you like.</p>
-        <div className={styles.interests}>
-          {qaInterestOptions.map(option => (
-            <label key={option} className={styles.choice}>
-              <input type="checkbox" name="interests" value={option} checked={interests.includes(option)}
-                onChange={() => setInterests(current => current.includes(option)
-                  ? current.filter(item => item !== option) : [...current, option])} />
-              <span>{option}</span>
-            </label>
-          ))}
+      <div className={styles.stepTop} ref={progress} tabIndex={-1}>
+        <div className={styles.stepLine} aria-live="polite" aria-atomic="true">
+          <span className={styles.kicker}>Step {step + 1} of {steps.length}</span>
+          <span>{steps[step]}</span>
         </div>
-      </fieldset>
-      <fieldset className={styles.group}>
-        <legend>When would you like to travel?</legend>
-        <label className={styles.choice}>
-          <input type="radio" name="timing" value="not_sure" checked={timing === "not_sure"} onChange={() => setTiming("not_sure")} />
-          <span>Flexible / still deciding</span>
+        <progress aria-label="Trip inquiry progress" value={step + 1} max={steps.length} />
+      </div>
+      <div hidden aria-hidden="true"><label>Website<input ref={trap} name="website" tabIndex={-1} autoComplete="off" /></label></div>
+
+      {step === 0 && <>
+        {!open && <h3 className={styles.title}>Where can I reach you?</h3>}
+        <p className={styles.notice}>
+          Once you enter your name and email, we save your answers as you go.
+          I may email you about your trip even if you don’t finish.{" "}
+          <a href="/privacy#qa" target="_blank" rel="noopener noreferrer">Privacy policy</a>
+        </p>
+        <label className={styles.field}>Full name
+          <input name="fullName" readOnly={starting} autoComplete="name" required maxLength={121} value={contact.fullName}
+            onChange={e => setContact({ ...contact, fullName: e.target.value })} />
         </label>
-        {departures.length > 0 && <div className={styles.years}>
-          {Array.from(new Set(departures.map(item => item.value.slice(0, 4)))).map(year => (
-            <div key={year} role="group" aria-label={`${year} departures`}>
-              <h4>{year}</h4>
-              {departures.filter(item => item.value.startsWith(year)).map(item => (
-                <label key={item.value} className={styles.choice}>
-                  <input type="radio" name="timing" value={item.value} checked={timing === item.value}
-                    aria-label={item.label} onChange={() => setTiming(item.value)} />
-                  <span>{item.label.replace(`, ${year}`, "")}</span>
-                </label>
-              ))}
-            </div>
-          ))}
-        </div>}
-      </fieldset>
-      <fieldset className={styles.group}>
-        <legend>How many people, including you?</legend>
-        <div className={styles.party}>
-          {qaPartyChoices.map(choice => (
-            <label key={choice.id}>
-              <input type="radio" name="partySize" value={choice.id} required checked={partySize === choice.id}
-                onChange={() => setPartySize(choice.id)} />
-              <span>{choice.label}</span>
-            </label>
+        <label className={styles.field}>Email
+          <input name="email" readOnly={starting} type="email" autoComplete="email" required maxLength={180} value={contact.email}
+            onChange={e => setContact({ ...contact, email: e.target.value })} />
+        </label>
+        <label className={styles.field}>
+          <span>Phone <span className={styles.optional}>(optional)</span></span>
+          <input name="phone" readOnly={starting} type="tel" autoComplete="tel" inputMode="tel" maxLength={40} value={contact.phone}
+            onChange={e => setContact({ ...contact, phone: e.target.value })} />
+        </label>
+        {draft.started
+          ? <p role="status" className={styles.saved}>Your answers save automatically.</p>
+          : <QaVerification key={`draft-${retry}`} action="qa_draft" onToken={setDraftToken} />}
+      </>}
+
+      {step === 1 && <fieldset className={styles.group}>
+        <legend>Which trip?</legend>
+        <div className={styles.trips}>
+          {qaTripChoices.map(choice => (
+            <button key={choice.id} type="button" name="trip" value={choice.id}
+              aria-pressed={trip === choice.id && (trip !== "undecided" || pickedTrip)}
+              onClick={() => {
+                if (choice.id !== trip) setTiming("not_sure");
+                setTrip(choice.id);
+                setPickedTrip(true);
+                move(2);
+              }}>
+              {choice.label} <ArrowRight aria-hidden="true" size={20} />
+            </button>
           ))}
         </div>
-      </fieldset>
-      <h3 className={styles.title}>Your contact details</h3>
-      <label className={styles.field}>Full name
-        <input name="fullName" autoComplete="name" required maxLength={121} value={contact.fullName}
-          onChange={e => setContact({ ...contact, fullName: e.target.value })} />
-      </label>
-      <label className={styles.field}>Email
-        <input name="email" type="email" autoComplete="email" required maxLength={180} value={contact.email}
-          onChange={e => setContact({ ...contact, email: e.target.value })} />
-        <span className={styles.help}>For trip details and your Q&amp;A reminder</span>
-      </label>
-      <label className={styles.field}>
-        <span>Phone <span className={styles.optional}>(optional)</span></span>
-        <input name="phone" type="tel" autoComplete="tel" inputMode="tel" maxLength={40} value={contact.phone}
-          onChange={e => setContact({ ...contact, phone: e.target.value })} />
-        <span className={styles.help}>Optional, if you’d like Trung to text you</span>
-      </label>
-      <label className={styles.field}>
-        <span>Question for Trung <span className={styles.optional}>(optional)</span></span>
-        <textarea name="question" maxLength={1000} rows={4} value={contact.question}
-          onChange={e => setContact({ ...contact, question: e.target.value })} />
-      </label>
-      <div className="hidden" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
-      <label className={styles.check}>
-        <input type="checkbox" name="smsConsent" checked={contact.smsConsent}
-          onChange={e => setContact({ ...contact, smsConsent: e.target.checked })} />
-        <span>{qaSmsConsentText}</span>
-      </label>
-      <label className={styles.check}>
-        <input type="checkbox" name="newsletterConsent" checked={contact.newsletterConsent}
-          onChange={e => setContact({ ...contact, newsletterConsent: e.target.checked })} />
-        <span>{qaNewsletterConsentText}</span>
-      </label>
-      <div ref={widget} className={styles.turnstile} />
-      {(error || verificationError) && <p role="alert" className={styles.error}>{error || verificationError}</p>}
-      <button className={styles.primary} disabled={status === "saving" || !token}>
-        {status === "saving" ? "Saving your details..." : "Send my details"}
-      </button>
-      <p className={styles.help}>Trung reads every one himself.</p>
+      </fieldset>}
+
+      {step === 2 && <>
+        {departures.length > 0 && <label className={styles.field}>
+          <span className={styles.title}>When would you like to travel?</span>
+          <select name="timing" value={timing} onChange={e => setTiming(e.target.value)}>
+            <option value="not_sure">Flexible / still deciding</option>
+            {Array.from(new Set(departures.map(item => item.value.slice(0, 4)))).map(year => (
+              <optgroup key={year} label={year}>
+                {departures.filter(item => item.value.startsWith(year)).map(item => (
+                  <option key={item.value} value={item.value}>{item.label.replace(/([A-Z][a-z]{2})[a-z]+/g, "$1")}</option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>}
+        <fieldset className={styles.group}>
+          <legend>How many people, including you?</legend>
+          <p className={styles.help}>Choose your group size to continue.</p>
+          <div className={styles.party}>
+            {qaPartyChoices.map(choice => (
+              <button type="button" key={choice.id} name="partySize" value={choice.id} aria-pressed={partySize === choice.id}
+                onClick={() => { setPartySize(choice.id); move(3); }}>{choice.label}</button>
+            ))}
+          </div>
+        </fieldset>
+      </>}
+
+      {step === 3 && <>
+        <fieldset className={styles.group}>
+          <legend>What interests you most?</legend>
+          <p className={styles.help}>Choose as many as you like.</p>
+          <div className={styles.interests}>
+            {qaInterestOptions.map(option => (
+              <label key={option} className={styles.choice}>
+                <input type="checkbox" name="interests" value={option} checked={interests.includes(option)}
+                  onChange={() => setInterests(current => current.includes(option)
+                    ? current.filter(item => item !== option) : [...current, option])} />
+                <span>{option}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <label className={styles.field}>
+          <span>Question for Trung <span className={styles.optional}>(optional)</span></span>
+          <textarea name="question" maxLength={1000} rows={3} value={contact.question}
+            onChange={e => setContact({ ...contact, question: e.target.value })} />
+        </label>
+      </>}
+
+      {step === lastStep && <>
+        <h3 className={styles.title}>Your Q&amp;A reminder</h3>
+        <p className={styles.notice}>I’ll send the session details to <strong>{contact.email}</strong>.</p>
+        <label className={styles.field}>
+          <span>Phone for text reminders <span className={styles.optional}>(optional)</span></span>
+          <input name="phone" readOnly={starting} type="tel" autoComplete="tel" inputMode="tel" maxLength={40} value={contact.phone}
+            disabled={status === "saving"} required={contact.smsConsent} onChange={e => setContact({ ...contact, phone: e.target.value })} />
+        </label>
+        <label className={styles.check}>
+          <input type="checkbox" name="smsConsent" checked={contact.smsConsent} disabled={status === "saving"}
+            onChange={e => setContact({ ...contact, smsConsent: e.target.checked })} />
+          <span>{qaSmsConsentText}</span>
+        </label>
+        <label className={styles.check}>
+          <input type="checkbox" name="newsletterConsent" checked={contact.newsletterConsent} disabled={status === "saving"}
+            onChange={e => setContact({ ...contact, newsletterConsent: e.target.checked })} />
+          <span>{qaNewsletterConsentText}</span>
+        </label>
+        {status === "idle" && <QaVerification key="final" action="qa_intake" onToken={setToken} />}
+      </>}
+
+      {error && !(error === "Please complete the human verification." && (draftToken || token || (step === 0 && draft.started))) && <p role="alert" className={styles.error}>{error}</p>}
+      {draft.failed && <p role="status" className={styles.help}>We couldn’t save your latest changes automatically. You can still finish the form.{" "}
+        {step === 0 && !draft.started && <button type="button" className={styles.calendar}
+          onClick={() => { setDraftToken(""); setRetry(n => n + 1); }}>Retry</button>}
+      </p>}
+      <div className={styles.controls}>
+        {step > 0 && <button type="button" className={styles.back} disabled={status === "saving"} onClick={() => move(step - 1)}>
+          <ArrowLeft size={18} aria-hidden="true" /> Back
+        </button>}
+        {(step === 0 || step === 3) && <button className={styles.primary} type="submit" disabled={starting}>
+          {starting ? "Saving…" : "Continue"} <ArrowRight size={19} aria-hidden="true" />
+        </button>}
+        {step === lastStep && <button className={styles.primary} disabled={status === "saving" || !token} type="submit">
+          {status === "saving" ? "Saving your details..." : "Send my details"}
+        </button>}
+      </div>
     </form>
   );
 }
-

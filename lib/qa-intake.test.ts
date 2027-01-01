@@ -165,3 +165,78 @@ test("confirmation and reminder copy stay specific and do not promise a sales ca
   assert.doesNotMatch(confirm.text, /no payment|booking is required|Privacy/i);
   assert.equal(calendar.tripPages.southern.path, "/southern-vietnam");
 });
+
+async function draftFixture() {
+  const f = await fixture();
+  const drafts = await loadModule<typeof import("./qa-drafts")>("lib/qa-drafts.ts", {
+    "cloudflare:workers": { env: f.runtime }, "zod": await import("zod"),
+    "./qa-intake": intake, "./qa-intake-storage": { ensureQaIntakeStorage: async () => {} },
+  });
+  const route = await loadModule<typeof import("../app/api/qa-intake/draft/route")>("app/api/qa-intake/draft/route.ts", {
+    "cloudflare:workers": { env: { ...f.runtime, TURNSTILE_SECRET_KEY: "test-only" } },
+    "@/lib/lead-request": await import("./lead-request.ts"), "@/lib/qa-drafts": drafts,
+  });
+  const data = { fullName: "Alex Lee", email: "Alex@Example.test", submissionId: uuid(), writeKey: uuid(), revision: 1 };
+  const post = async (body: unknown, origin = "https://example.test") => route.POST(new Request("https://example.test/api/qa-intake/draft", {
+    method: "POST", headers: { origin, "content-type": "application/json" }, body: JSON.stringify(body),
+  }));
+  return { ...f, ...drafts, data, post };
+}
+
+test("partial forms need a name, valid email and verified first write, with no marketing or confirmation", async t => {
+  const f = await draftFixture();
+  let checks = 0;
+  t.mock.method(globalThis, "fetch", async (_url: string, options: RequestInit) => {
+    checks++;
+    const token = (options.body as URLSearchParams).get("response");
+    return Response.json({ hostname: "example.test", action: token, success: true });
+  });
+  const body = { ...f.data, turnstileToken: "qa_draft" };
+  for (const values of [{ fullName: " " }, { email: "" }, { email: "a@" }, { newsletterConsent: true }, { smsConsent: true }]) {
+    assert.equal((await f.post({ ...body, ...values })).status, 400);
+  }
+  assert.equal((await f.post(body, "https://elsewhere.test")).status, 403);
+  assert.equal((await f.post({ ...body, website: "spam" })).status, 200);
+  assert.equal((await f.post(f.data)).status, 409);
+  assert.equal(checks, 0);
+  assert.equal((await f.post({ ...body, turnstileToken: "qa_intake" })).status, 403);
+  assert.equal((await f.listQaDrafts()).length, 0);
+  assert.equal((await f.post({ ...body, phone: "555" })).status, 200);
+  const row = (await f.listQaDrafts())[0];
+  assert.equal(row.full_name, "Alex Lee");
+  assert.equal(row.email, "alex@example.test");
+  assert.equal(row.phone, "");
+  assert.equal("key_hash" in row, false);
+  for (const table of ["trip_guide_leads", "trip_guide_submissions", "qa_intake_details"]) {
+    assert.equal(f.sqlite.prepare(`SELECT COUNT(*) n FROM ${table}`).get()?.n, 0);
+  }
+  assert.equal(f.emails.length + f.ownerEmails.length + f.subscriptions.length, 0);
+});
+
+test("draft updates belong to one form, reject stale writes and disappear on final submission", async () => {
+  const f = await draftFixture();
+  assert.equal(await f.saveQaDraft(f.qaDraftSchema.parse(f.data), true), true);
+  const update = { ...f.data, revision: 3, phone: "317-555-0123", trip: "southern", partySize: "2", interests: ["Nature and walking"] };
+  assert.equal((await f.post({ ...update, writeKey: uuid() })).status, 409);
+  assert.equal((await f.post(update)).status, 200);
+  assert.equal((await f.post({ ...f.data, revision: 2 })).status, 409);
+  const rows = await f.listQaDrafts();
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].phone, update.phone);
+  assert.equal(rows[0].interests, "Nature and walking");
+  await f.save({ ...base(), submissionId: f.data.submissionId });
+  assert.equal((await f.listQaDrafts()).length, 0);
+  assert.equal(await f.saveQaDraft(f.qaDraftSchema.parse({ ...update, revision: 4 }), true), false);
+  assert.equal(f.sqlite.prepare("SELECT COUNT(*) n FROM qa_intake_drafts").get()?.n, 0);
+  assert.equal(f.emails.filter(m => m.kind === "confirm").length, 1);
+});
+
+test("draft queue shows a single latest contact per email and expires old drafts", async () => {
+  const f = await draftFixture();
+  await f.saveQaDraft(f.qaDraftSchema.parse(f.data), true);
+  await f.saveQaDraft(f.qaDraftSchema.parse({ ...f.data, submissionId: uuid(), writeKey: uuid() }), true);
+  assert.equal((await f.listQaDrafts()).length, 1);
+  f.sqlite.exec("UPDATE qa_intake_drafts SET updated_at='2020-01-01T00:00:00.000Z'");
+  assert.equal((await f.listQaDrafts()).length, 0);
+  assert.equal(f.sqlite.prepare("SELECT COUNT(*) n FROM qa_intake_drafts").get()?.n, 0);
+});

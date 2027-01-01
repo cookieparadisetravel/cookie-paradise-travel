@@ -48,7 +48,7 @@
 }
 .menuLinks a { display: inline-flex; align-items: center; min-height: 44px; }
 .menuLinks a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .35em; }
-.page main, .page main :is(a, button, input, textarea) { scroll-margin-top: 6rem; }
+.page main, .page main :is(a, button, input, textarea, select) { scroll-margin-top: 6rem; }
 @media (max-width: 1190px) {
   .menuBar { width: 91%; }
 }
@@ -96,9 +96,8 @@
 }
 .intro figure { display: grid; grid-template-rows: 1fr auto; min-width: 0; }
 .frame { position: relative; container-type: size; min-height: clamp(21rem,28vw,25rem); overflow: hidden; }
+@container (aspect-ratio < 8/5) { .frame > svg { --corner: 35%; } }
 .frame img {
-  /* Measure the displayed frame, not the uncropped image. */
-  --bite-size: calc(55cqmin + var(--bite-bleed));
   position: absolute;
   inset: 0;
   width: 100%;
