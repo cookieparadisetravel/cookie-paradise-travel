@@ -10,6 +10,61 @@
 .skip { position: absolute; top: -10rem; left: 1rem; background: var(--paper); padding: 1rem; z-index: 60; }
 .skip:focus { top: 1rem; }
 .section a:focus-visible, .page a:focus-visible { outline: 3px solid var(--coffee); outline-offset: 4px; }
+
+/* The desktop header and the mobile menu share one sticky treatment on /qa. */
+.page > header {
+  --header-paper: var(--ink);
+  --header-ink: var(--paper);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--ink);
+  color: var(--paper);
+}
+.page > header :global(.company-logo) { fill: var(--paper); }
+.page > header :global(.brand-signature) :global(.brand-signature__tagline) {
+  color: var(--paper);
+  border-color: var(--stone);
+}
+.page > header :is(a, summary):focus-visible { outline: 3px solid var(--paper); outline-offset: 4px; }
+.menuBar {
+  --signature-width: clamp(15rem, 29vw, 21rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: min(88%, 77.5rem);
+  min-height: 5rem;
+  margin: auto;
+  padding-block: .75rem;
+}
+.menuLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .25rem clamp(1rem, 2.35vw, 2.25rem);
+  font: 600 1.0625rem/1.4 var(--travel-type);
+}
+.menuLinks a { display: inline-flex; align-items: center; min-height: 44px; }
+.menuLinks a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .35em; }
+.page main, .page main :is(a, button, input, textarea) { scroll-margin-top: 6rem; }
+@media (max-width: 1190px) {
+  .menuBar { width: 91%; }
+}
+@media (max-width: 880px) {
+  .menuBar { width: calc(100% - 2.5rem); }
+  .menuLinks { font-size: 1rem; }
+}
+@media (max-width: 759px) {
+  .page > header[data-travel-mobile-header] { padding-block: .625rem; min-height: 4.5rem; }
+  .page > header details[open] summary { color: var(--ink); background: var(--paper); }
+  .page > header details nav { max-height: calc(100dvh - 6rem); overscroll-behavior: contain; }
+}
+@media print {
+  .page > header { position: static; }
+}
+
 .kicker {
   display: block;
   color: var(--coffee);

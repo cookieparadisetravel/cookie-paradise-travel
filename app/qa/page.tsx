@@ -30,9 +30,9 @@ export default function QaPage() {
       <a className={styles.skip} href="#qa-main">Skip to content</a>
       <TravelMobileHeader action={<a href="#qa-dates">See dates</a>}>{navigationLinks}</TravelMobileHeader>
       <header className="travel-desktop-header">
-        <div className="site-header-bar mx-auto flex min-h-20 max-w-[96rem] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
-          <BrandLogo surface="light" tagline homeHref="/" />
-          <nav className="site-header-nav hidden items-center justify-end gap-x-4 text-sm font-semibold xl:flex" aria-label="Main navigation">
+        <div className={styles.menuBar}>
+          <BrandLogo surface="dark" tagline homeHref="/" />
+          <nav className={styles.menuLinks} aria-label="Main navigation">
             {navigationLinks}
           </nav>
         </div>
