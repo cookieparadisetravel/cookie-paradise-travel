@@ -65,6 +65,7 @@ type Props = {
   ownerEmail: string;
   squareMode: SquareMode;
   guideRequests?: GuideLeadRow[];
+  unfinishedQa?: React.ReactNode;
   salesProcesses?: SalesProcess[];
 };
 
@@ -113,7 +114,7 @@ const stateLabels: Record<string, string> = {
 
 const noGuideRequests: GuideLeadRow[] = [];
 const noSalesProcesses: SalesProcess[] = [];
-export function InquiryDashboardClient({ inquiries, bookingsOnly = false, initialSearch, acceptanceDate, initialDetailSection, initialInquiryId, ownerEmail, squareMode, guideRequests = noGuideRequests, salesProcesses = noSalesProcesses }: Props) {
+export function InquiryDashboardClient({ inquiries, bookingsOnly = false, initialSearch, acceptanceDate, initialDetailSection, initialInquiryId, ownerEmail, squareMode, unfinishedQa, guideRequests = noGuideRequests, salesProcesses = noSalesProcesses }: Props) {
   const router = useRouter();
   const listPath = bookingsOnly ? "/admin/bookings" : "/admin/inquiries";
   const [mainTab, setMainTab] = useState<MainTab>(bookingsOnly || initialSearch !== undefined ? "all" : "active");
@@ -307,6 +308,7 @@ export function InquiryDashboardClient({ inquiries, bookingsOnly = false, initia
         {!bookingsOnly && <div className="ws-inquiry-filters" aria-label="Attention filters">
           {([['new','New leads'],['missing_travelers','Missing traveler details'],['agreements','Agreements incomplete'],['invoice_issues','Invoice issues']] as const).map(([key,label])=><button type="button" className="ws-filter-pill" key={key} aria-pressed={attentionFilter===key} onClick={()=>selectAttention(key)}>{label} <span>{attentionCounts[key]}</span></button>)}
         </div>}
+        {!bookingsOnly && unfinishedQa}
         {!bookingsOnly && <details className="ws-guide-queue"><summary>Trip guide emails · {feed.filter(entry=>entry.guide && ['needs_guide','guide_review'].includes(guideEmailState(entry.guide).bucket)).length} to review</summary><p className="ws-muted" style={{marginTop:10}}>Review requested guides and record emails sent outside the dashboard.</p><div className="ws-inquiry-filters">{([['needs_guide','Needs guide'],['guide_sent','Sent'],['guide_review','Check status'],['guide_inactive','No email action']] as const).map(([key,label])=><button type="button" className="ws-filter-pill" key={key} aria-pressed={attentionFilter===key} onClick={()=>selectAttention(key)}>{label} <span>{feed.filter(entry=>entry.guide && guideEmailState(entry.guide).bucket===key).length}</span></button>)}</div></details>}
         {!bookingsOnly && <details className="ws-reports"><summary>Sales overview & source conversions</summary><SalesOverview processes={salesProcesses}/></details>}
 

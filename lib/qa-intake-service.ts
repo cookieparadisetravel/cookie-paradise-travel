@@ -82,19 +82,23 @@ export async function saveQaIntake(input: QaIntakeInput) {
 
   const due = session ? reminderDueAt(session) : null;
   const reminderStatus = !session || sessionEnd(session) <= now ? "skipped" : "pending";
-  await db.prepare(`INSERT INTO qa_intake_details (
-      submission_id,page_path,trip,session_date,session_meet_url,interests,timing,party_size,question,
-      sms_consent,sms_consent_text,sms_consent_at,newsletter_consent,newsletter_consent_text,newsletter_consent_at,
-      reminder_due_at,reminder_status,confirmation_email_status
-    ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-    ON CONFLICT(submission_id) DO NOTHING`)
-    .bind(
-      input.submissionId, input.pagePath, input.trip, session?.date ?? "", session?.meetUrl ?? "",
-      input.interests.join(", "), input.timing, input.partySize, input.question,
-      smsApplies ? 1 : 0, smsApplies ? qaSmsConsentText : "", smsApplies ? submittedAt : null,
-      input.newsletterConsent ? 1 : 0, input.newsletterConsent ? qaNewsletterConsentText : "", input.newsletterConsent ? submittedAt : null,
-      due?.toISOString() ?? null, reminderStatus, "pending",
-    ).run();
+  // Final details and retirement of the matching draft commit together.
+  await db.batch([
+    db.prepare(`INSERT INTO qa_intake_details (
+        submission_id,page_path,trip,session_date,session_meet_url,interests,timing,party_size,question,
+        sms_consent,sms_consent_text,sms_consent_at,newsletter_consent,newsletter_consent_text,newsletter_consent_at,
+        reminder_due_at,reminder_status,confirmation_email_status
+      ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+      ON CONFLICT(submission_id) DO NOTHING`)
+      .bind(
+        input.submissionId, input.pagePath, input.trip, session?.date ?? "", session?.meetUrl ?? "",
+        input.interests.join(", "), input.timing, input.partySize, input.question,
+        smsApplies ? 1 : 0, smsApplies ? qaSmsConsentText : "", smsApplies ? submittedAt : null,
+        input.newsletterConsent ? 1 : 0, input.newsletterConsent ? qaNewsletterConsentText : "", input.newsletterConsent ? submittedAt : null,
+        due?.toISOString() ?? null, reminderStatus, "pending",
+      ),
+    db.prepare("DELETE FROM qa_intake_drafts WHERE submission_id=?").bind(input.submissionId),
+  ]);
 
   if (input.newsletterConsent) {
     const consent = await db.prepare(`UPDATE trip_guide_leads SET marketing_consent=1,marketing_consented_at=?,mailerlite_status='pending'

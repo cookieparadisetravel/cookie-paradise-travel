@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { requireOwner } from "@/lib/owner-auth";
 import { loadInquiryDashboardData } from "./dashboard-data";
+import { QaDrafts } from "./qa-drafts";
 import { InquiryDashboardClient } from "./inquiry-dashboard-client";
 import { loadSalesProcesses } from "@/lib/inquiry-sales";
 import { loadLeadInbox } from "@/lib/lead-inbox";
@@ -32,6 +33,7 @@ export default async function InquiryDashboard({ searchParams }: { searchParams:
       ownerEmail={owner.email}
       squareMode={squareMode}
       guideRequests={leads}
+      unfinishedQa={<QaDrafts />}
       salesProcesses={salesProcesses}
     />
   );
