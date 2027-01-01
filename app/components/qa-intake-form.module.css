@@ -33,7 +33,16 @@
 }
 .personal { display: grid; gap: 1.25rem; }
 .portrait { width: min(100%,20rem); aspect-ratio: 1.12; min-height: 250px; container-type: size; --corner: 35%; overflow: hidden; position: relative; }
-.portrait img { max-width: none; width: 153%; height: auto; position: absolute; top: -13%; left: -53%; }
+/* Anchor the eyes at 73% / 28% in the source. Leave room for the bite on the right. */
+.portrait img {
+  position: absolute;
+  width: 214%;
+  max-width: none;
+  height: auto;
+  left: 45%;
+  top: 42%;
+  transform: translate(-73%, -28%);
+}
 .kicker {
   font: 600 .78125rem/1.5 var(--travel-type);
   text-transform: uppercase;
@@ -205,6 +214,7 @@
 }
 @container (width < 250px) or (height < 250px) {
   .portrait > svg { display: none; }
+  .portrait img { width: auto; height: 320%; left: 50%; }
 }
 .primary:disabled { opacity: .65; cursor: wait; }
 .shell .calendar {
@@ -240,7 +250,6 @@
   .side .heading { margin-bottom: 1.5rem; }
   .personal { display: flex; gap: 1.25rem; align-items: center; }
   .portrait { min-height: 0; width: 9.25rem; flex: none; aspect-ratio: 1; }
-  .portrait img { width: 135%; left: -33%; top: -14%; }
 }
 @media (max-width: 700px) {
   .interests { grid-template-columns: 1fr; }
@@ -255,7 +264,6 @@
   .personal p { font-size: 1.0625rem; }
   .personal .kicker { font-size: .75rem; }
   .portrait { width: 6.125rem; aspect-ratio: .8; }
-  .portrait img { width: 154%; left: -51%; top: -8%; }
   .thanks .primary { width: 100%; }
   .actions { justify-content: center; gap: .25rem; }
   .party button { padding-inline: .4rem; }
