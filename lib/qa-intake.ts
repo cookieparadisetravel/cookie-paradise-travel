@@ -1,7 +1,10 @@
 import { tripCalendar, tripPages, type TripKey } from "./trip-calendar.ts";
 import { leadPhoneMessage, leadPhonePattern } from "./trip-guide.ts";
 import { nextQaSession, qaSessions, qaTrips, sessionStart, type QaSession, type QaTripId } from "./qa-sessions.ts";
-import { retireeGuideUrl, tripGuideUrl } from "./trip-guide.ts";
+export const southernItineraryPdf = "https://cookieparadisetravel.com/discover-southern-vietnam-itinerary.pdf";
+export const winterSouthernItineraryPdf = "https://cookieparadisetravel.com/winter-southern-vietnam-itinerary-all-meals.pdf";
+export const northernItineraryPdf = "https://cookieparadisetravel.com/discover-northern-vietnam-itinerary.pdf";
+export const northToSouthItineraryPdf = "https://cookieparadisetravel.com/vietnam-north-to-south-14-day-itinerary.pdf";
 
 export const qaIntakeTrips = ["southern", "northern", "inDepth", "undecided"] as const;
 export type QaIntakeTrip = typeof qaIntakeTrips[number];
@@ -63,14 +66,21 @@ export function timingLabel(trip: string, timing: string) {
   return timing;
 }
 
-export function itineraryPdfForTrip(trip: string, pagePath = "") {
-  if (pagePath === "/winter-vietnam" || pagePath === "/give-vietnam") {
-    return { href: retireeGuideUrl, label: "Open the December itinerary and pricing (PDF)" };
+function isWinterSouthernDeparture(timing: string, pagePath: string) {
+  return pagePath === "/winter-vietnam" || pagePath === "/give-vietnam" || timing === "2027-12-27" || timing === "2028-12-27" || timing === "december_2027";
+}
+
+export function itineraryPdfForTrip(trip: string, pagePath = "", timing = "") {
+  if (trip === "northern") {
+    return { href: northernItineraryPdf, label: "Open the Discover Northern Vietnam itinerary (PDF)" };
   }
-  if (trip === "southern") {
-    return { href: tripGuideUrl, label: "Open the 2027 itinerary and pricing (PDF)" };
+  if (trip === "inDepth") {
+    return { href: northToSouthItineraryPdf, label: "Open the 14-day North to South itinerary (PDF)" };
   }
-  return null;
+  if (isWinterSouthernDeparture(timing, pagePath) && (trip === "southern" || trip === "undecided")) {
+    return { href: winterSouthernItineraryPdf, label: "Open the winter Southern Vietnam itinerary (PDF)" };
+  }
+  return { href: southernItineraryPdf, label: "Open the Discover Southern Vietnam itinerary (PDF)" };
 }
 
 export function sessionForIntake(trip: QaIntakeTrip, sessionDate?: string, now = new Date()): QaSession | undefined {

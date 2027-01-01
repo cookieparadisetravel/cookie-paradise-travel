@@ -27,10 +27,11 @@ export function buildQaConfirmationEmail(input: {
   firstName: string;
   trip: string;
   pagePath: string;
+  timing?: string;
   session?: QaSession;
 }) {
   const trip = emailTripName(input.trip);
-  const pdf = itineraryPdfForTrip(input.trip, input.pagePath);
+  const pdf = itineraryPdfForTrip(input.trip, input.pagePath, input.timing ?? "");
   const sessionLines = input.session
     ? [
       `Our next free Q&A is ${sessionDay(input.session)} at ${sessionStartTime(input.session)} ET on Google Meet. Bring any questions, big or small, and I'll walk you through the trip.`,
@@ -86,7 +87,7 @@ export function buildQaReminderEmail(input: { firstName: string; trip: string; s
 }
 
 export async function sendQaConfirmationEmail(input: {
-  toEmail: string; firstName: string; trip: string; pagePath: string; session?: QaSession;
+  toEmail: string; firstName: string; trip: string; pagePath: string; timing?: string; session?: QaSession;
 }) {
   const message = buildQaConfirmationEmail(input);
   return sendTripGuideEmailMessage({ toEmail: input.toEmail, toName: input.firstName, ...message });

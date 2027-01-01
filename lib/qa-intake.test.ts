@@ -136,7 +136,7 @@ test("confirmation and reminder copy stay specific and do not promise a sales ca
     "Join here: https://meet.google.com/spa-zvom-yco",
     `Save it to your calendar: ${sessions.googleCalendarUrl(session)}`,
     "",
-    "Want a first taste? Here's the day-by-day itinerary: https://cookieparadisetravel.com/vietnam-trip-guide.pdf?v=20261229",
+    "Want a first taste? Here's the day-by-day itinerary: https://cookieparadisetravel.com/discover-southern-vietnam-itinerary.pdf",
     "",
     "See you there,",
     "Trung Le",
@@ -157,7 +157,11 @@ test("confirmation and reminder copy stay specific and do not promise a sales ca
     "Cookie Paradise Travel Company",
     "Take a bite of Việt Nam!",
   ].join("\n"));
-  assert.doesNotMatch(northern.text, /day-by-day itinerary/);
+  assert.match(northern.text, /discover-northern-vietnam-itinerary\.pdf/);
+  const winter = email.buildQaConfirmationEmail({ firstName: "Alex", trip: "southern", pagePath: "/southern-vietnam", timing: "2027-12-27", session });
+  const northToSouth = email.buildQaConfirmationEmail({ firstName: "Alex", trip: "inDepth", pagePath: "/vietnam-north-to-south", session: sessions.qaSessions[2] });
+  assert.match(winter.text, /winter-southern-vietnam-itinerary-all-meals\.pdf/);
+  assert.match(northToSouth.text, /vietnam-north-to-south-14-day-itinerary\.pdf/);
   assert.doesNotMatch(confirm.text, /no payment|booking is required|Privacy/i);
   assert.equal(calendar.tripPages.southern.path, "/southern-vietnam");
 });

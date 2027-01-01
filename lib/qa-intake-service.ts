@@ -114,6 +114,7 @@ export async function saveQaIntake(input: QaIntakeInput) {
         firstName: firstNameFromFullName(input.fullName),
         trip: input.trip,
         pagePath: input.pagePath,
+        timing: input.timing,
         session,
       });
       emailStatus = "sent";

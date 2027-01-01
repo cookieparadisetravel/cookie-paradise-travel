@@ -58,7 +58,7 @@ export function QaIntakeForm({
   const [status, setStatus] = useState<"idle" | "saving" | "success">("idle");
   const [error, setError] = useState("");
   const [verificationError, setVerificationError] = useState("");
-  const [thanks, setThanks] = useState<{ firstName: string; emailStatus: string; trip: QaIntakeTrip; session?: QaSession } | null>(null);
+  const [thanks, setThanks] = useState<{ firstName: string; emailStatus: string; trip: QaIntakeTrip; timing: string; session?: QaSession } | null>(null);
 
   if (tripSeed !== defaultTrip) {
     setTripSeed(defaultTrip);
@@ -128,6 +128,7 @@ export function QaIntakeForm({
         firstName: result.firstName || firstNameFromFullName(String(data.get("fullName") || "")),
         emailStatus: result.emailStatus ?? "",
         trip: savedTrip,
+        timing,
         session: sessionForIntake(savedTrip, result.sessionDate || sessionDate),
       });
       setStatus("success");
@@ -140,7 +141,7 @@ export function QaIntakeForm({
   }
 
   if (status === "success" && thanks) {
-    const pdf = itineraryPdfForTrip(thanks.trip, typeof window === "undefined" ? "" : window.location.pathname);
+    const pdf = itineraryPdfForTrip(thanks.trip, typeof window === "undefined" ? "" : window.location.pathname, thanks.timing);
     return (
       <div id={id} className={`${styles.shell} ${compact ? styles.compact : ""}`} role="status" aria-live="polite">
         <div className={styles.thanks}>
