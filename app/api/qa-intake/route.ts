@@ -41,7 +41,8 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(raw);
   if (!parsed.success) return Response.json({ error: "Please complete your name, email, trip and party size." }, { status: 400 });
   if (!isValidOptionalPhone(parsed.data.phone)) return Response.json({ error: leadPhoneMessage }, { status: 400 });
-  if (parsed.data.smsConsent && !parsed.data.phone) return Response.json({ error: "Add a phone number if you want text reminders." }, { status: 400 });
+  // Older pages can still post the retired checkbox. Do not record an inactive service.
+  parsed.data.smsConsent = false;
   const secret = env.TURNSTILE_SECRET_KEY?.trim();
   if (!secret || env.SQUARE_ENV !== "production") return Response.json({ error: "The request form is temporarily unavailable. Please try again later." }, { status: 503 });
   try {
