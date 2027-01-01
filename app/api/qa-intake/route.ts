@@ -6,11 +6,19 @@ import { referralFromCookie } from "@/lib/salon-referrals";
 import { deliverTripGuideLead, metaLeadDelivery } from "@/lib/meta-conversions";
 import {
   isValidOptionalPhone,
+  qaTextNumber,
+  reminderDueAt,
+  sessionForIntake,
   qaIntakeTrips,
   qaInterestOptions,
   qaPartySizes,
 } from "@/lib/qa-intake";
+import { qaTextingReady } from "@/lib/qa-quo";
 import { saveQaIntake } from "@/lib/qa-intake-service";
+
+export async function GET() {
+  return Response.json({ smsReady: await qaTextingReady() }, { headers: { "Cache-Control": "no-store" } });
+}
 
 const schema = z.object({
   fullName: z.string().trim().min(1).max(121),
@@ -22,6 +30,7 @@ const schema = z.object({
   partySize: z.enum(qaPartySizes),
   question: z.string().trim().max(1000).default(""),
   smsConsent: z.boolean().default(false),
+  smsSessionDate: z.string().max(10).default(""),
   newsletterConsent: z.boolean().default(false),
   pagePath: z.string().trim().max(120).default("/"),
   sessionDate: z.string().trim().max(20).default(""),
@@ -41,8 +50,6 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(raw);
   if (!parsed.success) return Response.json({ error: "Please complete your name, email, trip and party size." }, { status: 400 });
   if (!isValidOptionalPhone(parsed.data.phone)) return Response.json({ error: leadPhoneMessage }, { status: 400 });
-  // Older pages can still post the retired checkbox. Do not record an inactive service.
-  parsed.data.smsConsent = false;
   const secret = env.TURNSTILE_SECRET_KEY?.trim();
   if (!secret || env.SQUARE_ENV !== "production") return Response.json({ error: "The request form is temporarily unavailable. Please try again later." }, { status: 503 });
   try {
@@ -54,8 +61,18 @@ export async function POST(request: Request) {
     if (!verification?.success || verification.action !== "qa_intake" || verification.hostname !== new URL(request.url).hostname) {
       return Response.json({ error: "Human verification expired. Please try again." }, { status: 400 });
     }
+    // Require the new, session-specific choice. Cached versions of the old form cannot opt in.
+    const { smsSessionDate, ...data } = parsed.data;
+    const smsConsent = Boolean(data.smsConsent && smsSessionDate);
+    if (smsConsent) {
+      const session = sessionForIntake(data.trip, data.sessionDate || undefined);
+      if (!session || smsSessionDate !== session.date || Date.now() >= +reminderDueAt(session) ||
+          !qaTextNumber(data.phone) || !await qaTextingReady()) {
+        return Response.json({ error: "Text reminders are unavailable. Uncheck the box to continue by email." }, { status: 400 });
+      }
+    }
     const result = await saveQaIntake({
-      ...parsed.data,
+      ...data, smsConsent, smsSessionDate,
       attribution: campaignAttribution(parsed.data.attribution),
       referralCode: referralFromCookie(request.headers.get("cookie"))?.code ?? null,
     });

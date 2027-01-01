@@ -19,6 +19,9 @@ import {
   qaInterestOptions,
   qaNewsletterConsentText,
   qaPartyChoices,
+  qaSmsConsentText,
+  qaTextNumber,
+  reminderDueAt,
   qaTripChoices,
   sessionForIntake,
   type QaIntakeTrip,
@@ -57,6 +60,8 @@ export function QaIntakeForm({
   const [seed, setSeed] = useState(sessionDate);
   // Keep inputs on the form owner when the display moves between slots.
   const [contact, setContact] = useState({ fullName: "", email: "", phone: "", question: "", newsletterConsent: false });
+  const [verifiedScope, setVerifiedScope] = useState("");
+  const [textChoice, setTextChoice] = useState("");
   const [step, setStep] = useState(0);
   const [pickedTrip, setPickedTrip] = useState(false);
   const [draftToken, setDraftToken] = useState("");
@@ -77,6 +82,8 @@ export function QaIntakeForm({
 
   if (seed !== sessionDate) {
     setSeed(sessionDate);
+    setTextChoice("");
+    setVerifiedScope("");
     setToken("");
     setDraftToken("");
     setError("");
@@ -96,6 +103,22 @@ export function QaIntakeForm({
     }
   }
 
+  const smsPhone = qaTextNumber(contact.phone);
+  const smsSession = step === lastStep && smsPhone ? sessionForIntake(trip, sessionDate || undefined) : undefined;
+  const smsDate = smsSession?.date ?? "";
+  const smsDue = smsSession ? +reminderDueAt(smsSession) : 0;
+  const smsScope = smsDate ? smsDate + "/" + smsPhone : "";
+  const smsReady = Boolean(smsScope) && verifiedScope === smsScope;
+  useEffect(() => {
+    if (!smsScope || Date.now() >= smsDue) return;
+    let active = true;
+    void fetch("/api/qa-intake", { cache: "no-store" })
+      .then(res => res.ok ? res.json() as Promise<{ smsReady?: boolean }> : null)
+      .then(data => { if (active && data?.smsReady === true && Date.now() < smsDue) setVerifiedScope(smsScope); })
+      .catch(() => { /* Email signup stays available when texting is offline. */ });
+    return () => { active = false; };
+  }, [smsScope, smsDue]);
+
   const departures = useMemo(() => departuresForTrip(trip), [trip]);
   const draft = useQaDraft({
     fullName: contact.fullName, email: contact.email, phone: contact.phone, question: contact.question,
@@ -111,6 +134,8 @@ export function QaIntakeForm({
   }, [step, status]);
 
   function move(next: number) {
+    setVerifiedScope("");
+    setTextChoice("");
     setError("");
     setToken("");
     setDraftToken("");
@@ -160,6 +185,7 @@ export function QaIntakeForm({
           timing,
           partySize,
           question: contact.question,
+          ...(smsReady && smsScope && textChoice === smsScope ? { smsConsent: true, smsSessionDate: smsDate } : {}),
           newsletterConsent: contact.newsletterConsent,
           pagePath: window.location.pathname,
           sessionDate,
@@ -376,6 +402,11 @@ export function QaIntakeForm({
       {step === lastStep && <>
         <h3 className={styles.title}>Your Q&amp;A reminder</h3>
         <p className={styles.notice}>I’ll send the session details to <strong>{contact.email}</strong>.</p>
+        {smsReady && smsScope && smsSession && <label className={styles.check}>
+          <input type="checkbox" name="smsConsent" checked={textChoice === smsScope} disabled={status === "saving"}
+            onChange={e => setTextChoice(e.target.checked ? smsScope : "")} />
+          <span>{formatQaDate(smsSession)} · {contact.phone.trim()}<br />{qaSmsConsentText}</span>
+        </label>}
         <label className={styles.check}>
           <input type="checkbox" name="newsletterConsent" checked={contact.newsletterConsent} disabled={status === "saving"}
             onChange={e => setContact({ ...contact, newsletterConsent: e.target.checked })} />
