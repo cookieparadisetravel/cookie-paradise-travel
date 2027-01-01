@@ -42,7 +42,6 @@ const journeys = [
 
 const navigationLinks = <>
   <a href="#journeys">Choose your journey</a>
-  <a href="/qa">Free Q&amp;A</a>
   <a href="/private-vietnam-tours">Private trips</a>
   <a href={pandawPath}>Pandaw river cruises</a>
 </>;
