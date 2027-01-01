@@ -11,6 +11,7 @@ import { ReferralBrand, ReferralProvider } from "../components/referral-brand";
 import { getSalonPartner, REFERRAL_COOKIE } from "@/lib/salon-referrals";
 import { publicPageMetadata } from "@/lib/public-page-metadata";
 import { consultationBookingUrl } from "@/lib/consultation";
+import { QaItineraryCta } from "../components/qa-session-panel";
 import "./northern-vietnam.css";
 
 export const dynamic = "force-dynamic";
@@ -128,13 +129,13 @@ export default async function NorthernVietnamPage() {
   const navigationLinks = <><a href="#departures">Dates</a><a href="#journey">Itinerary</a><a href="#price">Price &amp; meals</a><a href="#before-you-go">Trip pace</a></>;
   return <ReferralProvider partner={partner}><main className="north-page">
     <a className="north-skip" href="#north-main">Skip to content</a>
-    <TravelMobileHeader partnerBrand={partner && <ReferralBrand header />} action={<a href="#ask-trung">Talk with Trung</a>}>
+    <TravelMobileHeader partnerBrand={partner && <ReferralBrand header />} action={<a href="#qa-session">Join a free Q&amp;A</a>}>
       {navigationLinks}
     </TravelMobileHeader>
     <header className="north-header travel-desktop-header">
       <div className="north-wrap north-header-inner">
         <div className="north-brand"><BrandLogo surface="light" tagline homeHref="/" /><ReferralBrand header /></div>
-        <nav aria-label="Northern Vietnam navigation">{navigationLinks}<a className="north-button north-button-outline" href="#ask-trung">Talk with Trung</a></nav>
+        <nav aria-label="Northern Vietnam navigation">{navigationLinks}<a className="north-button" href="#qa-session">Join a free Q&amp;A</a></nav>
       </div>
     </header>
 
@@ -155,6 +156,8 @@ export default async function NorthernVietnamPage() {
       <div><strong>$2,925 per person in 2027</strong><span>Shared room · Vietnam e-visa included</span></div>
       <div><strong>Hanoi round trip</strong><span>International airfare extra</span></div>
     </div></section>
+
+    <QaItineraryCta trip="northern" nowIso={new Date().toISOString()} />
 
     <DepartureCalendar trip="northern" referral={referral} />
 
@@ -209,7 +212,7 @@ export default async function NorthernVietnamPage() {
       <div><h3>Autumn weather</h3><p>The trip is timed for rice-terrace scenery, though crop color and harvest dates vary. September can also bring heavy rain and tropical storms. Roads, treks and the cruise may change with conditions. Our team closely monitors local forecasts, and the itinerary may be adjusted on the ground to ensure the safest and most enjoyable experience for the journey.</p></div>
     </div></div></section>
 
-    <section id="ask-trung" className="north-wrap north-section north-contact" aria-labelledby="contact-title"><img src="/trung-le.webp" alt="Trung Le at the Cookie Paradise bakery trailer in Columbus, Indiana" width={960} height={1280} loading="lazy" /><div><p className="north-kicker">Planned by Trung, in Columbus, Indiana</p><h2 id="contact-title">Let’s talk<br /><em>about your trip north.</em></h2><p className="north-lead">I grew up in Yen Bai in northern Vietnam. This journey brings you into the mountains, village life and landscapes of that part of the country.</p><p>Ask me about the walks, your room, what to pack or how to time your flights. We’ll work through the details before you commit.</p><div className="north-actions"><a href={consultationBookingUrl} target="_blank" rel="noopener noreferrer" className="north-button">Book a free 30-minute call</a><a href={emailHref} className="north-email">Email Trung about this trip</a></div><p className="north-note">No obligation to book.</p></div></section>
+    <section id="ask-trung" className="north-wrap north-section north-contact" aria-labelledby="contact-title"><img src="/trung-le.webp" alt="Trung Le at the Cookie Paradise bakery trailer in Columbus, Indiana" width={960} height={1280} loading="lazy" /><div><p className="north-kicker">Planned by Trung, in Columbus, Indiana</p><h2 id="contact-title">Let’s talk<br /><em>about your trip north.</em></h2><p className="north-lead">I grew up in Yen Bai in northern Vietnam. This journey brings you into the mountains, village life and landscapes of that part of the country.</p><p>Ask me about the walks, your room, what to pack or how to time your flights. We’ll work through the details before you commit.</p><div className="north-actions"><a href="#qa-session" className="north-button">Join a free online Q&amp;A</a><a href={emailHref} className="north-email">Email Trung about this trip</a></div><p className="north-note">No obligation to book. Prefer a private conversation? <a href={consultationBookingUrl} target="_blank" rel="noopener noreferrer">Book a 30-minute call</a>.</p></div></section>
 
     <footer className="north-footer"><div className="north-wrap"><div><BrandLogo surface="dark" homeHref="/" /><p>Cookie Paradise Travel Company LLC<br />Columbus, Indiana</p><FooterPhone /></div><nav aria-label="Footer navigation"><a href="/vietnam">Discover Southern Vietnam</a><a href="/private-vietnam-tours">Private Vietnam trips</a><a href="/privacy">Privacy</a><a href="/travel-disclosures">Travel disclosures &amp; booking information</a></nav></div></footer>
   </main></ReferralProvider>;

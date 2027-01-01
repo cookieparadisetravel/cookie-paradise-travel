@@ -5,7 +5,9 @@ const siteUrl = "https://cookieparadisetravel.com";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
+    { url: `${siteUrl}/qa`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${siteUrl}/southern-vietnam`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${siteUrl}/vietnam-north-to-south`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${siteUrl}/northern-vietnam`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${siteUrl}/stories/hmong-batik`, changeFrequency: "yearly", priority: 0.6 },
     { url: `${siteUrl}/winter-vietnam`, changeFrequency: "monthly", priority: 0.8 },

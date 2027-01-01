@@ -6,12 +6,15 @@ import { Fragment } from "react";
 import { ArrowDown, ArrowUpRight, Plus } from "lucide-react";
 import { consultationBookingUrl } from "@/lib/consultation";
 import { publicPageMetadata } from "@/lib/public-page-metadata";
+import { QaItineraryCta } from "../components/qa-session-panel";
 import { AboutTrung } from "../components/about-trung";
 import { FooterPhone } from "@/app/components/footer-phone";
 import { BrandLogo } from "../components/brand-logo";
 import { JourneyPhoto, photographs } from "../components/journey-photo";
 import { days, trip } from "./itinerary";
 import styles from "./journey.module.css";
+
+export const dynamic = "force-dynamic";
 
 const tripDescription = "Travel from Hanoi to Ho Chi Minh City on a 14-day small-group journey through Vietnam’s wartime history, with the former DMZ, Vinh Moc, Ky Anh, Cu Chi, and a night on Lan Ha Bay.";
 const routeMap = "/travel/vietnam-north-to-south-route.svg";
@@ -72,14 +75,14 @@ export default function VietnamNorthToSouthPage() {
   return (
     <div className={styles.page}>
       <a className={styles.skip} href="#trip-main">Skip to content</a>
-      <TravelMobileHeader action={<a href="#contact">Talk with Trung <ArrowUpRight aria-hidden="true" size={16} /></a>}>
+      <TravelMobileHeader action={<a href="#qa-session">Join a free Q&amp;A <ArrowUpRight aria-hidden="true" size={16} /></a>}>
         {navigationLinks}
       </TravelMobileHeader>
       <header className={`${styles.header} travel-desktop-header`}>
         <div className={styles.headerInner}>
           <BrandLogo tagline homeHref="/" />
           <nav aria-label="Trip navigation">{navigationLinks}</nav>
-          <a className={styles.headerContact} href="#contact">Talk with Trung <ArrowUpRight aria-hidden="true" size={16} /></a>
+          <a className={styles.headerContact} href="#qa-session">Join a free Q&amp;A <ArrowUpRight aria-hidden="true" size={16} /></a>
         </div>
       </header>
 
@@ -102,6 +105,8 @@ export default function VietnamNorthToSouthPage() {
           <div><dt>Route</dt><dd>Hanoi → Ho Chi Minh City</dd></div>
           <div><dt>Departures</dt><dd>2027 &amp; 2028</dd></div>
         </dl>
+
+        <QaItineraryCta trip="inDepth" nowIso={new Date().toISOString()} />
 
         <DepartureCalendar trip="inDepth" />
 
@@ -223,9 +228,10 @@ export default function VietnamNorthToSouthPage() {
               <h2 id="contact-title">Talk with Trung about this trip.</h2>
               <p>Tell me when you’d like to travel, who’s coming, and which parts of Vietnam’s history you’re most curious about.</p>
               <div className={styles.actions}>
-                <a className={styles.button} href={emailHref}>Email Trung about this trip <ArrowUpRight aria-hidden="true" size={17} /></a>
-                <a className={styles.textLink} href={consultationBookingUrl}>Book a free 30-minute call</a>
+                <a className={styles.button} href="#qa-session">Join a free online Q&amp;A <ArrowUpRight aria-hidden="true" size={17} /></a>
+                <a className={styles.textLink} href={emailHref}>Email Trung about this trip</a>
               </div>
+              <p>Prefer a private conversation? <a className={styles.textLink} href={consultationBookingUrl}>Book a 30-minute call</a>.</p>
             </div>
             <JourneyPhoto photo="longBienDusk" className={styles.contactPhoto} sizes="(max-width: 740px) 88vw, (max-width: 1200px) 34vw, 400px" />
           </div>

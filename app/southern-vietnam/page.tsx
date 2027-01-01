@@ -16,8 +16,7 @@ import { TripBudget } from "../components/trip-budget";
 import { JourneyPhoto, photographs } from "../components/journey-photo";
 import { DestinationSlideshow } from "../components/destination-slideshow";
 import { LegacyJourneyCleanup, TripSectionLink } from "../components/trip-section-link";
-import { ConsultationLink } from "../components/consultation-link";
-import { consultationBookingUrl } from "@/lib/consultation";
+import { QaItineraryCta } from "../components/qa-session-panel";
 import { FooterPhone } from "@/app/components/footer-phone";
 import { BrandLogo } from "../components/brand-logo";
 import { TripGuideForm } from "../components/trip-guide-form";
@@ -150,7 +149,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
     <ReferralProvider partner={partner}>
     <LegacyJourneyCleanup />
     <main className="bright-home min-h-screen overflow-x-hidden bg-[var(--sand)] text-[var(--ink)]">
-      <TravelMobileHeader partnerBrand={partner && <ReferralBrand header />} action={<a href={consultationBookingUrl} target="_blank" rel="noopener noreferrer">Book a free call</a>}>
+      <TravelMobileHeader partnerBrand={partner && <ReferralBrand header />} action={<a href="#qa-session">Join a free Q&amp;A</a>}>
         <a href="#departures">Departure dates</a>
         <a href="#pricing">Pricing and payments</a>
         <a href="#included">What’s included</a>
@@ -176,7 +175,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
             <a className="hover:text-[var(--gold)]" href="/why-vietnam">Why Vietnam?</a>
             <a className="hover:text-[var(--gold)]" href="/private-vietnam-tours">Private trips</a>
           </nav>
-          <ConsultationLink compact className="site-header-call" />
+          <a className="site-header-call inline-flex min-h-[52px] items-center justify-center rounded-[4px] bg-[var(--gold)] px-5 py-3 text-[17px] font-semibold text-[var(--ink)]" href="#qa-session">Join a free Q&amp;A</a>
         </div>
         <nav className="flex flex-wrap items-center justify-center gap-5 border-t border-black/10 bg-[var(--sand)] px-4 py-3 text-sm font-semibold xl:hidden" aria-label="Travel options">
           <a className="hover:underline" href="#departures">Dates</a>
@@ -196,6 +195,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
           </div>
           <a href={photographs.lanterns.source} target="_blank" rel="noopener noreferrer" className="absolute bottom-4 right-5 rounded bg-black/60 px-2 py-1 text-xs text-white underline underline-offset-2">Hoi An · Photo by Kyle Thacker</a>
         </div>
+        <QaItineraryCta trip="southern" nowIso={new Date().toISOString()} />
         <DepartureOptions availabilities={availabilities} referral={partner ? `${partner.name} (${partner.code})` : undefined} />
         <div className="mx-auto max-w-4xl px-5 pb-12 text-center sm:px-8 sm:pb-16">
           <div className="hero-trip-details">
@@ -203,10 +203,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
             <p className="mt-7 flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className="text-4xl font-bold text-[var(--orange)]">{formatUsd(summerDeparture.sharedRoomUsd)}</span><span className="text-base text-[var(--ink)]">per traveler · Summer 2027</span></p>
             <p className="mt-2 text-sm leading-6 text-[var(--ink)]">Shared room · International airfare extra</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <ConsultationLink />
+              <a href="#qa-session" className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[4px] bg-[var(--gold)] px-6 py-3 text-center text-[17px] font-semibold text-[var(--ink)]">Join a free online Q&amp;A <ArrowRight className="h-4 w-4 shrink-0" /></a>
               <a href="#guide" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-black/25 px-6 py-3 text-center text-sm font-bold hover:bg-black/5">Get the 2027 itinerary and pricing <ArrowRight className="h-4 w-4 shrink-0" /></a>
             </div>
-            <p className="mt-4 max-w-xl text-sm leading-6 text-[var(--ink)]">Free 30-minute Google Meet with Trung · No obligation to book.</p>
+            <p className="mt-4 max-w-xl text-sm leading-6 text-[var(--ink)]">Free 45-minute Google Meet with Trung · No obligation to book.</p>
           </div>
         </div>
       </section>
@@ -357,8 +357,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
       <section id="guide" className="border-y border-[var(--line)] bg-[var(--cream)] py-16 sm:py-20">
         <div className="mx-auto grid max-w-7xl items-start gap-10 px-5 sm:px-8 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
           <div><p className="eyebrow">Your next step</p><h2 className="section-title">Let’s plan your Vietnam trip.</h2>
-            <p className="mt-6 max-w-xl text-lg leading-8 text-[var(--muted-ink)]">Talk through your plans with Trung, or take the itinerary with you and decide in your own time.</p>
-            <div className="mt-6"><ConsultationLink /></div>
+            <p className="mt-6 max-w-xl text-lg leading-8 text-[var(--muted-ink)]">Join a free online Q&amp;A with Trung, or take the itinerary with you and decide in your own time.</p>
+            <div className="mt-6"><a href="#qa-session" className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[4px] bg-[var(--gold)] px-6 py-3 text-center text-[17px] font-semibold text-[var(--ink)]">Join a free online Q&amp;A <ArrowRight className="h-4 w-4 shrink-0" /></a></div>
+            <p className="mt-4 text-base leading-7 text-[var(--muted-ink)]"><a href="#departures" className="font-semibold underline underline-offset-4">See departure dates and request a seat</a></p>
             <a href={tripGuideUrl} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex min-h-12 items-center gap-2 font-semibold underline underline-offset-4">View the 2027 itinerary and pricing (PDF) <ArrowRight className="h-4 w-4" /></a>
             <p className="mt-6 text-base leading-7 text-[var(--muted-ink)]">Prefer to ask by email? Write to <a href="mailto:trung@cookieparadise.co" className="font-semibold underline">trung@cookieparadise.co</a>.</p>
             <JourneyPhoto photo="lanterns" className="story-guide-lanterns" sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 70vw" />
