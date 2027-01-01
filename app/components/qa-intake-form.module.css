@@ -282,3 +282,46 @@
   .side .heading { font-size: 2.375rem; }
   .side .kicker { font-size: .75rem; }
 }
+
+/* Existing booking dialogs and narrower inquiry columns use the same form controls. */
+.shell.compact {
+  --ink: #1c1917;
+  --paper: #f7f4ee;
+  --coffee: #593412;
+  --stone: #d9d3c7;
+  --turmeric: #e5912a;
+  --travel-type: "Be Vietnam Pro", Arial, sans-serif;
+  width: 100%;
+  min-width: 0;
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 0;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+.compact .stepTop { margin-bottom: 1.25rem; scroll-margin-top: 7.5rem; }
+.compact .trips { width: 100%; }
+.compact .trips button { width: 100%; }
+.compact .summary {
+  width: 100%; border-left: 3px solid var(--turmeric);
+  padding: .25rem 0 .25rem 1rem; margin: 0 0 1.125rem;
+  font: 400 1.0625rem/1.55 var(--travel-type);
+}
+.compact .controls { margin-top: .75rem; }
+.compact .controls button { max-width: 100%; }
+.compact .field select { text-overflow: ellipsis; }
+.compact .fine { font-size: 1rem; line-height: 1.55; }
+.compact .fine a { text-decoration: underline; text-underline-offset: .2em; }
+.compact .names { width: 100%; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 1rem; }
+.compact .party { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); }
+.compact .party button { min-width: 0; padding: .375rem; }
+.compact .error { margin-block: .5rem; }
+@container (max-width: 29rem) {
+  .compact .names { grid-template-columns: minmax(0,1fr); }
+  .compact .controls { gap: .75rem; }
+  .compact .controls .primary { font-size: 1rem; }
+}
+@container (max-width: 22rem) {
+  .compact .controls { flex-wrap: wrap-reverse; }
+  .compact .controls .primary { width: 100%; }
+  .compact .controls .back { margin-inline: auto; }
+}

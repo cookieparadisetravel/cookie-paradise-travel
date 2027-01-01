@@ -86,16 +86,14 @@
 .fare strong { font-family: var(--font-serif); font-size: clamp(1.45rem, 2.25vw, 2rem); line-height: 1.3; }
 .fareNote { color: var(--muted-ink); font-size: .91rem; line-height: 1.55; margin: 1.25rem 0 2.9rem; }
 .requestSection { background: var(--cream); border-block: 1px solid var(--line); }
-.requestInner { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: clamp(1.5rem, 5vw, 4rem); padding-block: clamp(2rem, 5vw, 4rem); }
+.requestInner { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); align-items: start; gap: clamp(1.5rem, 5vw, 4rem); padding-block: clamp(2rem, 5vw, 4rem); }
 .requestInner > div:first-child p { max-width: 37rem; color: var(--muted-ink); margin-top: .8rem; line-height: 1.6; font-size: 1.05rem; }
-.requestAction { display: grid; gap: .65rem; justify-items: start; }
-.requestAction label { width: 100%; max-width: 26rem; }
-.requestNote { font-size: .88rem; color: var(--muted-ink); }
 .footer { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 1.2rem; padding-block: 2rem; }
 .footer p, .footer nav { margin-top: .5rem; font-size: .88rem; color: var(--muted-ink); }
 .footer nav { display: flex; flex-wrap: wrap; gap: 1rem; }
 
 @media (max-width: 900px) {
+  .requestInner { grid-template-columns: minmax(0, 1fr); }
   .header nav { flex-wrap: wrap; justify-content: flex-end; gap: .55rem 1rem; }
   .hero { grid-template-columns: minmax(0, 1fr); }
   .heroCopy { padding-inline: 1.5rem; }
@@ -108,7 +106,6 @@
   .wrap { width: calc(100% - 2rem); }
   .headerInner { flex-direction: column; justify-content: center; gap: .7rem; }
   .header nav { justify-content: center; flex-wrap: wrap; gap: .3rem 1rem; font-size: .85rem; }
-  .requestInner { grid-template-columns: minmax(0, 1fr); }
   .heroCopy { padding: 2rem 1rem; }
   .hero h1 { font-size: clamp(2rem, 9vw, 3.5rem); }
   .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: .8rem; gap: .6rem; }
@@ -148,12 +145,6 @@
 }
 .itineraryDays li span { color: var(--muted-ink); font-size: .95rem; line-height: 1.5; }
 .itineraryDays li + li { margin-top: 0; }
-.requestAction > label { width: 100%; max-width: none; }
-.requestFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; width: 100%; }
-.control textarea { width: 100%; resize: vertical; padding: .6rem .75rem; border: 1px solid var(--stone); border-radius: .5rem; background: var(--paper); color: var(--navy); font-weight: 500; }
-.verification { max-width: 100%; }
 .button:disabled { cursor: not-allowed; opacity: .65; }
-.formError { padding: .55rem .7rem; border-radius: .5rem; background: #fff1ec; color: #8c2513; font-size: .93rem; }
 .requestConfirmation { padding: 1.25rem; border: 1px solid var(--line); border-radius: .9rem; background: var(--paper); }
 .requestConfirmation h3 { font-size: 1.6rem; margin-block: .4rem; }
-@media (max-width: 430px) { .requestFields { grid-template-columns: minmax(0, 1fr); } }
