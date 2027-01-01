@@ -22,7 +22,7 @@ export type QaInterest = typeof qaInterestOptions[number];
 export const qaPartySizes = ["just_me", "2", "3", "4-8", "9+"] as const;
 export type QaPartySize = typeof qaPartySizes[number];
 
-export const qaSmsConsentText = "Text me Q&A reminders and follow-ups about this trip at the number above. I agree to receive automated texts from Cookie Paradise Travel Company. Consent is not a condition of any purchase. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help.";
+export const qaSmsConsentText = "Text me Q&A reminders and follow-ups about this trip at the number above. I agree to receive automated texts from Cookie Paradise Travel Company. Message and data rates may apply. Reply STOP to opt out.";
 export const qaNewsletterConsentText = "Also send me occasional Vietnam travel news and future trips by email. Unsubscribe anytime.";
 
 export const qaTripChoices: { id: QaIntakeTrip; label: string }[] = [

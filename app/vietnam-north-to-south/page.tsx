@@ -7,7 +7,8 @@ import { ArrowDown, ArrowUpRight, Plus } from "lucide-react";
 import { consultationBookingUrl } from "@/lib/consultation";
 import { publicPageMetadata } from "@/lib/public-page-metadata";
 import { QaItineraryCta } from "../components/qa-session-panel";
-import { QaIntakeSection } from "../components/qa-intake-section";
+import { QaIntakeFlow } from "../components/qa-intake-section";
+import { QaIntakeForm } from "../components/qa-intake-form";
 import { AboutTrung } from "../components/about-trung";
 import { FooterPhone } from "@/app/components/footer-phone";
 import { BrandLogo } from "../components/brand-logo";
@@ -107,6 +108,7 @@ export default function VietnamNorthToSouthPage() {
           <div><dt>Departures</dt><dd>2027 &amp; 2028</dd></div>
         </dl>
 
+        <QaIntakeFlow>
         <QaItineraryCta trip="inDepth" nowIso={new Date().toISOString()} formHref="#guide" />
 
         <DepartureCalendar trip="inDepth" />
@@ -237,7 +239,8 @@ export default function VietnamNorthToSouthPage() {
             <JourneyPhoto photo="longBienDusk" className={styles.contactPhoto} sizes="(max-width: 740px) 88vw, (max-width: 1200px) 34vw, 400px" />
           </div>
         </section>
-        <QaIntakeSection trip="inDepth" />
+        <QaIntakeForm sectioned defaultTrip="inDepth" />
+        </QaIntakeFlow>
       </main>
 
       <footer className={styles.footer}>

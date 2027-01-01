@@ -19,6 +19,7 @@ import { LegacyJourneyCleanup, TripSectionLink } from "../components/trip-sectio
 import { QaItineraryCta } from "../components/qa-session-panel";
 import { FooterPhone } from "@/app/components/footer-phone";
 import { BrandLogo } from "../components/brand-logo";
+import { QaIntakeFlow } from "../components/qa-intake-section";
 import { QaIntakeForm } from "../components/qa-intake-form";
 import travelerAgreementSummary from "@/lib/traveler-agreement-summary.json";
 import { publicPageMetadata } from "@/lib/public-page-metadata";
@@ -157,6 +158,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
         <a href="/why-vietnam">Why Vietnam?</a>
         <a href="/private-vietnam-tours">Private trips</a>
       </TravelMobileHeader>
+      <QaIntakeFlow>
       <section id="top" className="overflow-hidden bg-[var(--sand)] text-[var(--ink)]">
       <header className="travel-desktop-header relative z-20 border-b border-black/10 bg-[var(--sand)] text-[var(--ink)]">
         <div className="site-header-bar mx-auto flex min-h-20 max-w-[96rem] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
@@ -353,11 +355,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
         <p className="mt-5 text-sm leading-6 text-[var(--muted-ink)]">Your personalized Traveler Agreement contains the complete booking terms.</p>
       </section>
 
-      <section id="guide" className="border-y border-[var(--line)] bg-[var(--cream)] py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <QaIntakeForm id="qa-intake" defaultTrip="southern" />
-        </div>
-      </section>
+      <QaIntakeForm defaultTrip="southern" sectioned />
+      </QaIntakeFlow>
 
       <aside aria-label="Northern Vietnam departure" className="border-y border-black/10 bg-[var(--cream)] px-5 py-7 text-[var(--ink)] sm:px-8">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5">
