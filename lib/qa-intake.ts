@@ -58,6 +58,7 @@ export function departuresForTrip(trip: QaIntakeTrip) {
 }
 
 export function timingLabel(trip: string, timing: string) {
+  if (timing === "later") return "2029 or later";
   if (!timing || timing === "not_sure") return "Flexible / still deciding";
   if (trip === "southern" || trip === "northern" || trip === "inDepth") {
     const match = departuresForTrip(trip).find(item => item.value === timing);

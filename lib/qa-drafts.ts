@@ -13,7 +13,7 @@ export const qaDraftSchema = z.object({
   phone: z.string().trim().max(40).default("").transform(phone => isValidOptionalPhone(phone) ? phone : ""),
   trip: z.union([z.enum(qaIntakeTrips), z.literal("")]).default(""),
   interests: z.array(z.enum(qaInterestOptions)).max(6).default([]),
-  timing: z.string().regex(/^(?:not_sure|\d{4}-\d{2}-\d{2})?$/).default(""),
+  timing: z.string().regex(/^(?:not_sure|2027|2028|later|\d{4}-\d{2}-\d{2})?$/).default(""),
   partySize: z.union([z.enum(qaPartySizes), z.literal("")]).default(""),
   question: z.string().trim().max(1000).default(""),
   pagePath: z.string().max(120).regex(/^\/[a-zA-Z0-9_/-]*$/).default("/"),

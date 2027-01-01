@@ -13,6 +13,7 @@ import { publicPageMetadata } from "@/lib/public-page-metadata";
 import { consultationBookingUrl } from "@/lib/consultation";
 import { QaItineraryCta } from "../components/qa-session-panel";
 import { QaIntakeFlow } from "../components/qa-intake-section";
+import { QaPhotoBite } from "../components/qa-photo-bite";
 import { QaIntakeForm } from "../components/qa-intake-form";
 import "./northern-vietnam.css";
 
@@ -215,7 +216,7 @@ export default async function NorthernVietnamPage() {
       <div><h3>Autumn weather</h3><p>The trip is timed for rice-terrace scenery, though crop color and harvest dates vary. September can also bring heavy rain and tropical storms. Roads, treks and the cruise may change with conditions. Our team closely monitors local forecasts, and the itinerary may be adjusted on the ground to ensure the safest and most enjoyable experience for the journey.</p></div>
     </div></div></section>
 
-    <section id="ask-trung" className="north-wrap north-section north-contact" aria-labelledby="contact-title"><img src="/trung-le.webp" alt="Trung Le at the Cookie Paradise bakery trailer in Columbus, Indiana" width={960} height={1280} loading="lazy" /><div><p className="north-kicker">Planned by Trung, in Columbus, Indiana</p><h2 id="contact-title">Let’s talk<br /><em>about your trip north.</em></h2><p className="north-lead">I grew up in Yen Bai in northern Vietnam. This journey brings you into the mountains, village life and landscapes of that part of the country.</p><p>Ask me about the walks, your room, what to pack or how to time your flights. We’ll work through the details before you commit.</p><div className="north-actions"><a href="#qa-session" className="north-button">Join a free online Q&amp;A</a><a href={emailHref} className="north-email">Email Trung about this trip</a></div><p className="north-note">No obligation to book. Prefer a private conversation? <a href={consultationBookingUrl} target="_blank" rel="noopener noreferrer">Book a 30-minute call</a>.</p></div></section>
+    <section id="ask-trung" className="north-wrap north-section north-contact" aria-labelledby="contact-title"><div className="north-planner-photo"><img src="/travel/trung-north-planner.webp" alt="Trung Le at the Cookie Paradise bakery trailer in Columbus, Indiana" width={1440} height={1080} loading="lazy" /><QaPhotoBite /></div><div><p className="north-kicker">Planned by Trung, in Columbus, Indiana</p><h2 id="contact-title">Let’s talk<br /><em>about your trip north.</em></h2><p className="north-lead">I grew up in Yen Bai in northern Vietnam. This journey brings you into the mountains, village life and landscapes of that part of the country.</p><p>Ask me about the walks, your room, what to pack or how to time your flights. We’ll work through the details before you commit.</p><div className="north-actions"><a href="#qa-session" className="north-button">Join a free online Q&amp;A</a><a href={emailHref} className="north-email">Email Trung about this trip</a></div><p className="north-note">No obligation to book. Prefer a private conversation? <a href={consultationBookingUrl} target="_blank" rel="noopener noreferrer">Book a 30-minute call</a>.</p></div></section>
 
     <QaIntakeForm sectioned defaultTrip="northern" />
     </QaIntakeFlow>

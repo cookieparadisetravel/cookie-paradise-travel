@@ -19,7 +19,6 @@ import {
   qaInterestOptions,
   qaNewsletterConsentText,
   qaPartyChoices,
-  qaSmsConsentText,
   qaTripChoices,
   sessionForIntake,
   type QaIntakeTrip,
@@ -57,7 +56,7 @@ export function QaIntakeForm({
   const sessionDate = open?.session.date ?? "";
   const [seed, setSeed] = useState(sessionDate);
   // Keep inputs on the form owner when the display moves between slots.
-  const [contact, setContact] = useState({ fullName: "", email: "", phone: "", question: "", smsConsent: false, newsletterConsent: false });
+  const [contact, setContact] = useState({ fullName: "", email: "", phone: "", question: "", newsletterConsent: false });
   const [step, setStep] = useState(0);
   const [pickedTrip, setPickedTrip] = useState(false);
   const [draftToken, setDraftToken] = useState("");
@@ -88,7 +87,7 @@ export function QaIntakeForm({
     if (status === "success" && open && thanks?.session?.date !== sessionDate) {
       setStep(0);
       setPickedTrip(false);
-      setContact({ fullName: "", email: "", phone: "", question: "", smsConsent: false, newsletterConsent: false });
+      setContact({ fullName: "", email: "", phone: "", question: "", newsletterConsent: false });
       setInterests([]);
       setPartySize("");
       setTiming("not_sure");
@@ -145,8 +144,6 @@ export function QaIntakeForm({
     if (!token) { setError("Please complete the human verification."); return; }
     if (!partySize) { move(2); return; }
     const phone = contact.phone.trim();
-    const smsConsent = contact.smsConsent;
-    if (smsConsent && !phone) { setError("Add a phone number if you want text reminders."); return; }
     if (!isValidOptionalPhone(phone)) { setError(leadPhoneMessage); return; }
     const submissionId = draft.submissionId();
     setStatus("saving"); setError("");
@@ -163,7 +160,6 @@ export function QaIntakeForm({
           timing,
           partySize,
           question: contact.question,
-          smsConsent,
           newsletterConsent: contact.newsletterConsent,
           pagePath: window.location.pathname,
           sessionDate,
@@ -325,10 +321,15 @@ export function QaIntakeForm({
       </fieldset>}
 
       {step === 2 && <>
-        {departures.length > 0 && <label className={styles.field}>
+        <label className={styles.field}>
           <span className={styles.title}>When would you like to travel?</span>
           <select name="timing" value={timing} onChange={e => setTiming(e.target.value)}>
             <option value="not_sure">Flexible / still deciding</option>
+            {!departures.length && <>
+              <option value="2027">2027</option>
+              <option value="2028">2028</option>
+              <option value="later">2029 or later</option>
+            </>}
             {Array.from(new Set(departures.map(item => item.value.slice(0, 4)))).map(year => (
               <optgroup key={year} label={year}>
                 {departures.filter(item => item.value.startsWith(year)).map(item => (
@@ -337,7 +338,7 @@ export function QaIntakeForm({
               </optgroup>
             ))}
           </select>
-        </label>}
+        </label>
         <fieldset className={styles.group}>
           <legend>How many people, including you?</legend>
           <p className={styles.help}>Choose your group size to continue.</p>
@@ -375,16 +376,6 @@ export function QaIntakeForm({
       {step === lastStep && <>
         <h3 className={styles.title}>Your Q&amp;A reminder</h3>
         <p className={styles.notice}>I’ll send the session details to <strong>{contact.email}</strong>.</p>
-        <label className={styles.field}>
-          <span>Phone for text reminders <span className={styles.optional}>(optional)</span></span>
-          <input name="phone" readOnly={starting} type="tel" autoComplete="tel" inputMode="tel" maxLength={40} value={contact.phone}
-            disabled={status === "saving"} required={contact.smsConsent} onChange={e => setContact({ ...contact, phone: e.target.value })} />
-        </label>
-        <label className={styles.check}>
-          <input type="checkbox" name="smsConsent" checked={contact.smsConsent} disabled={status === "saving"}
-            onChange={e => setContact({ ...contact, smsConsent: e.target.checked })} />
-          <span>{qaSmsConsentText}</span>
-        </label>
         <label className={styles.check}>
           <input type="checkbox" name="newsletterConsent" checked={contact.newsletterConsent} disabled={status === "saving"}
             onChange={e => setContact({ ...contact, newsletterConsent: e.target.checked })} />
