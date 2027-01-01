@@ -60,13 +60,13 @@ export async function saveQaIntake(input: QaIntakeInput) {
     db.prepare(`INSERT INTO trip_guide_leads (id,first_name,email,phone,city,travel_timing,referral_code,source,contact_consented_at,stop_token,created_at,guide_email_status,owner_notification_status)
       SELECT ?,?,?,?,?,?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM trip_guide_submissions WHERE id=?)
       ON CONFLICT DO NOTHING RETURNING id`)
-      .bind(id, input.fullName, email, input.phone, "Not provided", input.timing === "not_sure" ? "not_sure" : "not_sure", input.referralCode, "website", submittedAt, stopToken, submittedAt, "pending", "pending", input.submissionId),
+      .bind(id, input.fullName, email, input.phone, "Not provided", "not_sure", input.referralCode, "website", "", stopToken, submittedAt, "not_requested", "pending", input.submissionId),
     db.prepare(`INSERT INTO trip_guide_submissions (id,lead_id,source,form_id,utm_source,utm_medium,utm_campaign,utm_content,utm_term,audience,campaign_id,ad_set_id,ad_id,marketing_consent,created_at)
       SELECT ?,id,?,?,?,?,?,?,?,?,?,?,?,?,? FROM trip_guide_leads WHERE email=?
       ON CONFLICT(id) DO NOTHING RETURNING id`)
       .bind(input.submissionId, "website", "qa_intake", attribution.utmSource, attribution.utmMedium, attribution.utmCampaign, attribution.utmContent, attribution.utmTerm, attribution.audience, attribution.campaignId, attribution.adSetId, attribution.adId, input.newsletterConsent ? 1 : 0, submittedAt, email),
     db.prepare(`INSERT INTO trip_guide_submission_preferences (submission_id,contact_consent,followup_mode)
-      SELECT s.id,1,'automatic' FROM trip_guide_submissions s JOIN trip_guide_leads l ON l.id=s.lead_id
+      SELECT s.id,0,'qa_only' FROM trip_guide_submissions s JOIN trip_guide_leads l ON l.id=s.lead_id
       WHERE s.id=? AND l.email=? ON CONFLICT(submission_id) DO NOTHING`)
       .bind(input.submissionId, email),
   ]);
@@ -81,8 +81,11 @@ export async function saveQaIntake(input: QaIntakeInput) {
     return { created: false, emailStatus: "already_requested", eventId: input.submissionId, leadId: id, sessionDate: session?.date ?? "" };
   }
 
-  await db.prepare(`UPDATE trip_guide_leads SET first_name=?,phone=?,travel_timing=?,source='website',contact_consented_at=? WHERE id=?`)
-    .bind(input.fullName, input.phone, "not_sure", submittedAt, id).run();
+  // A session RSVP cannot change an existing guide request, opt-out or attribution.
+  await db.prepare(`UPDATE trip_guide_leads SET first_name=?,phone=coalesce(nullif(?,''),phone)
+    WHERE id=? AND source='website' AND NOT EXISTS (
+      SELECT 1 FROM trip_guide_submissions WHERE lead_id=trip_guide_leads.id AND form_id!='qa_intake'
+    )`).bind(input.fullName, input.phone, id).run();
 
   const due = session ? reminderDueAt(session) : null;
   const reminderStatus = !session || sessionEnd(session) <= now ? "skipped" : "pending";
@@ -122,7 +125,7 @@ export async function saveQaIntake(input: QaIntakeInput) {
   let emailStatus = "not_configured";
   if (env.MAILERSEND_API_TOKEN?.trim() && env.MAILERSEND_FROM_EMAIL?.trim()) {
     try {
-      const sent = await sendQaConfirmationEmail({
+      await sendQaConfirmationEmail({
         toEmail: email,
         firstName: firstNameFromFullName(input.fullName),
         trip: input.trip,
@@ -132,12 +135,9 @@ export async function saveQaIntake(input: QaIntakeInput) {
       });
       emailStatus = "sent";
       await db.prepare("UPDATE qa_intake_details SET confirmation_email_status='sent' WHERE submission_id=?").bind(input.submissionId).run();
-      await db.prepare("UPDATE trip_guide_leads SET guide_email_status='sent',guide_email_sent_at=?,guide_email_message_id=? WHERE id=?")
-        .bind(sent.sentAt, sent.messageId, id).run();
     } catch {
       emailStatus = "failed";
       await db.prepare("UPDATE qa_intake_details SET confirmation_email_status='failed' WHERE submission_id=?").bind(input.submissionId).run();
-      await db.prepare("UPDATE trip_guide_leads SET guide_email_status='failed' WHERE id=?").bind(id).run();
     }
   } else {
     await db.prepare("UPDATE qa_intake_details SET confirmation_email_status='not_configured' WHERE submission_id=?").bind(input.submissionId).run();
