@@ -2,8 +2,8 @@
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { consultationBookingUrl } from "@/lib/consultation";
 import { publicPageMetadata } from "@/lib/public-page-metadata";
+import { QaTripListing } from "./components/qa-session-panel";
 import { getSalonPartner, REFERRAL_COOKIE } from "@/lib/salon-referrals";
 import { FooterPhone } from "@/app/components/footer-phone";
 import { BrandLogo } from "./components/brand-logo";
@@ -40,10 +40,11 @@ const journeys = [
 
 const navigationLinks = <>
   <a href="#journeys">Choose your journey</a>
+  <a href="/qa">Free Q&amp;A</a>
   <a href="/private-vietnam-tours">Private trips</a>
   <a href={pandawPath}>Pandaw river cruises</a>
 </>;
-const contactLink = <a href={consultationBookingUrl} className={styles.call}>Talk with Trung <ArrowUpRight size={15} aria-hidden="true" /></a>;
+const contactLink = <a href="/qa" className={styles.call}>Join a free Q&amp;A <ArrowUpRight size={15} aria-hidden="true" /></a>;
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ ref?: string }> }) {
   const linkedPartner = getSalonPartner((await searchParams).ref);
@@ -133,13 +134,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
           </article>
         </div>
       </section>
+      <QaTripListing nowIso={new Date().toISOString()} />
     </main>
     <footer className={styles.footer}>
       <div className="flex max-w-full shrink-0 flex-col items-start gap-3 text-sm">
         <BrandLogo footer surface="light" homeHref="/" />
         <FooterPhone />
       </div>
-      <nav aria-label="Footer navigation"><a href="/why-vietnam">Why Vietnam?</a><a href="/vietnam-trip-planning">Travel planning guide</a><a href="/vietnam-tour-faq">Tour FAQ</a><a href="mailto:trung@cookieparadise.co">Email Trung</a><a href="/privacy">Privacy</a></nav>
+      <nav aria-label="Footer navigation"><a href="/qa">Free Q&amp;A</a><a href="/why-vietnam">Why Vietnam?</a><a href="/vietnam-trip-planning">Travel planning guide</a><a href="/vietnam-tour-faq">Tour FAQ</a><a href="mailto:trung@cookieparadise.co">Email Trung</a><a href="/privacy">Privacy</a></nav>
     </footer>
   </div></ReferralProvider>;
 }
