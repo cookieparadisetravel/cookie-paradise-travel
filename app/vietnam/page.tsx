@@ -9,7 +9,7 @@ import { cookies } from "next/headers";
 import { ArrowRight, ChevronDown, Plane, Users, Utensils } from "lucide-react";
 import { FooterPhone } from "@/app/components/footer-phone";
 import { BrandLogo } from "../components/brand-logo";
-import { TripGuideForm } from "../components/trip-guide-form";
+import { QaIntakeForm } from "../components/qa-intake-form";
 import { TripBudget } from "../components/trip-budget";
 import { ReferralBrand, ReferralProvider } from "../components/referral-brand";
 import { getSalonPartner, REFERRAL_COOKIE } from "@/lib/salon-referrals";
@@ -123,17 +123,9 @@ export default async function VietnamTrip() {
         </div>
       </section>
 
-      <section aria-label="Get the itinerary and meet your trip planner" className="border-y border-black/10 bg-white py-12 sm:py-16">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-[.9fr_1.1fr] lg:gap-16">
-          <div>
-            <img src="/trung-le-avatar.webp" alt="Trung Le, founder of Cookie Paradise Travel Company" width={480} height={480} loading="lazy" className="travel-bite mb-6 aspect-square w-40 object-cover object-center sm:w-48" />
-            <p className="text-sm font-semibold uppercase tracking-[.12em] text-[var(--orange)]">A local connection to Vietnam</p>
-            <h2 className="mt-3 font-serif text-4xl leading-tight">Meet Trung, your trip planner.</h2>
-            <p className="mt-5 max-w-lg text-lg leading-8">Born in Vietnam and based in Columbus, Indiana, Trung Le spent seven years living in Ho Chi Minh City. He created this trip to share its food, everyday life and places he knows.</p>
-            <p className="mt-4 max-w-lg text-base leading-7">Start with the free itinerary, or talk through your questions in a 30-minute Google Meet. No obligation to book.</p>
-            <a href={consultationBookingUrl} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-black/30 px-6 py-3 text-center font-semibold hover:bg-black/5">Book a free call with Trung <ArrowRight aria-hidden="true" size={18} /></a>
-          </div>
-          <TripGuideForm showCity />
+      <section id="get-guide" aria-label="Tell Trung about your trip" className="border-y border-black/10 bg-white py-12 sm:py-16">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <QaIntakeForm id="guide" defaultTrip="southern" />
         </div>
       </section>
 

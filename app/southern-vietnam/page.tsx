@@ -13,14 +13,13 @@ import { getPublicTripAvailability } from "@/lib/public-trip-availability";
 import { vietnamDepartures, formatUsd, summerMealSummary, totalGuestCapacity } from "@/lib/trip-availability";
 import { DepartureOptions } from "../components/departure-options";
 import { TripBudget } from "../components/trip-budget";
-import { JourneyPhoto, photographs } from "../components/journey-photo";
+import { photographs } from "../components/journey-photo";
 import { DestinationSlideshow } from "../components/destination-slideshow";
 import { LegacyJourneyCleanup, TripSectionLink } from "../components/trip-section-link";
 import { QaItineraryCta } from "../components/qa-session-panel";
 import { FooterPhone } from "@/app/components/footer-phone";
 import { BrandLogo } from "../components/brand-logo";
-import { TripGuideForm } from "../components/trip-guide-form";
-import { tripGuideUrl } from "@/lib/trip-guide";
+import { QaIntakeForm } from "../components/qa-intake-form";
 import travelerAgreementSummary from "@/lib/traveler-agreement-summary.json";
 import { publicPageMetadata } from "@/lib/public-page-metadata";
 export const dynamic = "force-dynamic";
@@ -355,16 +354,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
       </section>
 
       <section id="guide" className="border-y border-[var(--line)] bg-[var(--cream)] py-16 sm:py-20">
-        <div className="mx-auto grid max-w-7xl items-start gap-10 px-5 sm:px-8 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
-          <div><p className="eyebrow">Your next step</p><h2 className="section-title">Let’s plan your Vietnam trip.</h2>
-            <p className="mt-6 max-w-xl text-lg leading-8 text-[var(--muted-ink)]">Join a free online Q&amp;A with Trung, or take the itinerary with you and decide in your own time.</p>
-            <div className="mt-6"><a href="#qa-session" className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[4px] bg-[var(--gold)] px-6 py-3 text-center text-[17px] font-semibold text-[var(--ink)]">Join a free online Q&amp;A <ArrowRight className="h-4 w-4 shrink-0" /></a></div>
-            <p className="mt-4 text-base leading-7 text-[var(--muted-ink)]"><a href="#departures" className="font-semibold underline underline-offset-4">See departure dates and request a seat</a></p>
-            <a href={tripGuideUrl} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex min-h-12 items-center gap-2 font-semibold underline underline-offset-4">View the 2027 itinerary and pricing (PDF) <ArrowRight className="h-4 w-4" /></a>
-            <p className="mt-6 text-base leading-7 text-[var(--muted-ink)]">Prefer to ask by email? Write to <a href="mailto:trung@cookieparadise.co" className="font-semibold underline">trung@cookieparadise.co</a>.</p>
-            <JourneyPhoto photo="lanterns" className="story-guide-lanterns" sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 70vw" />
-          </div>
-          <TripGuideForm />
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <QaIntakeForm id="qa-intake" defaultTrip="southern" />
         </div>
       </section>
 

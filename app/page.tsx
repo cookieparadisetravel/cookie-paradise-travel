@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { publicPageMetadata } from "@/lib/public-page-metadata";
 import { QaTripListing } from "./components/qa-session-panel";
+import { QaIntakeSection } from "./components/qa-intake-section";
 import { getSalonPartner, REFERRAL_COOKIE } from "@/lib/salon-referrals";
 import { FooterPhone } from "@/app/components/footer-phone";
 import { BrandLogo } from "./components/brand-logo";
@@ -134,7 +135,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
           </article>
         </div>
       </section>
-      <QaTripListing nowIso={new Date().toISOString()} />
+      <QaTripListing nowIso={new Date().toISOString()} formHref="#guide" />
+      <QaIntakeSection />
     </main>
     <footer className={styles.footer}>
       <div className="flex max-w-full shrink-0 flex-col items-start gap-3 text-sm">

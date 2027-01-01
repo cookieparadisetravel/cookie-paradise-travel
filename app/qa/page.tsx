@@ -1,6 +1,7 @@
 import { FooterPhone } from "@/app/components/footer-phone";
 import { BrandLogo } from "../components/brand-logo";
 import { QaSchedule } from "../components/qa-session-panel";
+import { QaIntakeSection } from "../components/qa-intake-section";
 import { TravelMobileHeader } from "../components/travel-mobile-header";
 import { publicPageMetadata } from "@/lib/public-page-metadata";
 import styles from "../components/qa-sessions.module.css";
@@ -42,7 +43,7 @@ export default function QaPage() {
         <p className={styles.note}>
           Trung Le is the trip planner. An experienced tour leader leads the group in Vietnam. Times are listed in Eastern Time.
         </p>
-        <QaSchedule nowIso={nowIso} />
+        <QaSchedule nowIso={nowIso} formHref="#guide" afterFirstMonth={<QaIntakeSection />} />
       </main>
       <footer className={styles.pageMain} style={{ paddingTop: 0 }}>
         <BrandLogo footer surface="light" homeHref="/" />

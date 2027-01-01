@@ -108,7 +108,22 @@ export async function saveTripGuideLead(input: TripGuideInput) {
       await db.prepare("UPDATE trip_guide_leads SET mailerlite_status=? WHERE email=?").bind(status,email).run();
     }
   }
-  if (!created && !reopened && !activatedManual) return { created: false, emailStatus: "already_requested", eventId: input.submissionId };
+  if (!created && !reopened && !activatedManual) {
+    // A returning website email used to stop here. Save the new answers and confirm again.
+    if (input.source === "website" && batch[1].results?.length) {
+      await db.prepare(`UPDATE trip_guide_leads SET first_name=?,phone=?,city=?,travel_timing=?,contact_consented_at=? WHERE id=?`)
+        .bind(input.firstName, input.phone, input.city, input.timing, contactConsent ? submittedAt : "", id).run();
+      let emailStatus = "not_configured";
+      if (env.MAILERSEND_API_TOKEN?.trim() && env.MAILERSEND_FROM_EMAIL?.trim()) {
+        try {
+          await sendTripGuideEmail({ toEmail: email, firstName: input.firstName, timing: input.timing, offer: input.formId, stopToken, includeReminders: followupMode === "automatic" });
+          emailStatus = "sent";
+        } catch { emailStatus = "failed"; }
+      }
+      return { created: false, emailStatus, eventId: input.submissionId };
+    }
+    return { created: false, emailStatus: "already_requested", eventId: input.submissionId };
+  }
   if (followupMode === "manual") {
     if (reopened) {
       const claim = await claimFollowupEvent({ guideId: id, cycle: input.submissionId, event: "guide_email", at: now });

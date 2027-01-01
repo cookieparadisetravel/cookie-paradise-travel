@@ -6,7 +6,6 @@ import { ArrowRight, CheckCircle2, Download, Loader2 } from "lucide-react";
 import { loadTurnstileScript } from "./booking-dialog";
 import { attributionFromSearch, leadCities, tripGuideUrl, retireeGuideUrl, retireeOfferId, leadPhonePattern, leadPhoneMessage } from "@/lib/trip-guide";
 import { decemberCampaignAttribution, type DecemberCampaign } from "@/lib/december-campaign";
-import { consultationBookingUrl } from "@/lib/consultation";
 import { isMeasuredLeadStatus, leadCustomData, metaLeadEventId } from "@/lib/meta-pixel";
 import { trackMetaLead } from "./meta-pixel";
 
@@ -69,10 +68,8 @@ export function TripGuideForm({ showCity = false, campaign }: { showCity?: boole
     {status === "success" ? <div role="status" aria-live="polite">
       <CheckCircle2 className="mb-5 h-10 w-10 text-[var(--coffee)]" aria-hidden="true" />
       <h2 className="font-serif text-3xl">Your Vietnam itinerary is ready</h2>
-      <p className="mt-4 leading-7">Thanks—your inquiry has been saved. {emailStatus === "sent" ? "The itinerary and pricing PDF has been emailed to you." : emailStatus === "already_requested" ? "If you requested the itinerary before, use the links below to open it again or book a call." : "Use the download below now. Email delivery was not confirmed; Trung can help with any questions."}</p>
-      <p className="mt-3 leading-7">Trung will call you personally to talk through your trip and answer your questions.</p>
+      <p className="mt-4 leading-7">Thanks—your inquiry has been saved. {emailStatus === "sent" ? "The itinerary and pricing PDF has been emailed to you." : "Use the download below now. Email delivery was not confirmed; Trung can help with any questions."}</p>
       <a className="mt-6 flex min-h-[52px] items-center justify-center gap-2 rounded-[4px] bg-[var(--coffee)] px-5 py-3 text-center font-semibold text-white" href={campaign ? retireeGuideUrl : tripGuideUrl} target="_blank" rel="noopener noreferrer"><Download size={18} /> Open itinerary and pricing (PDF)</a>
-      <a className="mt-3 flex min-h-[52px] items-center justify-center gap-2 rounded-[4px] border border-[var(--coffee)] px-5 py-3 text-center font-semibold" href={consultationBookingUrl} target="_blank" rel="noopener noreferrer">Book a free 30-minute call <ArrowRight size={18} /></a>
     </div> : <>
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--coffee)]">Start with the details</p>
       <h2 className="mt-3 font-serif text-3xl leading-tight">Get the 2027 itinerary and talk with Trung</h2>
@@ -84,9 +81,9 @@ export function TripGuideForm({ showCity = false, campaign }: { showCity?: boole
         <div className={`grid gap-4 ${showCity ? "sm:grid-cols-2" : ""}`}>{showCity && <label className="text-sm font-semibold">Your city{campaign && <span className="font-normal"> (optional)</span>}<select className={inputClass} name="city" defaultValue="" required={!campaign}><option value="" disabled={!campaign}>Select a city</option>{leadCities.map(city => <option key={city}>{city}</option>)}</select></label>}{campaign ? <div className="text-sm font-semibold">Your departure<p className="mt-2 font-normal">December 27, 2027–January 3, 2028</p><input type="hidden" name="timing" value="december_2027" /></div> : <label className="text-sm font-semibold">Travel interest<select className={inputClass} name="timing" defaultValue="not_sure" required>{vietnamDepartures.map(item => <option key={item.timing} value={item.timing}>{item.dateRange}</option>)}<option value="not_sure">I&apos;m still deciding</option><option value="future">A future departure</option></select></label>}</div>
         <div className="hidden" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
         {campaign ? <>
-          <p className="text-sm leading-6">By clicking “Send my itinerary,” you ask Trung at Cookie Paradise Travel Company to call you personally about this trip, email the itinerary, and send up to two consultation reminder emails. You can ask us to stop contacting you anytime.</p>
+          <p className="text-sm leading-6">By clicking “Send my itinerary,” you ask Cookie Paradise Travel Company to email the itinerary. You can ask us to stop contacting you anytime.</p>
           <label className="flex items-start gap-3 text-sm leading-6"><input className="mt-1 h-5 w-5 shrink-0 accent-[var(--coffee)]" type="checkbox" name="marketingConsent" /><span>Also send me occasional Vietnam travel inspiration and future trip updates. Optional; unsubscribe anytime.</span></label>
-        </> : <p className="text-sm leading-6">By clicking “Send my itinerary,” you ask Trung at Cookie Paradise Travel Company to call you personally about this trip, email you the itinerary PDF, follow up by email about this trip (including up to two consultation reminders if you haven&apos;t booked a call), and send occasional Vietnam travel inspiration and trip updates. You can ask us to stop calling or unsubscribe from emails anytime.</p>}
+        </> : <p className="text-sm leading-6">By clicking “Send my itinerary,” you ask Cookie Paradise Travel Company to email you the itinerary PDF. You can unsubscribe anytime.</p>}
         <div ref={widget} className="min-h-[140px] max-w-full overflow-hidden min-[401px]:min-h-[65px]" />
         {(error || verificationError) && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm leading-6 text-red-900">{error || verificationError}</p>}
         <button disabled={status === "saving" || !token} className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[4px] bg-[var(--coffee)] px-4 py-3 font-semibold text-white transition hover:bg-[var(--ink)] disabled:cursor-wait disabled:opacity-60">{status === "saving" ? <><Loader2 className="animate-spin" size={18} /> Saving your request...</> : <>Send my itinerary <ArrowRight size={18} /></>}</button>

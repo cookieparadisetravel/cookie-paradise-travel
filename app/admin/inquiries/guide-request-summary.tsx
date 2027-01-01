@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import type { GuideLeadRow } from "@/lib/lead-inbox";
 import { inquiryStageOptions, normalizeInquiryStage } from "@/lib/inquiry-stage";
 import { guideTimingLabel } from "@/lib/trip-guide";
+import { qaPartyLabel, qaTripLabel, timingLabel } from "@/lib/qa-intake";
 import { getSalonPartner } from "@/lib/salon-referrals";
 
 const date = (value: string | null) => value ? new Date(value).toLocaleString("en-US", { timeZone: "America/Indiana/Indianapolis", dateStyle: "medium", timeStyle: "short" }) : "Not recorded";
@@ -71,6 +72,20 @@ export function GuideRequestSummary({ lead, showContact = true, manageStage = tr
       {lead.campaign && <div><dt>Campaign</dt><dd>{lead.campaign}</dd></div>}
       {lead.audience && <div><dt>Ad audience</dt><dd>{lead.audience}</dd></div>}
       {lead.ad_id && <div><dt>Facebook ad ID</dt><dd>{lead.ad_id}</dd></div>}
+      {lead.qa_trip && <>
+        <div><dt>Q&amp;A page</dt><dd>{lead.qa_page || "Not recorded"}</dd></div>
+        <div><dt>Q&amp;A trip</dt><dd>{qaTripLabel(lead.qa_trip)}</dd></div>
+        <div><dt>Q&amp;A session</dt><dd>{lead.qa_session || "Not recorded"}</dd></div>
+        <div><dt>Interests</dt><dd>{lead.qa_interests || "Not recorded"}</dd></div>
+        <div><dt>Travel timing</dt><dd>{timingLabel(lead.qa_trip, lead.qa_timing || "not_sure")}</dd></div>
+        <div><dt>Party size</dt><dd>{lead.qa_party_size ? qaPartyLabel(lead.qa_party_size) : "Not recorded"}</dd></div>
+        <div><dt>Question for Trung</dt><dd>{lead.qa_question || "None"}</dd></div>
+        <div><dt>UTM source</dt><dd>{lead.qa_utm_source || "Not provided"}</dd></div>
+        <div><dt>UTM medium</dt><dd>{lead.qa_utm_medium || "Not provided"}</dd></div>
+        <div><dt>UTM campaign</dt><dd>{lead.qa_utm_campaign || lead.campaign || "Not provided"}</dd></div>
+        <div><dt>SMS consent</dt><dd>{lead.qa_sms_consent ? "Yes" : "No"}{lead.qa_sms_consent_at ? ` · ${date(lead.qa_sms_consent_at)}` : ""}{lead.qa_sms_consent_text ? ` · ${lead.qa_sms_consent_text}` : ""}</dd></div>
+        <div><dt>Newsletter consent</dt><dd>{lead.qa_newsletter_consent ? "Yes" : "No"}{lead.qa_newsletter_consent_at ? ` · ${date(lead.qa_newsletter_consent_at)}` : ""}{lead.qa_newsletter_consent_text ? ` · ${lead.qa_newsletter_consent_text}` : ""}</dd></div>
+      </>}
     </dl>
     {history.length > 0 && <div className="mt-6 border-t border-[var(--line)] pt-5"><h3 className="text-sm font-bold">Follow-up history · Indiana time</h3><ul className="mt-3 space-y-2 text-sm">{history.map((event,index) => <li key={index}>{date(event.sentAt || event.createdAt)} · {historyLabel[event.event] || event.event} · {event.status.replaceAll("_", " ")}</li>)}</ul></div>}
     {["failed", "not_configured", "sending"].includes(lead.guide_email_status) && <p className="mt-5 rounded-xl bg-amber-50 p-3 text-sm leading-6 text-amber-950">Guide email delivery needs review. Check the delivery record before resending; the provider may already have accepted the email.</p>}
