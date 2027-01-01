@@ -249,7 +249,7 @@ export function QaIntakeForm({
             <div className={styles.personal}>
               <div className={styles.portrait}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/trung-le.webp" alt="Trung Le, your trip planner" width={960} height={1280} loading="lazy" />
+                <img src="/travel/trung-north-planner.webp" alt="Trung Le, your trip planner" width={1440} height={1080} loading="lazy" />
                 <QaPhotoBite />
               </div>
               <div>
