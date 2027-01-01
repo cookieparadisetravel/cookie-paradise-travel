@@ -22,7 +22,7 @@ export type QaInterest = typeof qaInterestOptions[number];
 export const qaPartySizes = ["just_me", "2", "3", "4-8", "9+"] as const;
 export type QaPartySize = typeof qaPartySizes[number];
 
-export const qaSmsConsentText = "Text me Q&A reminders and follow-ups about this trip at the number above. I agree to receive automated texts from Cookie Paradise Travel Company. Message and data rates may apply. Reply STOP to opt out.";
+export const qaSmsConsentText = "Send me one automated text reminder from Cookie Paradise Travel Company about this Q&A. Message and data rates may apply. Reply STOP to opt out.";
 export const qaNewsletterConsentText = "Also send me occasional Vietnam travel news and future trips by email. Unsubscribe anytime.";
 
 export const qaTripChoices: { id: QaIntakeTrip; label: string }[] = [
@@ -99,6 +99,13 @@ export function reminderDueAt(session: QaSession) {
 
 export function firstNameFromFullName(fullName: string) {
   return fullName.trim().split(/\s+/)[0] || fullName.trim();
+}
+
+export function qaTextNumber(phone: string) {
+  const raw = phone.trim();
+  if (!isValidOptionalPhone(raw) || (raw.startsWith("+") && !raw.startsWith("+1"))) return "";
+  const digits = raw.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+  return /^[2-9]\d{2}[2-9]\d{6}$/.test(digits) ? "+1" + digits : "";
 }
 
 export function isValidOptionalPhone(phone: string) {

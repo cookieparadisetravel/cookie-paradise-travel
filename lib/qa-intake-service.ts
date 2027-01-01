@@ -8,6 +8,7 @@ import {
   firstNameFromFullName,
   qaNewsletterConsentText,
   qaSmsConsentText,
+  qaTextNumber,
   reminderDueAt,
   sessionForIntake,
   timingLabel,
@@ -30,6 +31,7 @@ export type QaIntakeInput = {
   partySize: QaPartySize;
   question: string;
   smsConsent: boolean;
+  smsSessionDate?: string;
   newsletterConsent: boolean;
   pagePath: string;
   sessionDate: string;
@@ -48,7 +50,9 @@ export async function saveQaIntake(input: QaIntakeInput) {
   const email = input.email.trim().toLowerCase();
   const attribution = campaignAttribution(input.attribution);
   const session = sessionForIntake(input.trip, input.sessionDate || undefined, now);
-  const smsApplies = Boolean(input.phone.trim()) && input.smsConsent;
+  const smsPhone = qaTextNumber(input.phone);
+  const smsApplies = Boolean(input.smsConsent && smsPhone && session && input.smsSessionDate === session.date &&
+    now < reminderDueAt(session));
   let id = crypto.randomUUID();
   const stopToken = crypto.randomUUID();
 
@@ -100,6 +104,11 @@ export async function saveQaIntake(input: QaIntakeInput) {
         input.newsletterConsent ? 1 : 0, input.newsletterConsent ? qaNewsletterConsentText : "", input.newsletterConsent ? submittedAt : null,
         due?.toISOString() ?? null, reminderStatus, "pending",
       ),
+    // Use the contact as consented at signup, never a later edit to the shared lead.
+    ...(smsApplies && session && due ? [
+      db.prepare(`INSERT INTO qa_sms_reminders (submission_id,phone,session_date,due_at)
+        VALUES (?,?,?,?) ON CONFLICT DO NOTHING`).bind(input.submissionId, smsPhone, session.date, due.toISOString()),
+    ] : []),
     db.prepare("DELETE FROM qa_intake_drafts WHERE submission_id=?").bind(input.submissionId),
   ]);
 

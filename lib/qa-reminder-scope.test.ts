@@ -45,6 +45,9 @@ async function fixture(t: TestContext) {
   const reminders = await loadModule<typeof import("./trip-guide-reminders")>("lib/trip-guide-reminders.ts", {
     ...dependencies, "./trip-availability.ts": departures, "./consultation": consultation,
   });
+  const inbox = await loadModule<{ loadLeadInbox(): Promise<{ leads: {email: string; contact_permission: number; followup_mode: string}[] }> }>("lib/lead-inbox.ts", {
+    ...dependencies, "./qa-intake-storage": storage, "./inquiry-sales-storage": { ensureInquirySalesStorage: async () => {} },
+  });
   const inquiries = await loadModule<typeof import("./inquiry-reminders")>("lib/inquiry-reminders.ts", dependencies);
   const signUp = (email: string, newsletterConsent = false, session = sessions.qaSessions[0]) => qa.saveQaIntake({
     fullName: "Sample Traveler", email, phone: "", trip: session.trip, interests: [], timing: "not_sure",
@@ -61,7 +64,7 @@ async function fixture(t: TestContext) {
     await reminders.sendDueTripGuideReminders(now);
     await inquiries.sendDueInquiryReminders(now);
   }
-  return { sqlite, sent, signUp, requestGuide, run, qa, history, regular };
+  return { sqlite, inbox, sent, signUp, requestGuide, run, qa, history, regular };
 }
 
 test("Q&A sends confirmation and one session reminder only, with independent newsletter permission", async t => {
@@ -140,4 +143,21 @@ test("a genuine request after a Q&A starts its own guide clock", async t => {
   assert.deepEqual(f.sent.guideReminders, []);
   await f.run(8); await f.run(12);
   assert.deepEqual(f.sent.guideReminders, [email, email]);
+});
+
+test("inbox distinguishes historical session signups from independent guide requests in either order", async t => {
+  const f = await fixture(t);
+  await f.signUp("qa@example.test");
+  f.sqlite.exec("UPDATE trip_guide_submission_preferences SET followup_mode='automatic',contact_consent=1");
+  await f.requestGuide("first@example.test");
+  await f.signUp("first@example.test");
+  await f.signUp("second@example.test");
+  await f.requestGuide("second@example.test");
+  const rows = (await f.inbox.loadLeadInbox()).leads;
+  assert.equal(rows.length, 3);
+  for (const row of rows) {
+    const qaOnly = row.email === "qa@example.test";
+    assert.equal(row.contact_permission, qaOnly ? 0 : 1);
+    assert.equal(row.followup_mode, qaOnly ? "qa_only" : "automatic");
+  }
 });

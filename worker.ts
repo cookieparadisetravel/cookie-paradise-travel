@@ -3,6 +3,7 @@ import { sendDueAgreementReminders } from "./lib/agreement-reminders";
 import { sendDueInquiryReminders } from "./lib/inquiry-reminders";
 import { synchronizeInquiryConsultations } from "./lib/inquiry-sales-calendar";
 import { sendDueTripGuideReminders } from "./lib/trip-guide-reminders";
+import { sendDueQaTexts } from "./lib/qa-quo";
 import { sendDueQaReminders } from "./lib/qa-intake-service";
 import { discoverWebProspects } from "./lib/web-prospect-service";
 import { synchronizeMetaLeads } from "./lib/meta-sync";
@@ -85,10 +86,10 @@ const worker = {
     return response;
   },
   async scheduled() {
-    const jobs = [sendDueAgreementReminders(), sendDueInquiryReminders(), sendDueTripGuideReminders(), sendDueQaReminders(), synchronizeInquiryConsultations(), discoverWebProspects(true), synchronizeMetaLeads(), discoverWebProspects(true, "tavily")];
+    const jobs = [sendDueAgreementReminders(), sendDueInquiryReminders(), sendDueTripGuideReminders(), sendDueQaReminders(), sendDueQaTexts(), synchronizeInquiryConsultations(), discoverWebProspects(true), synchronizeMetaLeads(), discoverWebProspects(true, "tavily")];
     const results = await Promise.allSettled(jobs);
     for (const [index, result] of results.entries()) {
-      const job = ["Agreement reminders", "Inquiry reminders", "Trip guide reminders", "Q&A reminders", "Inquiry consultations", "Web prospect discovery", "Facebook lead recovery", "Tavily prospect discovery"][index];
+      const job = ["Agreement reminders", "Inquiry reminders", "Trip guide reminders", "Q&A reminders", "Q&A text reminders", "Inquiry consultations", "Web prospect discovery", "Facebook lead recovery", "Tavily prospect discovery"][index];
       if (result.status === "fulfilled") console.log(job, result.value);
       else console.error(`${job} failed; check configuration and service availability.`);
     }
