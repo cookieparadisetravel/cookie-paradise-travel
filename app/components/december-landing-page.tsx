@@ -7,7 +7,7 @@ import { CalendarDays, Users, Check, ChevronDown } from "lucide-react";
 import { photographs } from "./journey-photo";
 import { FooterPhone } from "@/app/components/footer-phone";
 import { BrandLogo } from "./brand-logo";
-import { TripGuideForm } from "./trip-guide-form";
+import { QaIntakeForm } from "./qa-intake-form";
 import { BookingDialog } from "./booking-dialog";
 import { ChristmasGiftCall } from "./christmas-gift-call";
 import { consultationBookingUrl } from "@/lib/consultation";
@@ -223,18 +223,18 @@ export function DecemberLandingPage({ campaign }: { campaign: DecemberCampaign }
     </section>
 
     <section className="december-final">
-      <div className="december-section december-final-grid">
+      <div className="december-section">
         <div>
           <p className="december-eyebrow">{gift ? "A lovely place to start" : "Your next chapter awaits"}</p>
           <h2>{gift ? <>Their next trip<br /><em>starts here.</em></> : <>Picture yourself<br /><em>here next winter.</em></>}</h2>
           <p>{gift
-            ? "Get the itinerary and pricing and look them over together. If it feels right, book a call and we can work out how to give it."
+            ? "Get the itinerary and pricing and look them over together. If it feels right, we can work out how to give it."
             : "Get the daily itinerary and start picturing your days in Vietnam, with a group of no more than 8 and every meal included."}</p>
           <p>The December 27 trip costs <strong>$3,000 per person in 2027</strong> and <strong>{formatUsd(sharedRoom2028.southernDecember)} in 2028</strong>. Both prices include all meals and a shared room. International airfare is extra.</p>
-          <p>Prefer a conversation first?<br /><a href={consultationBookingUrl} target="_blank" rel="noopener noreferrer">Book a free call with Trung</a> or <a href={emailHref}>send an email</a>.</p>
+          <p>Prefer to write first? <a href={emailHref}>Send an email</a>.</p>
           <CampaignPhoto photo="evening-lanterns" className="december-final-photo" />
         </div>
-        <TripGuideForm showCity campaign={campaign} />
+        <div id="get-guide"><QaIntakeForm id="guide" defaultTrip="southern" /></div>
       </div>
     </section>
 

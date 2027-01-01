@@ -80,7 +80,7 @@ test("Facebook dashboard intake saves Yes and No without sending any messages or
     assert.equal(f.sqlite.prepare("SELECT count(*) n FROM booking_requests").get()!.n,0);
     assert.equal(f.sqlite.prepare("SELECT count(*) n FROM trip_guide_reminders").get()!.n,0);
     const inbox=await loadModule<{loadLeadInbox():Promise<{leads:{contact_permission:number;followup_mode:string}[]}>}>("lib/lead-inbox.ts",{
-      "cloudflare:workers":{env:f.runtime},"./trip-guide-storage":f.storage,"./followup-history":f.history,"./inquiry-sales-storage":f.salesStorage});
+      "cloudflare:workers":{env:f.runtime},"./trip-guide-storage":f.storage,"./followup-history":f.history,"./inquiry-sales-storage":f.salesStorage,"./qa-intake-storage":{ensureQaIntakeStorage:async()=>{}}});
     const saved=(await inbox.loadLeadInbox()).leads[0];
     assert.equal(saved.contact_permission,consent ? 1 : 0); assert.equal(saved.followup_mode,"manual");
   }
@@ -343,7 +343,7 @@ test("owner inbox loads real source/delivery data and authorized stage updates s
   const f = await ready();
   await f.save({ ...leadInput(), source: "meta", submissionId: "meta:456", attribution: { ...guide.emptyAttribution } });
   const row = f.sqlite.prepare("SELECT id FROM trip_guide_leads").get()!;
-  const inbox = await loadModule<{ loadLeadInbox(page?: number): Promise<{ leads: { sources: string; campaign: string; guide_email_status: string }[]; totals: { total: number } }> }>("lib/lead-inbox.ts", { "cloudflare:workers": { env: f.runtime }, "./trip-guide-storage": f.storage, "./followup-history": f.history, "./inquiry-sales-storage": f.salesStorage });
+  const inbox = await loadModule<{ loadLeadInbox(page?: number): Promise<{ leads: { sources: string; campaign: string; guide_email_status: string }[]; totals: { total: number } }> }>("lib/lead-inbox.ts", { "cloudflare:workers": { env: f.runtime }, "./trip-guide-storage": f.storage, "./followup-history": f.history, "./inquiry-sales-storage": f.salesStorage, "./qa-intake-storage": { ensureQaIntakeStorage: async () => {} } });
   const data = await inbox.loadLeadInbox();
   assert.equal(data.totals.total,1); assert.equal(data.leads[0].sources,"website,meta"); assert.equal(data.leads[0].campaign,"vietnam-june"); assert.equal(data.leads[0].guide_email_status,"sent");
   const route = await loadModule<{ PATCH(request: Request, context: { params: Promise<{ id: string }> }): Promise<Response> }>("app/api/admin/inquiries/guide/[id]/route.ts", {
@@ -376,7 +376,7 @@ test("unified inquiries loads every guide request and scopes details without cre
     const id=uuid(); ids.push(id);
     insert.run(id,`Guide ${i}`,`guide${i}@example.test`,"Not provided","not_sure","website","2026-11-01T12:00:00Z",uuid(),"2026-11-01T12:00:00Z");
   }
-  const inbox = await loadModule<{ loadLeadInbox(page?: number | null, filter?: { id?: string; email?: string }): Promise<{ leads: { id: string }[] }> }>("lib/lead-inbox.ts", { "cloudflare:workers": { env: f.runtime }, "./trip-guide-storage": f.storage, "./followup-history": f.history, "./inquiry-sales-storage": f.salesStorage });
+  const inbox = await loadModule<{ loadLeadInbox(page?: number | null, filter?: { id?: string; email?: string }): Promise<{ leads: { id: string }[] }> }>("lib/lead-inbox.ts", { "cloudflare:workers": { env: f.runtime }, "./trip-guide-storage": f.storage, "./followup-history": f.history, "./inquiry-sales-storage": f.salesStorage, "./qa-intake-storage": { ensureQaIntakeStorage: async () => {} } });
   assert.equal((await inbox.loadLeadInbox()).leads.length,100);
   assert.equal((await inbox.loadLeadInbox(null)).leads.length,105);
   assert.deepEqual((await inbox.loadLeadInbox(null,{ id: ids[104] })).leads.map(row=>row.id),[ids[104]]);
@@ -401,7 +401,7 @@ test("a fresh guide request reopens a closed lead, alerts the owner and preserve
   assert.equal(f.ownerEmails.length,1); assert.match(JSON.stringify(f.ownerEmails[0]),/Returning Vietnam/);
   assert.equal(f.emails.at(-1)!.stopToken,original.stop_token);
   await f.save(request); assert.equal(f.ownerEmails.length,1);
-  const inbox = await loadModule<{ loadLeadInbox(): Promise<{ leads: { first_name: string; phone: string; renewed_at: string; followup_history: string }[] }> }>("lib/lead-inbox.ts", { "cloudflare:workers": { env: f.runtime }, "./trip-guide-storage": f.storage, "./followup-history": f.history, "./inquiry-sales-storage": f.salesStorage });
+  const inbox = await loadModule<{ loadLeadInbox(): Promise<{ leads: { first_name: string; phone: string; renewed_at: string; followup_history: string }[] }> }>("lib/lead-inbox.ts", { "cloudflare:workers": { env: f.runtime }, "./trip-guide-storage": f.storage, "./followup-history": f.history, "./inquiry-sales-storage": f.salesStorage, "./qa-intake-storage": { ensureQaIntakeStorage: async () => {} } });
   const lead = (await inbox.loadLeadInbox()).leads[0];
   assert.equal(lead.first_name,"Returning Traveler"); assert.equal(lead.phone,"5551234"); assert.equal(lead.renewed_at,new Date(request.submittedAt).toISOString());
   assert.match(lead.followup_history,/reopened/); assert.match(lead.followup_history,/owner_notification/);

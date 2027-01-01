@@ -270,8 +270,37 @@
   line-height: 1.6;
 }
 
+.expand {
+  grid-column: 1 / -1;
+  margin-top: 1rem;
+  padding: 1.1rem 0 0;
+  border-top: 1px solid var(--qa-stone);
+}
+
+.expandHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  align-items: start;
+  margin-bottom: 1rem;
+}
+
+.dismiss {
+  min-height: 44px;
+  border: 1px solid var(--qa-coffee);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--qa-ink);
+  font: inherit;
+  font-weight: 600;
+  padding: 0.45rem 0.85rem;
+  cursor: pointer;
+}
+
 .section a:focus-visible,
-.page a:focus-visible {
+.page a:focus-visible,
+.dismiss:focus-visible {
   outline: 3px solid var(--qa-coffee);
   outline-offset: 4px;
 }

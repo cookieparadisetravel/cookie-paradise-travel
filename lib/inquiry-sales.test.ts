@@ -447,7 +447,7 @@ test("couples share searchable contact information without merging sources, note
   await assert.rejects(f.sales.linkCouple(first,primary,"owner@example.test"),/different/);
   await f.sales.linkCouple(first,partner,"owner@example.test");
   await assert.rejects(f.sales.linkCouple(second,third,"owner@example.test"),/already grouped/);
-  const inbox=await loadModule<typeof import('./lead-inbox')>('lib/lead-inbox.ts',{'cloudflare:workers':{env:f.runtime},'./trip-guide-storage':f.guideStorage,'./followup-history':f.history,'./inquiry-sales-storage':f.salesStorage});
+  const inbox=await loadModule<typeof import('./lead-inbox')>('lib/lead-inbox.ts',{'cloudflare:workers':{env:f.runtime},'./trip-guide-storage':f.guideStorage,'./followup-history':f.history,'./inquiry-sales-storage':f.salesStorage,'./qa-intake-storage':{ensureQaIntakeStorage:async()=>{}}});
   const leads=(await inbox.loadLeadInbox(null)).leads;
   const row=leads.find(l=>l.id===primary)!;assert.equal(row.partner_name,"Jay Example");assert.equal(row.partner_phone,"+19374239720");assert.equal(row.lead_source,"Unknown");
   assert.equal(leads.find(l=>l.id===partner)!.couple_primary_id,primary);

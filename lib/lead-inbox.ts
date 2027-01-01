@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers";
 import { ensureTripGuideStorage } from "./trip-guide-storage";
 import { ensureFollowupHistoryStorage } from "./followup-history";
 import { ensureInquirySalesStorage } from "./inquiry-sales-storage";
+import { ensureQaIntakeStorage } from "./qa-intake-storage";
 
 export type GuideLeadRow = {
   id: string; first_name: string; email: string; phone: string; city: string; travel_timing: string; status: string;
@@ -21,11 +22,28 @@ export type GuideLeadRow = {
   renewed_email_status?: string | null;
   renewed_reminder_days_sent?: string | null;
   followup_history?: string | null;
+  qa_page?: string | null;
+  qa_trip?: string | null;
+  qa_session?: string | null;
+  qa_interests?: string | null;
+  qa_timing?: string | null;
+  qa_party_size?: string | null;
+  qa_question?: string | null;
+  qa_sms_consent?: number | null;
+  qa_sms_consent_text?: string | null;
+  qa_sms_consent_at?: string | null;
+  qa_newsletter_consent?: number | null;
+  qa_newsletter_consent_text?: string | null;
+  qa_newsletter_consent_at?: string | null;
+  qa_utm_source?: string | null;
+  qa_utm_medium?: string | null;
+  qa_utm_campaign?: string | null;
 };
 export async function loadLeadInbox(page: number | null = 1, filter?: { id?: string; email?: string }) {
   await ensureTripGuideStorage();
   await ensureFollowupHistoryStorage();
   await ensureInquirySalesStorage();
+  await ensureQaIntakeStorage();
   const db = env.DB!;
   const where = filter?.id ? " WHERE l.id=?" : filter?.email ? " WHERE lower(trim(l.email))=?" : "";
   const bindings: (string | number)[] = filter?.id ? [filter.id] : filter?.email ? [filter.email.trim().toLowerCase()] : [];
@@ -60,7 +78,23 @@ export async function loadLeadInbox(page: number | null = 1, filter?: { id?: str
     (SELECT count(*) FROM trip_guide_submissions WHERE lead_id=l.id) AS submission_count,
     p.booking_request_id AS booking_id,
     (SELECT group_concat(reminder_day) FROM trip_guide_reminders WHERE lead_id=l.id AND status='sent') AS reminder_days_sent,
-    (SELECT count(*) FROM trip_guide_reminders WHERE lead_id=l.id AND status IN ('failed','sending')) AS reminder_failures
+    (SELECT count(*) FROM trip_guide_reminders WHERE lead_id=l.id AND status IN ('failed','sending')) AS reminder_failures,
+    (SELECT d.page_path FROM qa_intake_details d JOIN trip_guide_submissions s ON s.id=d.submission_id WHERE s.lead_id=l.id ORDER BY julianday(s.created_at) DESC, s.rowid DESC LIMIT 1) AS qa_page,
+    (SELECT d.trip FROM qa_intake_details d JOIN trip_guide_submissions s ON s.id=d.submission_id WHERE s.lead_id=l.id ORDER BY julianday(s.created_at) DESC, s.rowid DESC LIMIT 1) AS qa_trip,
+    (SELECT d.session_date FROM qa_intake_details d JOIN trip_guide_submissions s ON s.id=d.submission_id WHERE s.lead_id=l.id ORDER BY julianday(s.created_at) DESC, s.rowid DESC LIMIT 1) AS qa_session,
+    (SELECT d.interests FROM qa_intake_details d JOIN trip_guide_submissions s ON s.id=d.submission_id WHERE s.lead_id=l.id ORDER BY julianday(s.created_at) DESC, s.rowid DESC LIMIT 1) AS qa_interests,
+    (SELECT d.timing FROM qa_intake_details d JOIN trip_guide_submissions s ON s.id=d.submission_id WHERE s.lead_id=l.id ORDER BY julianday(s.created_at) DESC, s.rowid DESC LIMIT 1) AS qa_timing,
+    (SELECT d.party_size FROM qa_intake_details d JOIN trip_guide_submissions s ON s.id=d.submission_id WHERE s.lead_id=l.id ORDER BY julianday(s.created_at) DESC, s.rowid DESC LIMIT 1) AS qa_party_size,
+    (SELECT d.question FROM qa_intake_details d JOIN trip_guide_submissions s ON s.id=d.submission_id WHERE s.lead_id=l.id ORDER BY julianday(s.created_at) DESC, s.rowid DESC LIMIT 1) AS qa_question,
+    (SELECT d.sms_consent FROM qa_intake_details d JOIN trip_guide_submissions s ON s.id=d.submission_id WHERE s.lead_id=l.id ORDER BY julianday(s.created_at) DESC, s.rowid DESC LIMIT 1) AS qa_sms_consent,
+    (SELECT d.sms_consent_text FROM qa_intake_details d JOIN trip_guide_submissions s ON s.id=d.submission_id WHERE s.lead_id=l.id ORDER BY julianday(s.created_at) DESC, s.rowid DESC LIMIT 1) AS qa_sms_consent_text,
+    (SELECT d.sms_consent_at FROM qa_intake_details d JOIN trip_guide_submissions s ON s.id=d.submission_id WHERE s.lead_id=l.id ORDER BY julianday(s.created_at) DESC, s.rowid DESC LIMIT 1) AS qa_sms_consent_at,
+    (SELECT d.newsletter_consent FROM qa_intake_details d JOIN trip_guide_submissions s ON s.id=d.submission_id WHERE s.lead_id=l.id ORDER BY julianday(s.created_at) DESC, s.rowid DESC LIMIT 1) AS qa_newsletter_consent,
+    (SELECT d.newsletter_consent_text FROM qa_intake_details d JOIN trip_guide_submissions s ON s.id=d.submission_id WHERE s.lead_id=l.id ORDER BY julianday(s.created_at) DESC, s.rowid DESC LIMIT 1) AS qa_newsletter_consent_text,
+    (SELECT d.newsletter_consent_at FROM qa_intake_details d JOIN trip_guide_submissions s ON s.id=d.submission_id WHERE s.lead_id=l.id ORDER BY julianday(s.created_at) DESC, s.rowid DESC LIMIT 1) AS qa_newsletter_consent_at,
+    (SELECT s.utm_source FROM trip_guide_submissions s WHERE s.lead_id=l.id ORDER BY julianday(s.created_at) DESC, s.rowid DESC LIMIT 1) AS qa_utm_source,
+    (SELECT s.utm_medium FROM trip_guide_submissions s WHERE s.lead_id=l.id ORDER BY julianday(s.created_at) DESC, s.rowid DESC LIMIT 1) AS qa_utm_medium,
+    (SELECT s.utm_campaign FROM trip_guide_submissions s WHERE s.lead_id=l.id ORDER BY julianday(s.created_at) DESC, s.rowid DESC LIMIT 1) AS qa_utm_campaign
     FROM trip_guide_leads l
     LEFT JOIN inquiry_couples couple ON l.id IN (couple.primary_guide_id,couple.partner_guide_id)
     LEFT JOIN trip_guide_leads partner ON partner.id=CASE WHEN l.id=couple.primary_guide_id THEN couple.partner_guide_id ELSE couple.primary_guide_id END

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { env } from "cloudflare:workers";
 import "./globals.css";
 import "./travel-brand.css";
-import { WelcomeCreditPopup } from "./components/welcome-credit-popup";
 import { SiteRegistration } from "./components/site-registration";
 import { MetaPixel } from "./components/meta-pixel";
 import { GoogleTagManager } from "./components/google-tag-manager";
@@ -71,7 +70,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="antialiased"><MetaPixel pixelId={configuredMetaPixelId()} /><GoogleTagManager gtmId={configuredGtmId()} />{children}<SiteRegistration /><WelcomeCreditPopup /></body>
+      <body className="antialiased"><MetaPixel pixelId={configuredMetaPixelId()} /><GoogleTagManager gtmId={configuredGtmId()} />{children}<SiteRegistration /></body>
     </html>
   );
 }

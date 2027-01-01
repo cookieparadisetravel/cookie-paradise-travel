@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   formatQaDate,
   formatQaTimeRange,
@@ -10,6 +10,8 @@ import {
   type QaSession,
   type QaTripId,
 } from "@/lib/qa-sessions";
+import { QaIntakeForm } from "./qa-intake-form";
+import type { QaIntakeTrip } from "@/lib/qa-intake";
 import styles from "./qa-sessions.module.css";
 
 function useNow(initialNowIso: string) {
@@ -25,10 +27,12 @@ function SessionActions({
   session,
   primaryLabel,
   emphasis = "primary",
+  onActivate,
 }: {
   session: QaSession;
   primaryLabel: string;
   emphasis?: "primary" | "secondary";
+  onActivate?: (session: QaSession) => void;
 }) {
   return (
     <div className={styles.actions}>
@@ -37,12 +41,37 @@ function SessionActions({
         href={session.meetUrl}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={() => onActivate?.(session)}
       >
         {primaryLabel}
       </a>
-      <a className={styles.calendar} href={googleCalendarUrl(session)} target="_blank" rel="noopener noreferrer">
+      <a className={styles.calendar} href={googleCalendarUrl(session)} target="_blank" rel="noopener noreferrer" onClick={() => onActivate?.(session)}>
         Add to Google Calendar
       </a>
+    </div>
+  );
+}
+
+function TellTrungLink({ href = "#guide" }: { href?: string }) {
+  return <a className={styles.more} href={href}>Have a question or can&apos;t make these times? Tell Trung</a>;
+}
+
+function PostClickIntake({
+  session,
+  trip,
+  onDismiss,
+}: {
+  session: QaSession;
+  trip: QaIntakeTrip;
+  onDismiss: () => void;
+}) {
+  return (
+    <div className={styles.expand} role="region" aria-label="Optional Q&A reminder">
+      <div className={styles.expandHead}>
+        <p className={styles.lead}>Want a reminder and a chance to send Trung your question?</p>
+        <button type="button" className={styles.dismiss} onClick={onDismiss}>Dismiss</button>
+      </div>
+      <QaIntakeForm compact hidePrompt id={`qa-intake-${session.trip}-${session.date}`} defaultTrip={trip} sessionDate={session.date} />
     </div>
   );
 }
@@ -57,12 +86,13 @@ function EmptySchedule() {
   );
 }
 
-export function QaItineraryCta({ trip, nowIso }: { trip: QaTripId; nowIso: string }) {
+export function QaItineraryCta({ trip, nowIso, formHref = "#guide" }: { trip: QaTripId; nowIso: string; formHref?: string }) {
   const now = useNow(nowIso);
   const upcoming = useMemo(() => upcomingQaSessions(now, trip, 4), [now, trip]);
   const next = upcoming[0];
   const later = upcoming.slice(1, 4);
   const tripInfo = qaTrips[trip];
+  const [opened, setOpened] = useState<QaSession | null>(null);
 
   return (
     <section id="qa-session" className={styles.section} aria-labelledby="qa-session-title">
@@ -79,7 +109,8 @@ export function QaItineraryCta({ trip, nowIso }: { trip: QaTripId; nowIso: strin
           <article className={styles.card}>
             <p className={styles.when}>{formatQaDate(next)}</p>
             <p className={styles.meta}>{formatQaTimeRange(next)} · 45 minutes · Google Meet</p>
-            <SessionActions session={next} primaryLabel="Join a free online Q&A" />
+            <SessionActions session={next} primaryLabel="Join a free online Q&A" onActivate={setOpened} />
+            {opened && <PostClickIntake session={opened} trip={trip} onDismiss={() => setOpened(null)} />}
             {later.length > 0 && (
               <ul className={styles.upcoming}>
                 {later.map(session => (
@@ -94,15 +125,17 @@ export function QaItineraryCta({ trip, nowIso }: { trip: QaTripId; nowIso: strin
         ) : (
           <EmptySchedule />
         )}
+        <TellTrungLink href={formHref} />
         <a className={styles.more} href="/qa">See Q&amp;A dates for every trip</a>
       </div>
     </section>
   );
 }
 
-export function QaTripListing({ nowIso, headingId = "qa-listing-title" }: { nowIso: string; headingId?: string }) {
+export function QaTripListing({ nowIso, headingId = "qa-listing-title", formHref = "#guide" }: { nowIso: string; headingId?: string; formHref?: string }) {
   const now = useNow(nowIso);
   const trips = Object.values(qaTrips);
+  const [opened, setOpened] = useState<QaSession | null>(null);
 
   return (
     <section id="qa" className={styles.section} aria-labelledby={headingId}>
@@ -131,6 +164,7 @@ export function QaTripListing({ nowIso, headingId = "qa-listing-title" }: { nowI
                       session={next}
                       primaryLabel="Join a free online Q&A"
                       emphasis={soonest?.meetUrl === next.meetUrl ? "primary" : "secondary"}
+                      onActivate={setOpened}
                     />
                   </>
                 ) : (
@@ -140,15 +174,18 @@ export function QaTripListing({ nowIso, headingId = "qa-listing-title" }: { nowI
             );
           })}
         </div>
+        {opened && <PostClickIntake session={opened} trip={opened.trip} onDismiss={() => setOpened(null)} />}
+        <TellTrungLink href={formHref} />
         <a className={styles.more} href="/qa">See the full 2027 Q&amp;A schedule</a>
       </div>
     </section>
   );
 }
 
-export function QaSchedule({ nowIso }: { nowIso: string }) {
+export function QaSchedule({ nowIso, formHref = "#guide", afterFirstMonth }: { nowIso: string; formHref?: string; afterFirstMonth?: ReactNode }) {
   const now = useNow(nowIso);
   const upcoming = useMemo(() => upcomingQaSessions(now), [now]);
+  const [opened, setOpened] = useState<QaSession | null>(null);
   const groups = useMemo(() => {
     const months = new Map<string, QaSession[]>();
     for (const session of upcoming) {
@@ -160,34 +197,42 @@ export function QaSchedule({ nowIso }: { nowIso: string }) {
     return [...months.entries()];
   }, [upcoming]);
 
-  if (upcoming.length === 0) return <EmptySchedule />;
+  if (upcoming.length === 0) return <>{afterFirstMonth}<EmptySchedule /><TellTrungLink href={formHref} /></>;
 
   return (
     <div>
-      {groups.map(([month, sessions]) => (
-        <section className={styles.month} key={month} aria-labelledby={`qa-month-${month}`}>
-          <h2 id={`qa-month-${month}`}>
-            {new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" })
-              .format(new Date(`${month}-01T12:00:00Z`))}
-          </h2>
-          <div className={styles.list}>
-            {sessions.map(session => (
-              <article className={styles.row} key={`${session.trip}-${session.date}`}>
-                <div>
-                  <strong>{qaTrips[session.trip].title}</strong>
-                  <p>{formatQaDate(session)}</p>
-                  <p>{formatQaTimeRange(session)} · 45 minutes · Google Meet</p>
-                </div>
-                <SessionActions
-                  session={session}
-                  primaryLabel="Join this session"
-                  emphasis={session.meetUrl === upcoming[0]?.meetUrl ? "primary" : "secondary"}
-                />
-              </article>
-            ))}
-          </div>
-        </section>
+      {groups.map(([month, sessions], index) => (
+        <div key={month}>
+          <section className={styles.month} aria-labelledby={`qa-month-${month}`}>
+            <h2 id={`qa-month-${month}`}>
+              {new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" })
+                .format(new Date(`${month}-01T12:00:00Z`))}
+            </h2>
+            <div className={styles.list}>
+              {sessions.map(session => (
+                <article className={styles.row} key={`${session.trip}-${session.date}`}>
+                  <div>
+                    <strong>{qaTrips[session.trip].title}</strong>
+                    <p>{formatQaDate(session)}</p>
+                    <p>{formatQaTimeRange(session)} · 45 minutes · Google Meet</p>
+                  </div>
+                  <SessionActions
+                    session={session}
+                    primaryLabel="Join this session"
+                    emphasis={session.meetUrl === upcoming[0]?.meetUrl ? "primary" : "secondary"}
+                    onActivate={setOpened}
+                  />
+                  {opened?.meetUrl === session.meetUrl && (
+                    <PostClickIntake session={opened} trip={session.trip} onDismiss={() => setOpened(null)} />
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
+          {index === 0 && afterFirstMonth}
+        </div>
       ))}
+      <TellTrungLink href={formHref} />
     </div>
   );
 }
