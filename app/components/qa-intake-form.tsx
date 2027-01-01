@@ -306,8 +306,8 @@ export function QaIntakeForm({
       {step === 0 && <>
         {!open && <h3 className={styles.title}>Where can I reach you?</h3>}
         <p className={styles.notice}>
-          Once you enter your name and email, we save your answers as you go.
-          I may email you about your trip even if you don’t finish.{" "}
+          Start the form and get tired half-way? No problem.
+          Make sure you at least leave me with your name and email so I can reach out!{" "}
           <a href="/privacy#qa" target="_blank" rel="noopener noreferrer">Privacy policy</a>
         </p>
         <label className={styles.field}>Full name
