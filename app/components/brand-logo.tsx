@@ -1,6 +1,8 @@
 // Be Vietnam Pro outlines keep the two lines and cookie aligned at any zoom.
 import { companyName, travelCompany } from "./wordmark";
 
+export const brandTagline = "Take a bite of Việt Nam!";
+
 export function BrandLogo({ footer = false, surface = "light", tagline = false, homeHref }: { footer?: boolean; surface?: "light" | "dark"; tagline?: boolean; homeHref?: string }) {
   const logo = <svg
     className={`company-logo${footer ? " company-logo--footer" : ""}`}
@@ -15,6 +17,6 @@ export function BrandLogo({ footer = false, surface = "light", tagline = false, 
   if (!tagline) return wordmark;
   return <span className={`brand-signature brand-signature--${surface}`}>
     {wordmark}
-    <span className="brand-signature__tagline">Vietnam travels, made easy</span>
+    <span className="brand-signature__tagline">{brandTagline}</span>
   </span>;
 }

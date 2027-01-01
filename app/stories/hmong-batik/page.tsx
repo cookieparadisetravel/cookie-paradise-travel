@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- Use the same native navigation as the itinerary. */
-import { BrandLogo } from "@/app/components/brand-logo";
+import { BrandLogo, brandTagline } from "@/app/components/brand-logo";
 import { publicPageMetadata } from "@/lib/public-page-metadata";
 import { StoryPhoto } from "./story-photo";
 import "./story.css";
@@ -15,7 +15,7 @@ export const metadata = publicPageMetadata({
 export default function BatikStory() {
  return <div id="top" className="batik-story">
 <header><div className="wrap bar">
-<a className="brand" href="/"><BrandLogo /><span>Vietnam travels, made easy</span></a>
+<a className="brand" href="/"><BrandLogo /><span>{brandTagline}</span></a>
 <nav aria-label="In this story"><a href="#wax">The craft</a><a href="#workshop">The workshop</a><a href="#credits">Photo credits</a></nav>
 </div></header>
 <main className="wrap"><article aria-labelledby="title">

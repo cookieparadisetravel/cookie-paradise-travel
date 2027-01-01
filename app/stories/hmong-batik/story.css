@@ -12,7 +12,7 @@
 .batik-story .bar{min-height:5.6rem}
 .batik-story .brand{gap:1.15rem;text-decoration:none}
 .batik-story .brand svg{width:clamp(13rem,19vw,17rem);display:block}
-.batik-story .brand span{padding-left:1.15rem;font:italic 300 .94rem/1.4 "Be Vietnam Pro",sans-serif;color:var(--coffee);border-left:1px solid var(--stone);max-width:10rem}
+.batik-story .brand span{text-wrap:balance;padding-left:1.15rem;font:italic 300 .94rem/1.4 "Be Vietnam Pro",sans-serif;color:var(--coffee);border-left:1px solid var(--stone);max-width:10rem}
 .batik-story nav,.batik-story .foot{font-size:.9rem;font-weight:600}
 .batik-story nav a{text-decoration:none;padding:.5rem 0}
 .batik-story nav a:hover{text-decoration:underline;text-decoration-color:var(--turmeric)}

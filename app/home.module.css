@@ -5,7 +5,6 @@
 .skip {position:absolute;left:1rem;top:-10rem;z-index:5;background:var(--paper);padding:.7rem;}
 .skip:focus {top:.5rem;}
 .bar,.footer {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.5rem; padding:1.1rem var(--edge);max-width:100rem;margin:auto;}
-.brand {min-width:var(--signature-width);}
 .brand,.desktopNav,.footer nav {display:flex;align-items:center;flex-wrap:wrap;gap:clamp(1rem,2.6vw,2.6rem);}
 .footer svg[role="img"] {width:clamp(8rem,14vw,12rem);height:auto;}
 .desktopNav,.footer nav {font-size:.95rem;font-weight:600;}

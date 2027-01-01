@@ -53,9 +53,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
   return <ReferralProvider partner={partner}><div className={styles.home}>
     <LegacyTourLinks />
     <a className={styles.skip} href="#main">Skip to content</a>
-    <TravelMobileHeader partnerBrand={partner && <ReferralBrand header />} action={contactLink}>{navigationLinks}</TravelMobileHeader>
+    <TravelMobileHeader showTagline={false} partnerBrand={partner && <ReferralBrand header />} action={contactLink}>{navigationLinks}</TravelMobileHeader>
     <header className={`${styles.header} travel-desktop-header`}><div className={styles.bar}>
-      <div className={styles.brand}><BrandLogo tagline homeHref="/" /><ReferralBrand header /></div>
+      <div className={styles.brand}><BrandLogo homeHref="/" /><ReferralBrand header /></div>
       <nav className={styles.desktopNav} aria-label="Main navigation">{navigationLinks}{contactLink}</nav>
     </div></header>
     <main id="main">
