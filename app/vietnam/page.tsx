@@ -123,11 +123,9 @@ export default async function VietnamTrip() {
         </div>
       </section>
 
-      <section id="get-guide" aria-label="Tell Trung about your trip" className="border-y border-black/10 bg-white py-12 sm:py-16">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <QaIntakeForm id="guide" defaultTrip="southern" />
-        </div>
-      </section>
+      <div id="get-guide" className="scroll-mt-28">
+        <QaIntakeForm id="guide" defaultTrip="southern" sectioned />
+      </div>
 
       <section id="faq" aria-labelledby="faq-title" className="mx-auto max-w-4xl scroll-mt-6 px-5 py-12 sm:px-8 sm:py-16">
         <h2 id="faq-title" className="font-serif text-4xl">A few practical questions</h2>

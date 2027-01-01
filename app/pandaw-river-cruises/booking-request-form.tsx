@@ -1,46 +1,41 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { useRef, useState, type FormEvent } from "react";
+import { CheckCircle2 } from "lucide-react";
 import { consultationBookingUrl } from "@/lib/consultation";
 import { leadPhoneMessage, leadPhonePattern } from "@/lib/trip-guide";
-import { loadTurnstileScript } from "../components/booking-dialog";
+import { IntakeActions, IntakeChoice, IntakeProgress } from "../components/intake-steps";
+import { QaVerification } from "../components/qa-verification";
+import ui from "../components/qa-intake-form.module.css";
 import { cruises, pandawRequestAction } from "./cruises";
 import styles from "./pandaw.module.css";
 
+const steps = ["Contact details", "Cruise", "Travel plans", "Review"] as const;
+const options = [...cruises, { id: "", title: "I’m still deciding" }];
+
 export function BookingRequestForm({ cruise, setCruise }: { cruise: string; setCruise: (id: string) => void }) {
-  const widget = useRef<HTMLDivElement>(null);
-  const widgetId = useRef<string | null>(null);
+  const [step, setStep] = useState(0);
+  const [fields, setFields] = useState({ name: "", email: "", phone: "", travelers: "2", travelWindow: "", notes: "" });
+  const trap = useRef<HTMLInputElement>(null);
   const pending = useRef(false);
   const [token, setToken] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
-  const [verificationError, setVerificationError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const title = options.find(option => option.id === cruise)?.title;
+  const last = step === steps.length - 1;
 
-  useEffect(() => {
-    let active = true;
-    void loadTurnstileScript().then(() => {
-      if (!active || !widget.current || !window.turnstile) return;
-      widgetId.current = window.turnstile.render(widget.current, {
-        sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || "0x4AAAAAAFFgsW7CiOEkimz7",
-        action: pandawRequestAction, theme: "light",
-        size: window.matchMedia("(max-width: 400px)").matches ? "compact" : "flexible",
-        callback: value => { setToken(value); setVerificationError(false); },
-        "expired-callback": () => setToken(""),
-        "error-callback": () => { setToken(""); setVerificationError(true); },
-      });
-    }).catch(() => { if (active) setVerificationError(true); });
-    return () => {
-      active = false;
-      if (widgetId.current) window.turnstile?.remove(widgetId.current);
-      widgetId.current = null;
-    };
-  }, []);
+  function move(next: number) {
+    setStep(next);
+    setToken("");
+    setError("");
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending.current || !token) return;
-    const fields = Object.fromEntries(new FormData(event.currentTarget));
+    if (pending.current || step === 1) return;
+    if (!last) { move(step + 1); return; }
+    if (!token) return;
     pending.current = true;
     setStatus("sending");
     setError("");
@@ -48,18 +43,16 @@ export function BookingRequestForm({ cruise, setCruise }: { cruise: string; setC
       const response = await fetch("/api/pandaw-requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...fields, token }),
+        body: JSON.stringify({ ...fields, cruise, website: trap.current?.value ?? "", token }),
       });
       const result = await response.json() as { ok?: boolean; error?: string };
       if (!response.ok || !result.ok) throw new Error(result.error || "We couldn’t send your request. Please try again.");
-      if (widgetId.current) window.turnstile?.remove(widgetId.current);
-      widgetId.current = null;
       setStatus("sent");
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "We couldn’t send your request. Please try again.");
       setStatus("idle");
       setToken("");
-      if (widgetId.current) window.turnstile?.reset(widgetId.current);
+      setAttempt(n => n + 1);
     } finally {
       pending.current = false;
     }
@@ -74,33 +67,61 @@ export function BookingRequestForm({ cruise, setCruise }: { cruise: string; setC
   );
 
   return (
-    <form onSubmit={event => { void submit(event); }} className={styles.requestAction}>
-      <label className={styles.control}>Cruise
-        <select name="cruise" value={cruise} onChange={event => setCruise(event.target.value)}>
-          <option value="">I’m still deciding</option>
-          {cruises.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
-        </select>
-      </label>
-      <div className={styles.requestFields}>
-        <label className={styles.control}>Full name<input name="name" autoComplete="name" maxLength={121} required /></label>
-        <label className={styles.control}>Email<input name="email" type="email" autoComplete="email" maxLength={180} required /></label>
-        <label className={styles.control}>Phone<input name="phone" type="tel" autoComplete="tel" pattern={leadPhonePattern} title={leadPhoneMessage} maxLength={40} required /></label>
-        <label className={styles.control}>Travelers<input name="travelers" type="number" min={1} max={99} defaultValue={2} required /></label>
-      </div>
-      <label className={styles.control}>Preferred dates or travel window
-        <input name="travelWindow" maxLength={120} placeholder="For example, February 2028 or flexible" required />
-      </label>
-      <label className={styles.control}>Questions or cabin preferences (optional)
-        <textarea name="notes" rows={2} maxLength={1000} />
-      </label>
-      <div hidden><label>Website<input name="website" autoComplete="off" tabIndex={-1} /></label></div>
-      <p className={styles.requestNote}>By sending this request, you’re asking Trung to contact you about your cruise. <a className="underline" href="/privacy">Privacy policy</a></p>
-      <div ref={widget} className={styles.verification} aria-label="Human verification" />
-      {error && <p className={styles.formError} role="alert">{error}</p>}
-      {verificationError && <p className={styles.formError} role="alert">Verification could not load. Refresh the page or <a className="underline" href={consultationBookingUrl}>schedule a call with Trung</a>.</p>}
-      <button className={styles.button} type="submit" disabled={status === "sending" || !token}>
-        {status === "sending" ? "Sending request…" : "Send booking request"} <ArrowRight size={16} aria-hidden="true" />
-      </button>
+    <form onSubmit={submit} className={`${ui.shell} ${ui.compact} ${ui.form}`} aria-labelledby="request-title">
+      <IntakeProgress steps={steps} step={step} />
+      <div hidden><label>Website<input ref={trap} name="website" autoComplete="off" tabIndex={-1} /></label></div>
+      {step === 0 && <>
+        <h3 className={ui.title}>Where can I reach you?</h3>
+        {cruise && <p className={ui.summary}>{title}</p>}
+        <label className={ui.field}>Full name
+          <input name="name" autoComplete="name" maxLength={121} required pattern=".*\S.*"
+            value={fields.name} onChange={e => setFields({ ...fields, name: e.target.value })} />
+        </label>
+        <label className={ui.field}>Email
+          <input name="email" type="email" autoComplete="email" maxLength={180} required pattern=".+@.+\..+"
+            value={fields.email} onChange={e => setFields({ ...fields, email: e.target.value })} />
+        </label>
+        <label className={ui.field}>Phone
+          <input name="phone" type="tel" autoComplete="tel" pattern={leadPhonePattern} title={leadPhoneMessage}
+            maxLength={40} required value={fields.phone} onChange={e => setFields({ ...fields, phone: e.target.value })} />
+        </label>
+      </>}
+      {step === 1 && <fieldset className={ui.group}>
+        <legend>Which cruise interests you?</legend>
+        <p className={ui.help}>Choose a cruise to continue.</p>
+        <div className={ui.trips}>
+          {options.map(option => <IntakeChoice key={option.id} selected={Boolean(cruise) && option.id === cruise}
+            onChoose={() => { setCruise(option.id); move(2); }}>{option.title}</IntakeChoice>)}
+        </div>
+      </fieldset>}
+      {step === 2 && <>
+        <p className={ui.summary}>{title}</p>
+        <label className={ui.field}>Preferred dates or travel window
+          <input name="travelWindow" maxLength={120} placeholder="February 2028 or flexible" required pattern=".*\S.*"
+            value={fields.travelWindow} onChange={e => setFields({ ...fields, travelWindow: e.target.value })} />
+        </label>
+        <label className={ui.field}>How many travelers, including you?
+          <input name="travelers" type="number" inputMode="numeric" min={1} max={99} required
+            value={fields.travelers} onChange={e => setFields({ ...fields, travelers: e.target.value })} />
+        </label>
+      </>}
+      {last && <>
+        <p className={ui.summary}><strong>{title}</strong><br />
+          {fields.travelWindow} · {fields.travelers} {Number(fields.travelers) === 1 ? "traveler" : "travelers"}<br />
+          {fields.name} · {fields.email} · {fields.phone}</p>
+        <label className={ui.field}><span>Questions or cabin preferences <span className={ui.optional}>(optional)</span></span>
+          <textarea name="notes" rows={3} maxLength={1000} value={fields.notes} disabled={status === "sending"}
+            onChange={e => setFields({ ...fields, notes: e.target.value })} />
+        </label>
+        <p className={ui.notice}>By sending this request, you’re asking Trung to contact you about your cruise.{" "}
+          <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy policy</a></p>
+        <QaVerification key={attempt} action={pandawRequestAction} onToken={setToken} />
+        {error && <p className={ui.error} role="alert">{error} You can also{" "}
+          <a className="underline" href={consultationBookingUrl}>schedule a call with Trung</a>.</p>}
+      </>}
+      <IntakeActions back={step ? () => move(step - 1) : undefined} choice={step === 1}
+        busy={status === "sending"} disabled={last && !token}
+        label={last ? (status === "sending" ? "Sending request…" : "Send booking request") : undefined} />
     </form>
   );
 }

@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { loadTurnstileScript } from "./booking-dialog";
+import { loadTurnstileScript } from "./turnstile";
 import styles from "./qa-intake-form.module.css";
 
 export function QaVerification({ action, onToken }: {
-  action: "qa_draft" | "qa_intake";
+  action: "qa_draft" | "qa_intake" | "booking_inquiry" | "pandaw_request";
   onToken: (value: string) => void;
 }) {
   const widget = useRef<HTMLDivElement>(null);
@@ -31,7 +31,7 @@ export function QaVerification({ action, onToken }: {
     return () => { active = false; if (id) window.turnstile?.remove(id); };
   }, [action, onToken, retry]);
   return <>
-    <div ref={widget} className={styles.turnstile} />
+    <div ref={widget} className={styles.turnstile} aria-label="Human verification" />
     {error && <p role="alert" className={styles.error}>Verification couldn’t load.{" "}
       <button type="button" className={styles.calendar} onClick={() => { setError(false); setRetry(n => n + 1); }}>Try again</button>
     </p>}
