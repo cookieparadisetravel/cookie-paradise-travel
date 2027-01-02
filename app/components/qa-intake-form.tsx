@@ -305,8 +305,9 @@ export function QaIntakeForm({
 
       {step === 0 && <>
         {!open && <h3 className={styles.title}>How can I contact you?</h3>}
-        <p className={styles.notice}>
-          <a href="/privacy#qa" target="_blank" rel="noopener noreferrer">Privacy policy</a>
+        <p className={`${styles.notice} ${styles.privacyNotice}`}>
+          <a href="/privacy#qa" target="_blank" rel="noopener noreferrer">Privacy policy</a>{" "}
+          We save your answers as you go and may email you even if you don’t finish.
         </p>
         <label className={styles.field}>Full name
           <input name="fullName" readOnly={starting} autoComplete="name" required maxLength={121} value={contact.fullName}

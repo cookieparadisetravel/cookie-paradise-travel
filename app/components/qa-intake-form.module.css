@@ -172,6 +172,8 @@
 .stepTop progress::-moz-progress-bar { background: var(--coffee); }
 .notice { margin: 0 0 1.125rem; font: 400 1rem/1.55 var(--travel-type); overflow-wrap: anywhere; }
 .notice a { text-decoration: underline; text-underline-offset: .2em; }
+.privacyNotice { font-size: .875rem; text-wrap: pretty; }
+.privacyNotice a { margin-inline-end: .375rem; white-space: nowrap; }
 .trips { display: grid; gap: .75rem; }
 .trips button, .party button {
   display: flex;
