@@ -1,12 +1,12 @@
-import { tripCalendar, tripPages, type TripKey } from "./trip-calendar.ts";
+import { tripCalendar, tripPages } from "./trip-calendar.ts";
 import { leadPhoneMessage, leadPhonePattern } from "./trip-guide.ts";
-import { nextQaSession, qaSessions, qaTrips, sessionStart, type QaSession, type QaTripId } from "./qa-sessions.ts";
+import { nextQaSession, qaSessions, qaTrips, sessionStart, type QaSession } from "./qa-sessions.ts";
 export const southernItineraryPdf = "https://cookieparadisetravel.com/discover-southern-vietnam-itinerary.pdf";
 export const winterSouthernItineraryPdf = "https://cookieparadisetravel.com/winter-southern-vietnam-itinerary-all-meals.pdf";
 export const northernItineraryPdf = "https://cookieparadisetravel.com/discover-northern-vietnam-itinerary.pdf";
 export const northToSouthItineraryPdf = "https://cookieparadisetravel.com/vietnam-north-to-south-14-day-itinerary.pdf";
 
-export const qaIntakeTrips = ["southern", "northern", "inDepth", "undecided"] as const;
+export const qaIntakeTrips = ["southern", "northern", "inDepth", "pandaw", "undecided"] as const;
 export type QaIntakeTrip = typeof qaIntakeTrips[number];
 
 export const qaInterestOptions = [
@@ -29,6 +29,7 @@ export const qaTripChoices: { id: QaIntakeTrip; label: string }[] = [
   { id: "southern", label: "Discover Southern Vietnam" },
   { id: "northern", label: "Discover Northern Vietnam" },
   { id: "inDepth", label: "Vietnam North to South (14 days)" },
+  { id: "pandaw", label: "Pandaw river cruises" },
   { id: "undecided", label: "Help me choose" },
 ];
 
@@ -49,9 +50,8 @@ export function qaPartyLabel(value: string) {
 }
 
 export function departuresForTrip(trip: QaIntakeTrip) {
-  if (trip === "undecided") return [];
-  const key = trip as TripKey;
-  return [...tripCalendar[key][2027], ...tripCalendar[key][2028]].map(item => ({
+  if (trip === "undecided" || trip === "pandaw") return [];
+  return [...tripCalendar[trip][2027], ...tripCalendar[trip][2028]].map(item => ({
     value: item.departure,
     label: item.dateRange,
   }));
@@ -72,6 +72,7 @@ function isWinterSouthernDeparture(timing: string, pagePath: string) {
 }
 
 export function itineraryPdfForTrip(trip: string, pagePath = "", timing = "") {
+  if (trip === "pandaw") return undefined;
   if (trip === "northern") {
     return { href: northernItineraryPdf, label: "Open the Discover Northern Vietnam itinerary (PDF)" };
   }
@@ -85,12 +86,13 @@ export function itineraryPdfForTrip(trip: string, pagePath = "", timing = "") {
 }
 
 export function sessionForIntake(trip: QaIntakeTrip, sessionDate?: string, now = new Date()): QaSession | undefined {
+  if (trip === "pandaw") return undefined;
   if (sessionDate) {
     const exact = qaSessions.find(session => session.date === sessionDate && (trip === "undecided" || session.trip === trip));
     if (exact) return exact;
   }
   if (trip === "undecided") return nextQaSession(now);
-  return nextQaSession(now, trip as QaTripId);
+  return nextQaSession(now, trip);
 }
 
 export function reminderDueAt(session: QaSession) {

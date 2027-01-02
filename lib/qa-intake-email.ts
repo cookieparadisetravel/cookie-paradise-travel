@@ -31,6 +31,18 @@ export function buildQaConfirmationEmail(input: {
   session?: QaSession;
 }) {
   const trip = emailTripName(input.trip);
+  if (input.trip === "pandaw") {
+    const url = "https://cookieparadisetravel.com/pandaw-river-cruises";
+    const note = "Thanks for asking about Pandaw river cruises! I’ve received your trip details. If you have a particular route or sailing date in mind, you can reply to this email.";
+    return {
+      subject: "Your Pandaw river cruise inquiry",
+      text: [
+        `Hi ${input.firstName},`, "", note, "", `Explore Pandaw river cruises: ${url}`, "",
+        "Trung Le", "Cookie Paradise Travel Company", "Take a bite of Việt Nam!",
+      ].join("\n"),
+      html: `<div style="max-width:600px;${bodyStyle}"><p>Hi ${escape(input.firstName)},</p><p>${note}</p><p><a href="${url}" style="color:#000000;text-decoration:underline">Explore Pandaw river cruises</a></p><p>Trung Le<br>Cookie Paradise Travel Company<br>Take a bite of Việt Nam!</p></div>`,
+    };
+  }
   const pdf = itineraryPdfForTrip(input.trip, input.pagePath, input.timing ?? "");
   const sessionLines = input.session
     ? [
