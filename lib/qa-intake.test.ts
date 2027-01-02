@@ -72,6 +72,7 @@ test("Q&A intake stores answers, skips MailerLite without newsletter consent, an
   assert.equal(row.question, "How long is the Mekong day?");
   assert.equal(row.sms_consent, 0);
   assert.equal(row.newsletter_consent, 0);
+  assert.equal(f.sqlite.prepare("SELECT followup_mode FROM trip_guide_submission_preferences").get()!.followup_mode, "automatic");
   assert.equal(f.sqlite.prepare("SELECT utm_campaign FROM trip_guide_submissions").get()!.utm_campaign, "qa-january");
 });
 
@@ -173,6 +174,12 @@ test("confirmation and reminder copy stay specific and do not promise a sales ca
   const northToSouth = email.buildQaConfirmationEmail({ firstName: "Alex", trip: "inDepth", pagePath: "/vietnam-north-to-south", session: sessions.qaSessions[2] });
   assert.match(winter.text, /winter-southern-vietnam-itinerary-all-meals\.pdf/);
   assert.match(northToSouth.text, /vietnam-north-to-south-14-day-itinerary\.pdf/);
+  const cruise = email.buildQaConfirmationEmail({ firstName: "Alex", trip: "pandaw", pagePath: "/winter-vietnam", session });
+  assert.match(cruise.subject, /Pandaw river cruise inquiry/);
+  for (const content of [cruise.text, cruise.html]) {
+    assert.match(content, /cookieparadisetravel\.com\/pandaw-river-cruises/);
+    assert.doesNotMatch(content, /Q&|Google Meet|meet\.google|calendar\.google|\.pdf/);
+  }
   assert.doesNotMatch(confirm.text, /no payment|booking is required|Privacy/i);
   assert.equal(calendar.tripPages.southern.path, "/southern-vietnam");
 });
@@ -193,6 +200,37 @@ async function draftFixture() {
   }));
   return { ...f, ...drafts, data, post };
 }
+
+test("Pandaw saves a cruise inquiry without inheriting land departures, guides or reminders", async t => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2027-01-02T14:00:00Z") });
+  assert.deepEqual(intake.qaTripChoices.map(choice => choice.id), intake.qaIntakeTrips);
+  assert.equal(intake.qaTripLabel("pandaw"), "Pandaw river cruises");
+  assert.deepEqual(intake.departuresForTrip("pandaw"), []);
+  assert.equal(intake.itineraryPdfForTrip("pandaw", "/winter-vietnam"), undefined);
+  const f = await draftFixture();
+  const draft = f.qaDraftSchema.parse({ ...f.data, trip: "pandaw", timing: "2028" });
+  await f.saveQaDraft(draft, true);
+  assert.equal((await f.listQaDrafts())[0].trip, "pandaw");
+  const result = await f.save({
+    ...base(), submissionId: draft.submissionId, email: draft.email, trip: "pandaw", timing: draft.timing,
+    phone: "3175550123", smsConsent: true, smsSessionDate: "2027-01-14",
+  });
+  assert.equal(result.sessionDate, "");
+  assert.equal((await f.listQaDrafts()).length, 0);
+  const row = f.sqlite.prepare("SELECT * FROM qa_intake_details").get()!;
+  assert.equal(row.trip, "pandaw");
+  assert.equal(row.timing, "2028");
+  assert.equal(row.session_meet_url, "");
+  assert.equal(row.reminder_status, "skipped");
+  assert.equal(row.sms_consent, 0);
+  assert.equal(f.sqlite.prepare("SELECT count(*) n FROM qa_sms_reminders").get()!.n, 0);
+  assert.equal(f.sqlite.prepare("SELECT followup_mode FROM trip_guide_submission_preferences").get()!.followup_mode, "manual");
+  assert.equal(f.emails.length, 1);
+  assert.equal(f.emails[0].trip, "pandaw");
+  assert.equal(f.emails[0].session, undefined);
+  assert.equal(f.ownerEmails[0].subject, "New Pandaw river cruise inquiry");
+  assert.equal(f.subscriptions.length, 0);
+});
 
 test("partial forms need a name, valid email and verified first write, with no marketing or confirmation", async t => {
   const f = await draftFixture();
