@@ -270,11 +270,13 @@ export function QaIntakeForm({
       <div role="status" aria-live="polite" ref={progress} tabIndex={-1} className={styles.stepTop}>
         <div className={styles.thanks}>
           <h2 className={styles.title}>Thanks, {thanks.firstName}. Trung has your details.</h2>
-          <p className={styles.lead}>
+          {thanks.trip === "pandaw" ? (
+            <p className={styles.lead}><a className={styles.calendar} href="/pandaw-river-cruises">Explore Pandaw river cruises</a></p>
+          ) : <p className={styles.lead}>
             {thanks.emailStatus === "sent"
               ? "Watch for a note from Trung with the next Q&A."
               : "Your details are saved. You can still use the links below."}
-          </p>
+          </p>}
           {thanks.session && (
             <div className={styles.sessionCard}>
               <p className={styles.when}>{formatQaDate(thanks.session)}</p>
@@ -286,7 +288,7 @@ export function QaIntakeForm({
             </div>
           )}
           {pdf && <p className={styles.lead}><a className={styles.calendar} href={pdf.href} target="_blank" rel="noopener noreferrer">{pdf.label}</a></p>}
-          <p className={styles.lead}><a className={styles.calendar} href="/qa">See every upcoming Q&amp;A session</a></p>
+          {thanks.trip !== "pandaw" && <p className={styles.lead}><a className={styles.calendar} href="/qa">See every upcoming Q&amp;A session</a></p>}
         </div>
       </div>
     );
@@ -297,7 +299,7 @@ export function QaIntakeForm({
       <div className={styles.stepTop} ref={progress} tabIndex={-1}>
         <div className={styles.stepLine} aria-live="polite" aria-atomic="true">
           <span className={styles.kicker}>Step {step + 1} of {steps.length}</span>
-          <span>{steps[step]}</span>
+          <span>{step === lastStep && trip === "pandaw" ? "Confirmation" : steps[step]}</span>
         </div>
         <progress aria-label="Trip inquiry progress" value={step + 1} max={steps.length} />
       </div>
@@ -334,6 +336,8 @@ export function QaIntakeForm({
             <button key={choice.id} type="button" name="trip" value={choice.id}
               aria-pressed={trip === choice.id && (trip !== "undecided" || pickedTrip)}
               onClick={() => {
+                // A cruise inquiry has no Q&A date. Leave any selected session without losing the draft.
+                if (choice.id === "pandaw" && open) flow?.setActive(null);
                 if (choice.id !== trip) setTiming("not_sure");
                 setTrip(choice.id);
                 setPickedTrip(true);
@@ -399,8 +403,13 @@ export function QaIntakeForm({
       </>}
 
       {step === lastStep && <>
-        <h3 className={styles.title}>Your Q&amp;A reminder</h3>
-        <p className={styles.notice}>I’ll send the session details to <strong>{contact.email}</strong>.</p>
+        {trip === "pandaw" ? <>
+          <h3 className={styles.title}>Your Pandaw river cruise inquiry</h3>
+          <p className={styles.notice}>I’ll send a confirmation to <strong>{contact.email}</strong>.</p>
+        </> : <>
+          <h3 className={styles.title}>Your Q&amp;A reminder</h3>
+          <p className={styles.notice}>I’ll send the session details to <strong>{contact.email}</strong>.</p>
+        </>}
         {smsReady && smsScope && smsSession && <label className={styles.check}>
           <input type="checkbox" name="smsConsent" checked={textChoice === smsScope} disabled={status === "saving"}
             onChange={e => setTextChoice(e.target.checked ? smsScope : "")} />
