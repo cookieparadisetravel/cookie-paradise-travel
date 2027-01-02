@@ -50,6 +50,7 @@ export async function saveQaIntake(input: QaIntakeInput) {
   const email = input.email.trim().toLowerCase();
   const attribution = campaignAttribution(input.attribution);
   const session = sessionForIntake(input.trip, input.sessionDate || undefined, now);
+  const isCruise = input.trip === "pandaw";
   const smsPhone = qaTextNumber(input.phone);
   const smsApplies = Boolean(input.smsConsent && smsPhone && session && input.smsSessionDate === session.date &&
     now < reminderDueAt(session));
@@ -66,9 +67,9 @@ export async function saveQaIntake(input: QaIntakeInput) {
       ON CONFLICT(id) DO NOTHING RETURNING id`)
       .bind(input.submissionId, "website", "qa_intake", attribution.utmSource, attribution.utmMedium, attribution.utmCampaign, attribution.utmContent, attribution.utmTerm, attribution.audience, attribution.campaignId, attribution.adSetId, attribution.adId, input.newsletterConsent ? 1 : 0, submittedAt, email),
     db.prepare(`INSERT INTO trip_guide_submission_preferences (submission_id,contact_consent,followup_mode)
-      SELECT s.id,1,'automatic' FROM trip_guide_submissions s JOIN trip_guide_leads l ON l.id=s.lead_id
+      SELECT s.id,1,? FROM trip_guide_submissions s JOIN trip_guide_leads l ON l.id=s.lead_id
       WHERE s.id=? AND l.email=? ON CONFLICT(submission_id) DO NOTHING`)
-      .bind(input.submissionId, email),
+      .bind(isCruise ? "manual" : "automatic", input.submissionId, email),
   ]);
 
   const submission = await db.prepare(`SELECT l.id,l.email FROM trip_guide_submissions s JOIN trip_guide_leads l ON l.id=s.lead_id WHERE s.id=?`)
@@ -151,14 +152,15 @@ export async function saveQaIntake(input: QaIntakeInput) {
   const ownerEmail = runtime.OWNER_NOTIFICATION_EMAIL?.trim() || runtime.ADMIN_OWNER_EMAIL?.trim();
   if (ownerEmail && env.MAILERSEND_API_TOKEN?.trim() && env.MAILERSEND_FROM_EMAIL?.trim()) {
     try {
+      const subject = `${created ? "New" : "Returning"} ${isCruise ? "Pandaw river cruise" : "Vietnam Q&A"} inquiry`;
       const text = [
-        created ? "New Vietnam Q&A inquiry" : "Returning Vietnam Q&A inquiry",
+        subject,
         `Name: ${input.fullName}`,
         `Email: ${email}`,
         `Phone: ${input.phone || "Not provided"}`,
         `Page: ${input.pagePath}`,
         `Trip: ${qaTripLabel(input.trip)}`,
-        `Session: ${session ? `${session.date} ${session.meetUrl}` : "None upcoming"}`,
+        ...(isCruise ? [] : [`Session: ${session ? `${session.date} ${session.meetUrl}` : "None upcoming"}`]),
         `Interests: ${input.interests.join(", ") || "Not provided"}`,
         `Timing: ${timingLabel(input.trip, input.timing)}`,
         `Party size: ${qaPartyLabel(input.partySize)}`,
@@ -174,7 +176,7 @@ export async function saveQaIntake(input: QaIntakeInput) {
       const escaped = text.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
       await sendTripGuideEmailMessage({
         toEmail: ownerEmail, toName: "Trung",
-        subject: created ? "New Vietnam Q&A inquiry" : "Returning Vietnam Q&A inquiry",
+        subject,
         text,
         html: `<pre style="font:16px/1.65 Arial,sans-serif;color:#000000;white-space:pre-wrap">${escaped}</pre>`,
       });
